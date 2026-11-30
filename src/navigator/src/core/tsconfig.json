@@ -1,0 +1,1 @@
+{"compilerOptions":{"outDir":"dist","resolveJsonModule":true,"rootDir":"src","types":["node"]},"exclude":["src/**/*.test.ts"],"extends":"../../../../tsconfig.base.json","include":["src"]}

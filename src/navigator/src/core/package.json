@@ -1,0 +1,1 @@
+{"dependencies":{"zod":"^4.4.3"},"devDependencies":{"@types/node":"^20.17.0","typescript":"^5.8.3","vitest":"^3.1.0"},"main":"dist/index.js","name":"@made-i-t/navigator-core","private":true,"scripts":{"build":"tsc -p tsconfig.json","lint":"eslint src","test":"vitest run"},"type":"commonjs","types":"dist/index.d.ts","version":"0.0.1"}

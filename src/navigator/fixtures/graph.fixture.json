@@ -1,0 +1,5062 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-30T17:09:00.776Z",
+  "flakeRef": "fixture-replay",
+  "nodes": [
+    {
+      "id": "app:martinez/1password",
+      "type": "app",
+      "label": "1password",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/1password-cli",
+      "type": "app",
+      "label": "1password-cli",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/beersmith",
+      "type": "app",
+      "label": "beersmith",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/bettershot",
+      "type": "app",
+      "label": "bettershot",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/burp-suite",
+      "type": "app",
+      "label": "burp-suite",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/claude",
+      "type": "app",
+      "label": "claude",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/claude-code@latest",
+      "type": "app",
+      "label": "claude-code@latest",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/codex",
+      "type": "app",
+      "label": "codex",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/dbeaver-community",
+      "type": "app",
+      "label": "dbeaver-community",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/dotnet-sdk",
+      "type": "app",
+      "label": "dotnet-sdk",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/dropbox",
+      "type": "app",
+      "label": "dropbox",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/eza",
+      "type": "app",
+      "label": "eza",
+      "host": "martinez",
+      "attrs": {
+        "kind": "formula"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/fantastical",
+      "type": "app",
+      "label": "fantastical",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/firefox@nightly",
+      "type": "app",
+      "label": "firefox@nightly",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/ghostty",
+      "type": "app",
+      "label": "ghostty",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/git-credential-manager",
+      "type": "app",
+      "label": "git-credential-manager",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/godot",
+      "type": "app",
+      "label": "godot",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/google-chrome",
+      "type": "app",
+      "label": "google-chrome",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/keybase",
+      "type": "app",
+      "label": "keybase",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/microsoft-azure-storage-explorer",
+      "type": "app",
+      "label": "microsoft-azure-storage-explorer",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/microsoft-teams",
+      "type": "app",
+      "label": "microsoft-teams",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/mongodb-compass",
+      "type": "app",
+      "label": "mongodb-compass",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/nordvpn",
+      "type": "app",
+      "label": "nordvpn",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/obsidian",
+      "type": "app",
+      "label": "obsidian",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/postman",
+      "type": "app",
+      "label": "postman",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/raycast",
+      "type": "app",
+      "label": "raycast",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/signal",
+      "type": "app",
+      "label": "signal",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/slack",
+      "type": "app",
+      "label": "slack",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/steam",
+      "type": "app",
+      "label": "steam",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/tailscale-app",
+      "type": "app",
+      "label": "tailscale-app",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/transmit",
+      "type": "app",
+      "label": "transmit",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/visual-studio-code",
+      "type": "app",
+      "label": "visual-studio-code",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "app:martinez/windows-app",
+      "type": "app",
+      "label": "windows-app",
+      "host": "martinez",
+      "attrs": {
+        "kind": "cask"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/box-image-scan/env",
+      "type": "datastore",
+      "label": "secret env",
+      "host": "box",
+      "attrs": {
+        "path": "<redacted>",
+        "kind": "secret"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/box-wan-exporter/wan-exporter",
+      "type": "datastore",
+      "label": "wan-exporter",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/wan-exporter",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/caddy/caddy",
+      "type": "datastore",
+      "label": "caddy",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/caddy",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/caddy/env",
+      "type": "datastore",
+      "label": "secret env",
+      "host": "box",
+      "attrs": {
+        "path": "<redacted>",
+        "kind": "secret"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/cerberus-vault/cerberus-vault",
+      "type": "datastore",
+      "label": "cerberus-vault",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/cerberus-vault",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/claude-mem-load/env",
+      "type": "datastore",
+      "label": "secret env",
+      "host": "box",
+      "attrs": {
+        "path": "<redacted>",
+        "kind": "secret"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/docsis-triage/docsis-triage",
+      "type": "datastore",
+      "label": "docsis-triage",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/docsis-triage",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/gtt-governor/gtt-governor",
+      "type": "datastore",
+      "label": "gtt-governor",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/gtt-governor",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/linger-users/systemd/linger",
+      "type": "datastore",
+      "label": "systemd/linger",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/systemd/linger",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/nats/nats",
+      "type": "datastore",
+      "label": "nats",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/nats",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/nftables/nftables",
+      "type": "datastore",
+      "label": "nftables",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/nftables",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/ollama/ollama",
+      "type": "datastore",
+      "label": "ollama",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/ollama",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/open-webui/open-webui",
+      "type": "datastore",
+      "label": "open-webui",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/open-webui",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/postgresql/postgresql",
+      "type": "datastore",
+      "label": "postgresql",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/postgresql",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/postgresql/postgresql/17",
+      "type": "datastore",
+      "label": "postgresql/17",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/postgresql/17",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/reverie/env",
+      "type": "datastore",
+      "label": "secret env",
+      "host": "box",
+      "attrs": {
+        "path": "<redacted>",
+        "kind": "secret"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "datastore:box/reverie/reverie",
+      "type": "datastore",
+      "label": "reverie",
+      "host": "box",
+      "attrs": {
+        "path": "/var/lib/reverie",
+        "kind": "state"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "fleet:fleet",
+      "type": "fleet",
+      "label": "fleet",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "host:box",
+      "type": "host",
+      "label": "box",
+      "host": "box",
+      "attrs": {
+        "kind": "nixos"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "host:martinez",
+      "type": "host",
+      "label": "martinez",
+      "host": "martinez",
+      "attrs": {
+        "kind": "darwin"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "input:nixpkgs",
+      "type": "input",
+      "label": "nixpkgs",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "module:nix/nixos/chat.nix",
+      "type": "module",
+      "label": "nix/nixos/chat.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/chat.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/collab.nix",
+      "type": "module",
+      "label": "nix/nixos/collab.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/collab.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/explorer.nix",
+      "type": "module",
+      "label": "nix/nixos/explorer.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/explorer.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/observability.nix",
+      "type": "module",
+      "label": "nix/nixos/observability.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/observability.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/ollama.nix",
+      "type": "module",
+      "label": "nix/nixos/ollama.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/ollama.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/reverie.nix",
+      "type": "module",
+      "label": "nix/nixos/reverie.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/reverie.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/search.nix",
+      "type": "module",
+      "label": "nix/nixos/search.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/search.nix"
+        ]
+      }
+    },
+    {
+      "id": "module:nix/nixos/services.nix",
+      "type": "module",
+      "label": "nix/nixos/services.nix",
+      "host": null,
+      "attrs": {},
+      "provenance": {
+        "files": [
+          "nix/nixos/services.nix"
+        ]
+      }
+    },
+    {
+      "id": "option:box/services.caddy.virtualHosts",
+      "type": "option",
+      "label": "services.caddy.virtualHosts",
+      "host": "box",
+      "attrs": {
+        "definitions": 8
+      },
+      "provenance": {
+        "files": [
+          "nix/nixos/reverie.nix",
+          "nix/nixos/explorer.nix",
+          "nix/nixos/collab.nix",
+          "nix/nixos/search.nix",
+          "nix/nixos/chat.nix",
+          "nix/nixos/ollama.nix",
+          "nix/nixos/observability.nix",
+          "nix/nixos/services.nix"
+        ],
+        "option": "services.caddy.virtualHosts"
+      }
+    },
+    {
+      "id": "port:box/11434",
+      "type": "port",
+      "label": ":11434",
+      "host": "box",
+      "attrs": {
+        "port": 11434,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/2586",
+      "type": "port",
+      "label": ":2586",
+      "host": "box",
+      "attrs": {
+        "port": 2586,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/3000",
+      "type": "port",
+      "label": ":3000",
+      "host": "box",
+      "attrs": {
+        "port": 3000,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/31000",
+      "type": "port",
+      "label": ":31000",
+      "host": "box",
+      "attrs": {
+        "port": 31000,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/31080",
+      "type": "port",
+      "label": ":31080",
+      "host": "box",
+      "attrs": {
+        "port": 31080,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/31088",
+      "type": "port",
+      "label": ":31088",
+      "host": "box",
+      "attrs": {
+        "port": 31088,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/39093",
+      "type": "port",
+      "label": ":39093",
+      "host": "box",
+      "attrs": {
+        "port": 39093,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/4222",
+      "type": "port",
+      "label": ":4222",
+      "host": "box",
+      "attrs": {
+        "port": 4222,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/4318",
+      "type": "port",
+      "label": ":4318",
+      "host": "box",
+      "attrs": {
+        "port": 4318,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/5432",
+      "type": "port",
+      "label": ":5432",
+      "host": "box",
+      "attrs": {
+        "port": 5432,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/8188",
+      "type": "port",
+      "label": ":8188",
+      "host": "box",
+      "attrs": {
+        "port": 8188,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "port:box/9090",
+      "type": "port",
+      "label": ":9090",
+      "host": "box",
+      "attrs": {
+        "port": 9090,
+        "confidence": "declared"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-dns-publish",
+      "type": "service",
+      "label": "box-dns-publish",
+      "host": "box",
+      "attrs": {
+        "description": "Publish *.keep.madeit.build A -> current tailscale IP (Cloudflare DNS)",
+        "exec": "<store>/box-dns-publish/bin/box-dns-publish",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-doctor-export",
+      "type": "service",
+      "label": "box-doctor-export",
+      "host": "box",
+      "attrs": {
+        "description": "run the box health checks and ship them as OTLP",
+        "exec": "<store>/box-doctor/bin/box-doctor --otlp",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-image-freshness",
+      "type": "service",
+      "label": "box-image-freshness",
+      "host": "box",
+      "attrs": {
+        "description": "report whether pinned container images have a newer build (OTLP metric)",
+        "exec": "<store>/box-image-freshness/bin/box-image-freshness",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-image-scan",
+      "type": "service",
+      "label": "box-image-scan",
+      "host": "box",
+      "attrs": {
+        "description": "scan declared container images for CVEs and ship counts as OTLP",
+        "exec": "<store>/box-image-scan/bin/box-image-scan",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-llm-bench-light",
+      "type": "service",
+      "label": "box-llm-bench-light",
+      "host": "box",
+      "attrs": {
+        "description": "measure throughput for the cheap models and ship it as OTLP",
+        "exec": "<store>/box-llm-bench/bin/box-llm-bench qwen2.5-coder:1.5b-base qwen3.6:35b qwen3.8:27b",
+        "user": "llmbench",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-vulnix-scan",
+      "type": "service",
+      "label": "box-vulnix-scan",
+      "host": "box",
+      "attrs": {
+        "description": "scan the store closure for CVEs and ship counts as OTLP",
+        "exec": "<store>/box-vulnix-scan/bin/box-vulnix-scan",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/box-wan-exporter",
+      "type": "service",
+      "label": "box-wan-exporter",
+      "host": "box",
+      "attrs": {
+        "description": "DOCSIS modem scraper -> OTLP (box-native, replaces the Mac's launchd agent)",
+        "exec": "<store>/box-wan-exporter/bin/box-wan-exporter",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/bus-drain",
+      "type": "service",
+      "label": "bus-drain",
+      "host": "box",
+      "attrs": {
+        "description": "publish queued domain events onto the bus",
+        "exec": "<store>/bus-drain/bin/bus-drain",
+        "user": "busdrain",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/bus-schema",
+      "type": "service",
+      "label": "bus-schema",
+      "host": "box",
+      "attrs": {
+        "description": "apply the bus schema (idempotent)",
+        "exec": "<store>/unit-script-bus-schema-start/bin/bus-schema-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/caddy",
+      "type": "service",
+      "label": "caddy",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/caddy-2.11.4/bin/caddy run --config /etc/caddy/caddy_config --adapter caddyfile",
+        "user": "caddy",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/cerberus-vault",
+      "type": "service",
+      "label": "cerberus-vault",
+      "host": "box",
+      "attrs": {
+        "description": "nightly restic push of the box's irreplaceable state to the vault head",
+        "exec": "<store>/cerberus-vault-run/bin/cerberus-vault-run",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/claude-mem-db-password",
+      "type": "service",
+      "label": "claude-mem-db-password",
+      "host": "box",
+      "attrs": {
+        "description": "set the claude-mem database role password from sops",
+        "exec": "<store>/unit-script-claude-mem-db-password-start/bin/claude-mem-db-password-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/claude-mem-load",
+      "type": "service",
+      "label": "claude-mem-load",
+      "host": "box",
+      "attrs": {
+        "description": "reconcile, verify, and report one claude-mem replica load cycle",
+        "exec": "<store>/claude-mem-load/bin/claude-mem-load",
+        "user": "claude-mem-load",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/claude-mem-schema",
+      "type": "service",
+      "label": "claude-mem-schema",
+      "host": "box",
+      "attrs": {
+        "description": "apply the claude-mem replica schema and grants (idempotent)",
+        "exec": "<store>/unit-script-claude-mem-schema-start/bin/claude-mem-schema-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/cloudflared-tunnel-97be24ad-1441-4d87-8b88-ee6ce7fdc9d1",
+      "type": "service",
+      "label": "cloudflared-tunnel-97be24ad-1441-4d87-8b88-ee6ce7fdc9d1",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/cloudflared-2026.7.3/bin/cloudflared tunnel --config=<store>/cloudflared.yml --no-autoupdate run",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/collab-db-password",
+      "type": "service",
+      "label": "collab-db-password",
+      "host": "box",
+      "attrs": {
+        "description": "set the agent-collab database role password from sops",
+        "exec": "<store>/unit-script-collab-db-password-start/bin/collab-db-password-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/comfyui-model-fetch",
+      "type": "service",
+      "label": "comfyui-model-fetch",
+      "host": "box",
+      "attrs": {
+        "description": "fetch the Qwen model set for ComfyUI (best effort)",
+        "exec": "<store>/unit-script-comfyui-model-fetch-start/bin/comfyui-model-fetch-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/console-getty",
+      "type": "service",
+      "label": "console-getty",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/util-linux-2.42.2-bin/bin/agetty --login-program <store>/shadow-4.20.0/bin/login --issue-file /etc/issue:/etc/issue.d:/run/issue:/run/issue.d --noclear --keep-baud console 115200,38400,9600 $TERM",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker",
+      "type": "service",
+      "label": "docker",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/docker-29.7.2/bin/dockerd \\\n  --config-file=<store>/daemon.json \\",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-agent-collab",
+      "type": "service",
+      "label": "docker-agent-collab",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-agent-collab-start/bin/docker-agent-collab-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-alertmanager",
+      "type": "service",
+      "label": "docker-alertmanager",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-alertmanager-start/bin/docker-alertmanager-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-cipher",
+      "type": "service",
+      "label": "docker-cipher",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-cipher-start/bin/docker-cipher-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-comfyui",
+      "type": "service",
+      "label": "docker-comfyui",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-comfyui-start/bin/docker-comfyui-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-echo",
+      "type": "service",
+      "label": "docker-echo",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-echo-start/bin/docker-echo-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-forge",
+      "type": "service",
+      "label": "docker-forge",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-forge-start/bin/docker-forge-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-grafana",
+      "type": "service",
+      "label": "docker-grafana",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-grafana-start/bin/docker-grafana-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-loki",
+      "type": "service",
+      "label": "docker-loki",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-loki-start/bin/docker-loki-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-ntfy",
+      "type": "service",
+      "label": "docker-ntfy",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-ntfy-start/bin/docker-ntfy-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-otelcol",
+      "type": "service",
+      "label": "docker-otelcol",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-otelcol-start/bin/docker-otelcol-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-prometheus",
+      "type": "service",
+      "label": "docker-prometheus",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-prometheus-start/bin/docker-prometheus-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-prune",
+      "type": "service",
+      "label": "docker-prune",
+      "host": "box",
+      "attrs": {
+        "description": "Prune docker resources",
+        "exec": "\"<store>/docker-29.7.2/bin/docker\" \"system\" \"prune\" \"-f\"",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docker-searxng",
+      "type": "service",
+      "label": "docker-searxng",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-docker-searxng-start/bin/docker-searxng-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/docsis-triage",
+      "type": "service",
+      "label": "docsis-triage",
+      "host": "box",
+      "attrs": {
+        "description": "notice DOCSIS faults the known plant fault does not explain",
+        "exec": "<store>/docsis-triage/bin/docsis-triage",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/fleet-schema",
+      "type": "service",
+      "label": "fleet-schema",
+      "host": "box",
+      "attrs": {
+        "description": "apply the fleet schema (idempotent)",
+        "exec": "<store>/unit-script-fleet-schema-start/bin/fleet-schema-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/fleet-subscribe",
+      "type": "service",
+      "label": "fleet-subscribe",
+      "host": "box",
+      "attrs": {
+        "description": "record what the fleet's machines report about themselves",
+        "exec": "<store>/fleet-subscribe/bin/fleet-subscribe",
+        "user": "fleetsub",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/generate-shutdown-ramfs",
+      "type": "service",
+      "label": "generate-shutdown-ramfs",
+      "host": "box",
+      "attrs": {
+        "description": "Generate shutdown ramfs",
+        "exec": "<store>/make-initrd-ng-0.1.0/bin/make-initrd-ng <store>/shutdown-ramfs-contents.json /run/initramfs",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "shutdown.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/gtt-governor",
+      "type": "service",
+      "label": "gtt-governor",
+      "host": "box",
+      "attrs": {
+        "description": "unload idle or pressuring ComfyUI models before the OOM killer chooses victims",
+        "exec": "<store>/box-gtt-governor/bin/box-gtt-governor",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/hippocampus-schema",
+      "type": "service",
+      "label": "hippocampus-schema",
+      "host": "box",
+      "attrs": {
+        "description": "apply the hippocampus schema, role, and grants (idempotent)",
+        "exec": "<store>/unit-script-hippocampus-schema-start/bin/hippocampus-schema-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/home-manager-agent",
+      "type": "service",
+      "label": "home-manager-agent",
+      "host": "box",
+      "attrs": {
+        "description": "Home Manager environment for agent",
+        "exec": "<store>/hm-setup-env <store>/home-manager-generation",
+        "user": "agent",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/home-manager-matt",
+      "type": "service",
+      "label": "home-manager-matt",
+      "host": "box",
+      "attrs": {
+        "description": "Home Manager environment for matt",
+        "exec": "<store>/hm-setup-env <store>/home-manager-generation",
+        "user": "matt",
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/init-ci-runner-network",
+      "type": "service",
+      "label": "init-ci-runner-network",
+      "host": "box",
+      "attrs": {
+        "description": "create the ci-runner container network (172.31.100.0/24)",
+        "exec": "<store>/unit-script-init-ci-runner-network-start/bin/init-ci-runner-network-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/init-madeit-obs-network",
+      "type": "service",
+      "label": "init-madeit-obs-network",
+      "host": "box",
+      "attrs": {
+        "description": "create the madeit-obs container network",
+        "exec": "<store>/unit-script-init-madeit-obs-network-start/bin/init-madeit-obs-network-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/linger-users",
+      "type": "service",
+      "label": "linger-users",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/unit-script-linger-users-start/bin/linger-users-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/logrotate",
+      "type": "service",
+      "label": "logrotate",
+      "host": "box",
+      "attrs": {
+        "description": "Logrotate Service",
+        "exec": "<store>/logrotate-3.22.0/bin/logrotate   <store>/logrotate.conf",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/logrotate-checkconf",
+      "type": "service",
+      "label": "logrotate-checkconf",
+      "host": "box",
+      "attrs": {
+        "description": "Logrotate configuration check",
+        "exec": "<store>/logrotate-3.22.0/sbin/logrotate  --debug <store>/logrotate.conf",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/memory-explorer",
+      "type": "service",
+      "label": "memory-explorer",
+      "host": "box",
+      "attrs": {
+        "description": "read-only web window over the memory record",
+        "exec": "<store>/bun-1.3.13/bin/bun <store>/memory-explorer-app/explorer.ts",
+        "user": "explorer",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/nats",
+      "type": "service",
+      "label": "nats",
+      "host": "box",
+      "attrs": {
+        "description": "NATS messaging system",
+        "exec": "<redacted>",
+        "user": "nats",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/network-addresses-eno1",
+      "type": "service",
+      "label": "network-addresses-eno1",
+      "host": "box",
+      "attrs": {
+        "description": "Address configuration of eno1",
+        "exec": "<store>/unit-script-network-addresses-eno1-start/bin/network-addresses-eno1-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "sys-subsystem-net-devices-eno1.device"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/network-local-commands",
+      "type": "service",
+      "label": "network-local-commands",
+      "host": "box",
+      "attrs": {
+        "description": "Extra networking commands.",
+        "exec": "<store>/unit-script-network-local-commands-start/bin/network-local-commands-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "network.target, network.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/nftables",
+      "type": "service",
+      "label": "nftables",
+      "host": "box",
+      "attrs": {
+        "description": "nftables firewall",
+        "exec": "<store>/nftables-ensure-deletions ; <store>/nftables-rules",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/nix-gc",
+      "type": "service",
+      "label": "nix-gc",
+      "host": "box",
+      "attrs": {
+        "description": "Nix Garbage Collector",
+        "exec": "<store>/unit-script-nix-gc-start/bin/nix-gc-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/nix-optimise",
+      "type": "service",
+      "label": "nix-optimise",
+      "host": "box",
+      "attrs": {
+        "description": "Nix Store Optimiser",
+        "exec": "<store>/nix-2.34.8/bin/nix-store --optimise",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/nscd",
+      "type": "service",
+      "label": "nscd",
+      "host": "box",
+      "attrs": {
+        "description": "Name Service Cache Daemon (nsncd)",
+        "exec": "<store>/nsncd-1.5.2/bin/nsncd",
+        "user": "nscd",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/ollama",
+      "type": "service",
+      "label": "ollama",
+      "host": "box",
+      "attrs": {
+        "description": "Server for local large language models",
+        "exec": "<store>/ollama-0.32.13/bin/ollama serve",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/ollama-model-loader",
+      "type": "service",
+      "label": "ollama-model-loader",
+      "host": "box",
+      "attrs": {
+        "description": "Download ollama models in the background",
+        "exec": "<store>/unit-script-ollama-model-loader-start/bin/ollama-model-loader-start",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target, ollama.service"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/open-webui",
+      "type": "service",
+      "label": "open-webui",
+      "host": "box",
+      "attrs": {
+        "description": "User-friendly WebUI for LLMs",
+        "exec": "<store>/open-webui-0.11.0/bin/open-webui serve --host \"127.0.0.1\" --port 31080",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/polkit",
+      "type": "service",
+      "label": "polkit",
+      "host": "box",
+      "attrs": {
+        "description": null,
+        "exec": "<store>/polkit-127/lib/polkit-1/polkitd --no-debug --log-level=notice",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/post-boot",
+      "type": "service",
+      "label": "post-boot",
+      "host": "box",
+      "attrs": {
+        "description": "Post-Boot Actions",
+        "exec": "<store>/unit-script-post-boot-start/bin/post-boot-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/postgresql",
+      "type": "service",
+      "label": "postgresql",
+      "host": "box",
+      "attrs": {
+        "description": "PostgreSQL Server",
+        "exec": "<store>/postgresql-and-plugins-17.11/bin/postgres",
+        "user": "postgres",
+        "lifecycle": "running",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/postgresql-setup",
+      "type": "service",
+      "label": "postgresql-setup",
+      "host": "box",
+      "attrs": {
+        "description": "PostgreSQL Setup Scripts",
+        "exec": "<store>/unit-script-postgresql-setup-start/bin/postgresql-setup-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/postgresqlBackup-agent-collab",
+      "type": "service",
+      "label": "postgresqlBackup-agent-collab",
+      "host": "box",
+      "attrs": {
+        "description": "Backup of agent-collab database(s)",
+        "exec": "<store>/unit-script-postgresqlBackup-agent-collab-start/bin/postgresqlBackup-agent-collab-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/postgresqlBackup-claude-mem",
+      "type": "service",
+      "label": "postgresqlBackup-claude-mem",
+      "host": "box",
+      "attrs": {
+        "description": "Backup of claude-mem database(s)",
+        "exec": "<store>/unit-script-postgresqlBackup-claude-mem-start/bin/postgresqlBackup-claude-mem-start",
+        "user": "postgres",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/prepare-kexec",
+      "type": "service",
+      "label": "prepare-kexec",
+      "host": "box",
+      "attrs": {
+        "description": "Preparation for kexec",
+        "exec": "<store>/unit-script-prepare-kexec-start/bin/prepare-kexec-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "kexec.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/rederivation-judge",
+      "type": "service",
+      "label": "rederivation-judge",
+      "host": "box",
+      "attrs": {
+        "description": "judge whether recorded rediscoveries record the same knowledge",
+        "exec": "<store>/rederivation-judge/bin/rederivation-judge",
+        "user": "rederive",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/rederivation-judge-subscriber",
+      "type": "service",
+      "label": "rederivation-judge-subscriber",
+      "host": "box",
+      "attrs": {
+        "description": "run the judge when the corpus is re-examined",
+        "exec": "<store>/rederivation-judge-subscriber/bin/rederivation-judge-subscriber",
+        "user": "rederive",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/rederivation-rescan",
+      "type": "service",
+      "label": "rederivation-rescan",
+      "host": "box",
+      "attrs": {
+        "description": "re-examine the whole corpus against the current constants",
+        "exec": "<store>/rederivation-scan/bin/rederivation-scan",
+        "user": "rederive",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/rederivation-scan",
+      "type": "service",
+      "label": "rederivation-scan",
+      "host": "box",
+      "attrs": {
+        "description": "count observations that repeat what the record already held",
+        "exec": "<store>/rederivation-scan/bin/rederivation-scan",
+        "user": "rederive",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/reload-systemd-vconsole-setup",
+      "type": "service",
+      "label": "reload-systemd-vconsole-setup",
+      "host": "box",
+      "attrs": {
+        "description": "Reset console on configuration changes",
+        "exec": "<store>/coreutils-9.11/bin/true",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/resolvconf",
+      "type": "service",
+      "label": "resolvconf",
+      "host": "box",
+      "attrs": {
+        "description": "resolvconf update",
+        "exec": "<store>/unit-script-resolvconf-start/bin/resolvconf-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/reverie",
+      "type": "service",
+      "label": "reverie",
+      "host": "box",
+      "attrs": {
+        "description": "the box dreams: narrate recent logs via the local model",
+        "exec": "<store>/reverie-run/bin/reverie-run",
+        "user": "reverie",
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/sleep-actions",
+      "type": "service",
+      "label": "sleep-actions",
+      "host": "box",
+      "attrs": {
+        "description": "Sleep Actions",
+        "exec": "<store>/unit-script-sleep-actions-start/bin/sleep-actions-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "sleep.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/sshd",
+      "type": "service",
+      "label": "sshd",
+      "host": "box",
+      "attrs": {
+        "description": "SSH Daemon",
+        "exec": "<store>/openssh-10.4p1/bin/sshd -D -f /etc/ssh/sshd_config",
+        "user": null,
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/sshd-keygen",
+      "type": "service",
+      "label": "sshd-keygen",
+      "host": "box",
+      "attrs": {
+        "description": "SSH Host Keys Generation",
+        "exec": "<store>/unit-script-sshd-keygen-start/bin/sshd-keygen-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/suid-sgid-wrappers",
+      "type": "service",
+      "label": "suid-sgid-wrappers",
+      "host": "box",
+      "attrs": {
+        "description": "Create SUID/SGID Wrappers",
+        "exec": "<store>/unit-script-suid-sgid-wrappers-start/bin/suid-sgid-wrappers-start",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": "sysinit.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/systemd-tmpfiles-resetup",
+      "type": "service",
+      "label": "systemd-tmpfiles-resetup",
+      "host": "box",
+      "attrs": {
+        "description": "Re-setup tmpfiles on a system that is already running.",
+        "exec": "systemd-tmpfiles --create --remove --exclude-prefix=/dev",
+        "user": null,
+        "lifecycle": "oneshot",
+        "wantedBy": null
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:box/wpa_supplicant",
+      "type": "service",
+      "label": "wpa_supplicant",
+      "host": "box",
+      "attrs": {
+        "description": "WPA Supplicant instance",
+        "exec": "<store>/unit-script-wpa_supplicant-start/bin/wpa_supplicant-start",
+        "user": "wpa_supplicant",
+        "lifecycle": "running",
+        "wantedBy": "multi-user.target"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:martinez/bus-publish",
+      "type": "service",
+      "label": "bus-publish",
+      "host": "martinez",
+      "attrs": {
+        "exec": "<store>/bus-publish/bin/bus-publish",
+        "lifecycle": "oneshot",
+        "trigger": "every 900s",
+        "init": "launchd"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:martinez/colima",
+      "type": "service",
+      "label": "colima",
+      "host": "martinez",
+      "attrs": {
+        "exec": "<store>/colima-0.10.3/bin/colima start --foreground",
+        "lifecycle": "running",
+        "trigger": null,
+        "init": "launchd"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:martinez/hippocampus-ship",
+      "type": "service",
+      "label": "hippocampus-ship",
+      "host": "martinez",
+      "attrs": {
+        "exec": "<store>/bash-interactive-5.3p15/bin/bash <store>/hippocampus-ship/bin/hippocampus-ship",
+        "lifecycle": "oneshot",
+        "trigger": "1 watched paths",
+        "init": "launchd"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "service:martinez/memory-replica",
+      "type": "service",
+      "label": "memory-replica",
+      "host": "martinez",
+      "attrs": {
+        "exec": "<store>/bash-interactive-5.3p15/bin/bash <store>/memory-replica-push/bin/memory-replica-push",
+        "lifecycle": "oneshot",
+        "trigger": "every 900s",
+        "init": "launchd"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/alerts.keep.madeit.build",
+      "type": "vhost",
+      "label": "alerts.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:39093"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/chat.keep.madeit.build",
+      "type": "vhost",
+      "label": "chat.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy localhost:31080"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/collab.keep.madeit.build",
+      "type": "vhost",
+      "label": "collab.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:31060"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/grafana.keep.madeit.build",
+      "type": "vhost",
+      "label": "grafana.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:3000"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/health.keep.madeit.build",
+      "type": "vhost",
+      "label": "health.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "respond \"box: caddy + tailnet + DNS-01 OK\" 200"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/memory.keep.madeit.build",
+      "type": "vhost",
+      "label": "memory.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:31090"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/ntfy.keep.madeit.build",
+      "type": "vhost",
+      "label": "ntfy.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:2586"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/ollama.keep.madeit.build",
+      "type": "vhost",
+      "label": "ollama.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "# Ollama checks the Host header to defend against DNS rebinding and only\n# trusts localhost, so a forwarded Host of ollama.keep.madeit.build gets a\n# flat 403. Present the upstream's own host and it answers. Access control\n# is the tailnet's job here, not this header's.\nreverse_proxy localhost:11434 {\n  header_up Host {upstream_hostport}\n}"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/otlp.keep.madeit.build",
+      "type": "vhost",
+      "label": "otlp.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:4318"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/prometheus.keep.madeit.build",
+      "type": "vhost",
+      "label": "prometheus.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:9090"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/reverie.keep.madeit.build",
+      "type": "vhost",
+      "label": "reverie.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "root * /var/lib/reverie\nfile_server"
+      },
+      "provenance": {
+        "files": []
+      }
+    },
+    {
+      "id": "vhost:box/searxng.keep.madeit.build",
+      "type": "vhost",
+      "label": "searxng.keep.madeit.build",
+      "host": "box",
+      "attrs": {
+        "config": "reverse_proxy 127.0.0.1:31088"
+      },
+      "provenance": {
+        "files": []
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "contains:fleet:fleet->host:box",
+      "from": "fleet:fleet",
+      "to": "host:box",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:fleet:fleet->host:martinez",
+      "from": "fleet:fleet",
+      "to": "host:martinez",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-dns-publish",
+      "from": "host:box",
+      "to": "service:box/box-dns-publish",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-doctor-export",
+      "from": "host:box",
+      "to": "service:box/box-doctor-export",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-image-freshness",
+      "from": "host:box",
+      "to": "service:box/box-image-freshness",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-image-scan",
+      "from": "host:box",
+      "to": "service:box/box-image-scan",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-llm-bench-light",
+      "from": "host:box",
+      "to": "service:box/box-llm-bench-light",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-vulnix-scan",
+      "from": "host:box",
+      "to": "service:box/box-vulnix-scan",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/box-wan-exporter",
+      "from": "host:box",
+      "to": "service:box/box-wan-exporter",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/bus-drain",
+      "from": "host:box",
+      "to": "service:box/bus-drain",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/bus-schema",
+      "from": "host:box",
+      "to": "service:box/bus-schema",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/caddy",
+      "from": "host:box",
+      "to": "service:box/caddy",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/cerberus-vault",
+      "from": "host:box",
+      "to": "service:box/cerberus-vault",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/claude-mem-db-password",
+      "from": "host:box",
+      "to": "service:box/claude-mem-db-password",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/claude-mem-load",
+      "from": "host:box",
+      "to": "service:box/claude-mem-load",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/claude-mem-schema",
+      "from": "host:box",
+      "to": "service:box/claude-mem-schema",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/cloudflared-tunnel-97be24ad-1441-4d87-8b88-ee6ce7fdc9d1",
+      "from": "host:box",
+      "to": "service:box/cloudflared-tunnel-97be24ad-1441-4d87-8b88-ee6ce7fdc9d1",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/collab-db-password",
+      "from": "host:box",
+      "to": "service:box/collab-db-password",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/comfyui-model-fetch",
+      "from": "host:box",
+      "to": "service:box/comfyui-model-fetch",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/console-getty",
+      "from": "host:box",
+      "to": "service:box/console-getty",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker",
+      "from": "host:box",
+      "to": "service:box/docker",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-agent-collab",
+      "from": "host:box",
+      "to": "service:box/docker-agent-collab",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-alertmanager",
+      "from": "host:box",
+      "to": "service:box/docker-alertmanager",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-cipher",
+      "from": "host:box",
+      "to": "service:box/docker-cipher",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-comfyui",
+      "from": "host:box",
+      "to": "service:box/docker-comfyui",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-echo",
+      "from": "host:box",
+      "to": "service:box/docker-echo",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-forge",
+      "from": "host:box",
+      "to": "service:box/docker-forge",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-grafana",
+      "from": "host:box",
+      "to": "service:box/docker-grafana",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-loki",
+      "from": "host:box",
+      "to": "service:box/docker-loki",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-ntfy",
+      "from": "host:box",
+      "to": "service:box/docker-ntfy",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-otelcol",
+      "from": "host:box",
+      "to": "service:box/docker-otelcol",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-prometheus",
+      "from": "host:box",
+      "to": "service:box/docker-prometheus",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-prune",
+      "from": "host:box",
+      "to": "service:box/docker-prune",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docker-searxng",
+      "from": "host:box",
+      "to": "service:box/docker-searxng",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/docsis-triage",
+      "from": "host:box",
+      "to": "service:box/docsis-triage",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/fleet-schema",
+      "from": "host:box",
+      "to": "service:box/fleet-schema",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/fleet-subscribe",
+      "from": "host:box",
+      "to": "service:box/fleet-subscribe",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/generate-shutdown-ramfs",
+      "from": "host:box",
+      "to": "service:box/generate-shutdown-ramfs",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/gtt-governor",
+      "from": "host:box",
+      "to": "service:box/gtt-governor",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/hippocampus-schema",
+      "from": "host:box",
+      "to": "service:box/hippocampus-schema",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/home-manager-agent",
+      "from": "host:box",
+      "to": "service:box/home-manager-agent",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/home-manager-matt",
+      "from": "host:box",
+      "to": "service:box/home-manager-matt",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/init-ci-runner-network",
+      "from": "host:box",
+      "to": "service:box/init-ci-runner-network",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/init-madeit-obs-network",
+      "from": "host:box",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/linger-users",
+      "from": "host:box",
+      "to": "service:box/linger-users",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/logrotate",
+      "from": "host:box",
+      "to": "service:box/logrotate",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/logrotate-checkconf",
+      "from": "host:box",
+      "to": "service:box/logrotate-checkconf",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/memory-explorer",
+      "from": "host:box",
+      "to": "service:box/memory-explorer",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/nats",
+      "from": "host:box",
+      "to": "service:box/nats",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/network-addresses-eno1",
+      "from": "host:box",
+      "to": "service:box/network-addresses-eno1",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/network-local-commands",
+      "from": "host:box",
+      "to": "service:box/network-local-commands",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/nftables",
+      "from": "host:box",
+      "to": "service:box/nftables",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/nix-gc",
+      "from": "host:box",
+      "to": "service:box/nix-gc",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/nix-optimise",
+      "from": "host:box",
+      "to": "service:box/nix-optimise",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/nscd",
+      "from": "host:box",
+      "to": "service:box/nscd",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/ollama",
+      "from": "host:box",
+      "to": "service:box/ollama",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/ollama-model-loader",
+      "from": "host:box",
+      "to": "service:box/ollama-model-loader",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/open-webui",
+      "from": "host:box",
+      "to": "service:box/open-webui",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/polkit",
+      "from": "host:box",
+      "to": "service:box/polkit",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/post-boot",
+      "from": "host:box",
+      "to": "service:box/post-boot",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/postgresql",
+      "from": "host:box",
+      "to": "service:box/postgresql",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/postgresql-setup",
+      "from": "host:box",
+      "to": "service:box/postgresql-setup",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/postgresqlBackup-agent-collab",
+      "from": "host:box",
+      "to": "service:box/postgresqlBackup-agent-collab",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/postgresqlBackup-claude-mem",
+      "from": "host:box",
+      "to": "service:box/postgresqlBackup-claude-mem",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/prepare-kexec",
+      "from": "host:box",
+      "to": "service:box/prepare-kexec",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/rederivation-judge",
+      "from": "host:box",
+      "to": "service:box/rederivation-judge",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/rederivation-judge-subscriber",
+      "from": "host:box",
+      "to": "service:box/rederivation-judge-subscriber",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/rederivation-rescan",
+      "from": "host:box",
+      "to": "service:box/rederivation-rescan",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/rederivation-scan",
+      "from": "host:box",
+      "to": "service:box/rederivation-scan",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/reload-systemd-vconsole-setup",
+      "from": "host:box",
+      "to": "service:box/reload-systemd-vconsole-setup",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/resolvconf",
+      "from": "host:box",
+      "to": "service:box/resolvconf",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/reverie",
+      "from": "host:box",
+      "to": "service:box/reverie",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/sleep-actions",
+      "from": "host:box",
+      "to": "service:box/sleep-actions",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/sshd",
+      "from": "host:box",
+      "to": "service:box/sshd",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/sshd-keygen",
+      "from": "host:box",
+      "to": "service:box/sshd-keygen",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/suid-sgid-wrappers",
+      "from": "host:box",
+      "to": "service:box/suid-sgid-wrappers",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/systemd-tmpfiles-resetup",
+      "from": "host:box",
+      "to": "service:box/systemd-tmpfiles-resetup",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->service:box/wpa_supplicant",
+      "from": "host:box",
+      "to": "service:box/wpa_supplicant",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/alerts.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/alerts.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/chat.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/chat.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/collab.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/collab.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/grafana.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/grafana.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/health.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/health.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/memory.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/memory.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/ntfy.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/ntfy.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/ollama.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/ollama.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/otlp.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/otlp.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/prometheus.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/prometheus.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/reverie.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/reverie.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:box->vhost:box/searxng.keep.madeit.build",
+      "from": "host:box",
+      "to": "vhost:box/searxng.keep.madeit.build",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/1password",
+      "from": "host:martinez",
+      "to": "app:martinez/1password",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/1password-cli",
+      "from": "host:martinez",
+      "to": "app:martinez/1password-cli",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/beersmith",
+      "from": "host:martinez",
+      "to": "app:martinez/beersmith",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/bettershot",
+      "from": "host:martinez",
+      "to": "app:martinez/bettershot",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/burp-suite",
+      "from": "host:martinez",
+      "to": "app:martinez/burp-suite",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/claude",
+      "from": "host:martinez",
+      "to": "app:martinez/claude",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/claude-code@latest",
+      "from": "host:martinez",
+      "to": "app:martinez/claude-code@latest",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/codex",
+      "from": "host:martinez",
+      "to": "app:martinez/codex",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/dbeaver-community",
+      "from": "host:martinez",
+      "to": "app:martinez/dbeaver-community",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/dotnet-sdk",
+      "from": "host:martinez",
+      "to": "app:martinez/dotnet-sdk",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/dropbox",
+      "from": "host:martinez",
+      "to": "app:martinez/dropbox",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/eza",
+      "from": "host:martinez",
+      "to": "app:martinez/eza",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/fantastical",
+      "from": "host:martinez",
+      "to": "app:martinez/fantastical",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/firefox@nightly",
+      "from": "host:martinez",
+      "to": "app:martinez/firefox@nightly",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/ghostty",
+      "from": "host:martinez",
+      "to": "app:martinez/ghostty",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/git-credential-manager",
+      "from": "host:martinez",
+      "to": "app:martinez/git-credential-manager",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/godot",
+      "from": "host:martinez",
+      "to": "app:martinez/godot",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/google-chrome",
+      "from": "host:martinez",
+      "to": "app:martinez/google-chrome",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/keybase",
+      "from": "host:martinez",
+      "to": "app:martinez/keybase",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/microsoft-azure-storage-explorer",
+      "from": "host:martinez",
+      "to": "app:martinez/microsoft-azure-storage-explorer",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/microsoft-teams",
+      "from": "host:martinez",
+      "to": "app:martinez/microsoft-teams",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/mongodb-compass",
+      "from": "host:martinez",
+      "to": "app:martinez/mongodb-compass",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/nordvpn",
+      "from": "host:martinez",
+      "to": "app:martinez/nordvpn",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/obsidian",
+      "from": "host:martinez",
+      "to": "app:martinez/obsidian",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/postman",
+      "from": "host:martinez",
+      "to": "app:martinez/postman",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/raycast",
+      "from": "host:martinez",
+      "to": "app:martinez/raycast",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/signal",
+      "from": "host:martinez",
+      "to": "app:martinez/signal",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/slack",
+      "from": "host:martinez",
+      "to": "app:martinez/slack",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/steam",
+      "from": "host:martinez",
+      "to": "app:martinez/steam",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/tailscale-app",
+      "from": "host:martinez",
+      "to": "app:martinez/tailscale-app",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/transmit",
+      "from": "host:martinez",
+      "to": "app:martinez/transmit",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/visual-studio-code",
+      "from": "host:martinez",
+      "to": "app:martinez/visual-studio-code",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->app:martinez/windows-app",
+      "from": "host:martinez",
+      "to": "app:martinez/windows-app",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->service:martinez/bus-publish",
+      "from": "host:martinez",
+      "to": "service:martinez/bus-publish",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->service:martinez/colima",
+      "from": "host:martinez",
+      "to": "service:martinez/colima",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->service:martinez/hippocampus-ship",
+      "from": "host:martinez",
+      "to": "service:martinez/hippocampus-ship",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:host:martinez->service:martinez/memory-replica",
+      "from": "host:martinez",
+      "to": "service:martinez/memory-replica",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/box-image-scan->datastore:box/box-image-scan/env",
+      "from": "service:box/box-image-scan",
+      "to": "datastore:box/box-image-scan/env",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/box-wan-exporter->datastore:box/box-wan-exporter/wan-exporter",
+      "from": "service:box/box-wan-exporter",
+      "to": "datastore:box/box-wan-exporter/wan-exporter",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/caddy->datastore:box/caddy/caddy",
+      "from": "service:box/caddy",
+      "to": "datastore:box/caddy/caddy",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/caddy->datastore:box/caddy/env",
+      "from": "service:box/caddy",
+      "to": "datastore:box/caddy/env",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/cerberus-vault->datastore:box/cerberus-vault/cerberus-vault",
+      "from": "service:box/cerberus-vault",
+      "to": "datastore:box/cerberus-vault/cerberus-vault",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/claude-mem-load->datastore:box/claude-mem-load/env",
+      "from": "service:box/claude-mem-load",
+      "to": "datastore:box/claude-mem-load/env",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-alertmanager->port:box/39093",
+      "from": "service:box/docker-alertmanager",
+      "to": "port:box/39093",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-comfyui->port:box/8188",
+      "from": "service:box/docker-comfyui",
+      "to": "port:box/8188",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-grafana->port:box/3000",
+      "from": "service:box/docker-grafana",
+      "to": "port:box/3000",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-loki->port:box/31000",
+      "from": "service:box/docker-loki",
+      "to": "port:box/31000",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-ntfy->port:box/2586",
+      "from": "service:box/docker-ntfy",
+      "to": "port:box/2586",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-otelcol->port:box/4318",
+      "from": "service:box/docker-otelcol",
+      "to": "port:box/4318",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-prometheus->port:box/9090",
+      "from": "service:box/docker-prometheus",
+      "to": "port:box/9090",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docker-searxng->port:box/31088",
+      "from": "service:box/docker-searxng",
+      "to": "port:box/31088",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/docsis-triage->datastore:box/docsis-triage/docsis-triage",
+      "from": "service:box/docsis-triage",
+      "to": "datastore:box/docsis-triage/docsis-triage",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/gtt-governor->datastore:box/gtt-governor/gtt-governor",
+      "from": "service:box/gtt-governor",
+      "to": "datastore:box/gtt-governor/gtt-governor",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/linger-users->datastore:box/linger-users/systemd/linger",
+      "from": "service:box/linger-users",
+      "to": "datastore:box/linger-users/systemd/linger",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/nats->datastore:box/nats/nats",
+      "from": "service:box/nats",
+      "to": "datastore:box/nats/nats",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/nats->port:box/4222",
+      "from": "service:box/nats",
+      "to": "port:box/4222",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/nftables->datastore:box/nftables/nftables",
+      "from": "service:box/nftables",
+      "to": "datastore:box/nftables/nftables",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/ollama->datastore:box/ollama/ollama",
+      "from": "service:box/ollama",
+      "to": "datastore:box/ollama/ollama",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/ollama->port:box/11434",
+      "from": "service:box/ollama",
+      "to": "port:box/11434",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/open-webui->datastore:box/open-webui/open-webui",
+      "from": "service:box/open-webui",
+      "to": "datastore:box/open-webui/open-webui",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/open-webui->port:box/31080",
+      "from": "service:box/open-webui",
+      "to": "port:box/31080",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/postgresql->datastore:box/postgresql/postgresql",
+      "from": "service:box/postgresql",
+      "to": "datastore:box/postgresql/postgresql",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/postgresql->datastore:box/postgresql/postgresql/17",
+      "from": "service:box/postgresql",
+      "to": "datastore:box/postgresql/postgresql/17",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/postgresql->port:box/5432",
+      "from": "service:box/postgresql",
+      "to": "port:box/5432",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/reverie->datastore:box/reverie/env",
+      "from": "service:box/reverie",
+      "to": "datastore:box/reverie/env",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "contains:service:box/reverie->datastore:box/reverie/reverie",
+      "from": "service:box/reverie",
+      "to": "datastore:box/reverie/reverie",
+      "type": "contains",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "declared-by:vhost:box/alerts.keep.madeit.build->module:nix/nixos/observability.nix",
+      "from": "vhost:box/alerts.keep.madeit.build",
+      "to": "module:nix/nixos/observability.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.alerts.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/chat.keep.madeit.build->module:nix/nixos/chat.nix",
+      "from": "vhost:box/chat.keep.madeit.build",
+      "to": "module:nix/nixos/chat.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.chat.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/collab.keep.madeit.build->module:nix/nixos/collab.nix",
+      "from": "vhost:box/collab.keep.madeit.build",
+      "to": "module:nix/nixos/collab.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.collab.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/grafana.keep.madeit.build->module:nix/nixos/observability.nix",
+      "from": "vhost:box/grafana.keep.madeit.build",
+      "to": "module:nix/nixos/observability.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.grafana.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/health.keep.madeit.build->module:nix/nixos/services.nix",
+      "from": "vhost:box/health.keep.madeit.build",
+      "to": "module:nix/nixos/services.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.health.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/memory.keep.madeit.build->module:nix/nixos/explorer.nix",
+      "from": "vhost:box/memory.keep.madeit.build",
+      "to": "module:nix/nixos/explorer.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.memory.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/ntfy.keep.madeit.build->module:nix/nixos/observability.nix",
+      "from": "vhost:box/ntfy.keep.madeit.build",
+      "to": "module:nix/nixos/observability.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.ntfy.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/ollama.keep.madeit.build->module:nix/nixos/ollama.nix",
+      "from": "vhost:box/ollama.keep.madeit.build",
+      "to": "module:nix/nixos/ollama.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.ollama.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/otlp.keep.madeit.build->module:nix/nixos/observability.nix",
+      "from": "vhost:box/otlp.keep.madeit.build",
+      "to": "module:nix/nixos/observability.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.otlp.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/prometheus.keep.madeit.build->module:nix/nixos/observability.nix",
+      "from": "vhost:box/prometheus.keep.madeit.build",
+      "to": "module:nix/nixos/observability.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.prometheus.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/reverie.keep.madeit.build->module:nix/nixos/reverie.nix",
+      "from": "vhost:box/reverie.keep.madeit.build",
+      "to": "module:nix/nixos/reverie.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.reverie.keep.madeit.build"
+    },
+    {
+      "id": "declared-by:vhost:box/searxng.keep.madeit.build->module:nix/nixos/search.nix",
+      "from": "vhost:box/searxng.keep.madeit.build",
+      "to": "module:nix/nixos/search.nix",
+      "type": "declared-by",
+      "source": "declared",
+      "evidence": "services.caddy.virtualHosts.searxng.keep.madeit.build"
+    },
+    {
+      "id": "defines:module:nix/nixos/chat.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/chat.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/collab.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/collab.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/explorer.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/explorer.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/observability.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/observability.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/ollama.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/ollama.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/reverie.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/reverie.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/search.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/search.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "defines:module:nix/nixos/services.nix->option:box/services.caddy.virtualHosts",
+      "from": "module:nix/nixos/services.nix",
+      "to": "option:box/services.caddy.virtualHosts",
+      "type": "defines",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "depends-on:service:box/box-doctor-export->service:box/docker-otelcol",
+      "from": "service:box/box-doctor-export",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/box-image-freshness->service:box/docker-otelcol",
+      "from": "service:box/box-image-freshness",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/box-image-scan->service:box/docker-otelcol",
+      "from": "service:box/box-image-scan",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/box-llm-bench-light->service:box/docker-otelcol",
+      "from": "service:box/box-llm-bench-light",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/box-llm-bench-light->service:box/ollama",
+      "from": "service:box/box-llm-bench-light",
+      "to": "service:box/ollama",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=ollama.service"
+    },
+    {
+      "id": "depends-on:service:box/box-vulnix-scan->service:box/docker-otelcol",
+      "from": "service:box/box-vulnix-scan",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/box-wan-exporter->service:box/docker-otelcol",
+      "from": "service:box/box-wan-exporter",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/bus-drain->service:box/bus-schema",
+      "from": "service:box/bus-drain",
+      "to": "service:box/bus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=bus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/bus-drain->service:box/nats",
+      "from": "service:box/bus-drain",
+      "to": "service:box/nats",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=nats.service"
+    },
+    {
+      "id": "depends-on:service:box/bus-drain->service:box/postgresql",
+      "from": "service:box/bus-drain",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/bus-schema->service:box/claude-mem-schema",
+      "from": "service:box/bus-schema",
+      "to": "service:box/claude-mem-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=claude-mem-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/bus-schema->service:box/hippocampus-schema",
+      "from": "service:box/bus-schema",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/bus-schema->service:box/postgresql-setup",
+      "from": "service:box/bus-schema",
+      "to": "service:box/postgresql-setup",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql-setup.service"
+    },
+    {
+      "id": "depends-on:service:box/claude-mem-db-password->service:box/postgresql-setup",
+      "from": "service:box/claude-mem-db-password",
+      "to": "service:box/postgresql-setup",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql-setup.service"
+    },
+    {
+      "id": "depends-on:service:box/claude-mem-load->service:box/claude-mem-db-password",
+      "from": "service:box/claude-mem-load",
+      "to": "service:box/claude-mem-db-password",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=claude-mem-db-password.service"
+    },
+    {
+      "id": "depends-on:service:box/claude-mem-load->service:box/claude-mem-schema",
+      "from": "service:box/claude-mem-load",
+      "to": "service:box/claude-mem-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=claude-mem-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/claude-mem-load->service:box/postgresql",
+      "from": "service:box/claude-mem-load",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/claude-mem-schema->service:box/postgresql-setup",
+      "from": "service:box/claude-mem-schema",
+      "to": "service:box/postgresql-setup",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql-setup.service"
+    },
+    {
+      "id": "depends-on:service:box/collab-db-password->service:box/postgresql-setup",
+      "from": "service:box/collab-db-password",
+      "to": "service:box/postgresql-setup",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql-setup.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-agent-collab->service:box/collab-db-password",
+      "from": "service:box/docker-agent-collab",
+      "to": "service:box/collab-db-password",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=collab-db-password.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-agent-collab->service:box/docker",
+      "from": "service:box/docker-agent-collab",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-agent-collab->service:box/postgresql",
+      "from": "service:box/docker-agent-collab",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-alertmanager->service:box/docker",
+      "from": "service:box/docker-alertmanager",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-alertmanager->service:box/docker-ntfy",
+      "from": "service:box/docker-alertmanager",
+      "to": "service:box/docker-ntfy",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-ntfy.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-alertmanager->service:box/init-madeit-obs-network",
+      "from": "service:box/docker-alertmanager",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-madeit-obs-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-cipher->service:box/docker",
+      "from": "service:box/docker-cipher",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-cipher->service:box/init-ci-runner-network",
+      "from": "service:box/docker-cipher",
+      "to": "service:box/init-ci-runner-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-ci-runner-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-comfyui->service:box/docker",
+      "from": "service:box/docker-comfyui",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-echo->service:box/docker",
+      "from": "service:box/docker-echo",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-echo->service:box/init-ci-runner-network",
+      "from": "service:box/docker-echo",
+      "to": "service:box/init-ci-runner-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-ci-runner-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-forge->service:box/docker",
+      "from": "service:box/docker-forge",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-forge->service:box/init-ci-runner-network",
+      "from": "service:box/docker-forge",
+      "to": "service:box/init-ci-runner-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-ci-runner-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-grafana->service:box/docker",
+      "from": "service:box/docker-grafana",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-grafana->service:box/docker-prometheus",
+      "from": "service:box/docker-grafana",
+      "to": "service:box/docker-prometheus",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-prometheus.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-grafana->service:box/init-madeit-obs-network",
+      "from": "service:box/docker-grafana",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-madeit-obs-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-loki->service:box/docker",
+      "from": "service:box/docker-loki",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-loki->service:box/init-madeit-obs-network",
+      "from": "service:box/docker-loki",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-madeit-obs-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-ntfy->service:box/docker",
+      "from": "service:box/docker-ntfy",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-ntfy->service:box/init-madeit-obs-network",
+      "from": "service:box/docker-ntfy",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-madeit-obs-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-otelcol->service:box/docker",
+      "from": "service:box/docker-otelcol",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-otelcol->service:box/docker-prometheus",
+      "from": "service:box/docker-otelcol",
+      "to": "service:box/docker-prometheus",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-prometheus.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-otelcol->service:box/init-madeit-obs-network",
+      "from": "service:box/docker-otelcol",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-madeit-obs-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-prometheus->service:box/docker",
+      "from": "service:box/docker-prometheus",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-prometheus->service:box/init-madeit-obs-network",
+      "from": "service:box/docker-prometheus",
+      "to": "service:box/init-madeit-obs-network",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=init-madeit-obs-network.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-prune->service:box/docker",
+      "from": "service:box/docker-prune",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/docker-searxng->service:box/docker",
+      "from": "service:box/docker-searxng",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-schema->service:box/bus-schema",
+      "from": "service:box/fleet-schema",
+      "to": "service:box/bus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=bus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-schema->service:box/claude-mem-schema",
+      "from": "service:box/fleet-schema",
+      "to": "service:box/claude-mem-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=claude-mem-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-schema->service:box/hippocampus-schema",
+      "from": "service:box/fleet-schema",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-schema->service:box/postgresql-setup",
+      "from": "service:box/fleet-schema",
+      "to": "service:box/postgresql-setup",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql-setup.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-subscribe->service:box/fleet-schema",
+      "from": "service:box/fleet-subscribe",
+      "to": "service:box/fleet-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=fleet-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-subscribe->service:box/nats",
+      "from": "service:box/fleet-subscribe",
+      "to": "service:box/nats",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=nats.service"
+    },
+    {
+      "id": "depends-on:service:box/fleet-subscribe->service:box/postgresql",
+      "from": "service:box/fleet-subscribe",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/gtt-governor->service:box/docker-otelcol",
+      "from": "service:box/gtt-governor",
+      "to": "service:box/docker-otelcol",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker-otelcol.service"
+    },
+    {
+      "id": "depends-on:service:box/hippocampus-schema->service:box/claude-mem-schema",
+      "from": "service:box/hippocampus-schema",
+      "to": "service:box/claude-mem-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=claude-mem-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/hippocampus-schema->service:box/postgresql-setup",
+      "from": "service:box/hippocampus-schema",
+      "to": "service:box/postgresql-setup",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql-setup.service"
+    },
+    {
+      "id": "depends-on:service:box/init-ci-runner-network->service:box/docker",
+      "from": "service:box/init-ci-runner-network",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/init-madeit-obs-network->service:box/docker",
+      "from": "service:box/init-madeit-obs-network",
+      "to": "service:box/docker",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=docker.service"
+    },
+    {
+      "id": "depends-on:service:box/memory-explorer->service:box/hippocampus-schema",
+      "from": "service:box/memory-explorer",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/memory-explorer->service:box/postgresql",
+      "from": "service:box/memory-explorer",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/ollama-model-loader->service:box/ollama",
+      "from": "service:box/ollama-model-loader",
+      "to": "service:box/ollama",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=ollama.service"
+    },
+    {
+      "id": "depends-on:service:box/open-webui->service:box/docker-comfyui",
+      "from": "service:box/open-webui",
+      "to": "service:box/docker-comfyui",
+      "type": "depends-on",
+      "source": "inferred",
+      "evidence": "COMFYUI_BASE_URL=http://127.0.0.1:8188"
+    },
+    {
+      "id": "depends-on:service:box/open-webui->service:box/docker-searxng",
+      "from": "service:box/open-webui",
+      "to": "service:box/docker-searxng",
+      "type": "depends-on",
+      "source": "inferred",
+      "evidence": "SEARXNG_QUERY_URL=http://127.0.0.1:31088/search?q=<query>"
+    },
+    {
+      "id": "depends-on:service:box/open-webui->service:box/ollama",
+      "from": "service:box/open-webui",
+      "to": "service:box/ollama",
+      "type": "depends-on",
+      "source": "inferred",
+      "evidence": "OLLAMA_BASE_URL=http://127.0.0.1:11434"
+    },
+    {
+      "id": "depends-on:service:box/postgresql-setup->service:box/postgresql",
+      "from": "service:box/postgresql-setup",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge->service:box/hippocampus-schema",
+      "from": "service:box/rederivation-judge",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge->service:box/ollama",
+      "from": "service:box/rederivation-judge",
+      "to": "service:box/ollama",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=ollama.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge->service:box/postgresql",
+      "from": "service:box/rederivation-judge",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge-subscriber->service:box/bus-schema",
+      "from": "service:box/rederivation-judge-subscriber",
+      "to": "service:box/bus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=bus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge-subscriber->service:box/hippocampus-schema",
+      "from": "service:box/rederivation-judge-subscriber",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge-subscriber->service:box/nats",
+      "from": "service:box/rederivation-judge-subscriber",
+      "to": "service:box/nats",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=nats.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge-subscriber->service:box/ollama",
+      "from": "service:box/rederivation-judge-subscriber",
+      "to": "service:box/ollama",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=ollama.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-judge-subscriber->service:box/postgresql",
+      "from": "service:box/rederivation-judge-subscriber",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-rescan->service:box/bus-schema",
+      "from": "service:box/rederivation-rescan",
+      "to": "service:box/bus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=bus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-rescan->service:box/hippocampus-schema",
+      "from": "service:box/rederivation-rescan",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-rescan->service:box/postgresql",
+      "from": "service:box/rederivation-rescan",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-scan->service:box/bus-schema",
+      "from": "service:box/rederivation-scan",
+      "to": "service:box/bus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=bus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-scan->service:box/hippocampus-schema",
+      "from": "service:box/rederivation-scan",
+      "to": "service:box/hippocampus-schema",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=hippocampus-schema.service"
+    },
+    {
+      "id": "depends-on:service:box/rederivation-scan->service:box/postgresql",
+      "from": "service:box/rederivation-scan",
+      "to": "service:box/postgresql",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=postgresql.service"
+    },
+    {
+      "id": "depends-on:service:box/reverie->service:box/ollama",
+      "from": "service:box/reverie",
+      "to": "service:box/ollama",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=ollama.service"
+    },
+    {
+      "id": "depends-on:service:box/sshd->service:box/sshd-keygen",
+      "from": "service:box/sshd",
+      "to": "service:box/sshd-keygen",
+      "type": "depends-on",
+      "source": "declared",
+      "evidence": "after=sshd-keygen.service"
+    },
+    {
+      "id": "listens-on:service:box/docker-alertmanager->port:box/39093",
+      "from": "service:box/docker-alertmanager",
+      "to": "port:box/39093",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-comfyui->port:box/8188",
+      "from": "service:box/docker-comfyui",
+      "to": "port:box/8188",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-grafana->port:box/3000",
+      "from": "service:box/docker-grafana",
+      "to": "port:box/3000",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-loki->port:box/31000",
+      "from": "service:box/docker-loki",
+      "to": "port:box/31000",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-ntfy->port:box/2586",
+      "from": "service:box/docker-ntfy",
+      "to": "port:box/2586",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-otelcol->port:box/4318",
+      "from": "service:box/docker-otelcol",
+      "to": "port:box/4318",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-prometheus->port:box/9090",
+      "from": "service:box/docker-prometheus",
+      "to": "port:box/9090",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/docker-searxng->port:box/31088",
+      "from": "service:box/docker-searxng",
+      "to": "port:box/31088",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/nats->port:box/4222",
+      "from": "service:box/nats",
+      "to": "port:box/4222",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/ollama->port:box/11434",
+      "from": "service:box/ollama",
+      "to": "port:box/11434",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/open-webui->port:box/31080",
+      "from": "service:box/open-webui",
+      "to": "port:box/31080",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "listens-on:service:box/postgresql->port:box/5432",
+      "from": "service:box/postgresql",
+      "to": "port:box/5432",
+      "type": "listens-on",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "provides:fleet:fleet->input:nixpkgs",
+      "from": "fleet:fleet",
+      "to": "input:nixpkgs",
+      "type": "provides",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "proxies-to:vhost:box/alerts.keep.madeit.build->service:box/docker-alertmanager",
+      "from": "vhost:box/alerts.keep.madeit.build",
+      "to": "service:box/docker-alertmanager",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy 127.0.0.1:39093"
+    },
+    {
+      "id": "proxies-to:vhost:box/chat.keep.madeit.build->service:box/open-webui",
+      "from": "vhost:box/chat.keep.madeit.build",
+      "to": "service:box/open-webui",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy localhost:31080"
+    },
+    {
+      "id": "proxies-to:vhost:box/grafana.keep.madeit.build->service:box/docker-grafana",
+      "from": "vhost:box/grafana.keep.madeit.build",
+      "to": "service:box/docker-grafana",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy 127.0.0.1:3000"
+    },
+    {
+      "id": "proxies-to:vhost:box/ntfy.keep.madeit.build->service:box/docker-ntfy",
+      "from": "vhost:box/ntfy.keep.madeit.build",
+      "to": "service:box/docker-ntfy",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy 127.0.0.1:2586"
+    },
+    {
+      "id": "proxies-to:vhost:box/ollama.keep.madeit.build->service:box/ollama",
+      "from": "vhost:box/ollama.keep.madeit.build",
+      "to": "service:box/ollama",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy localhost:11434 {"
+    },
+    {
+      "id": "proxies-to:vhost:box/otlp.keep.madeit.build->service:box/docker-otelcol",
+      "from": "vhost:box/otlp.keep.madeit.build",
+      "to": "service:box/docker-otelcol",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy 127.0.0.1:4318"
+    },
+    {
+      "id": "proxies-to:vhost:box/prometheus.keep.madeit.build->service:box/docker-prometheus",
+      "from": "vhost:box/prometheus.keep.madeit.build",
+      "to": "service:box/docker-prometheus",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy 127.0.0.1:9090"
+    },
+    {
+      "id": "proxies-to:vhost:box/searxng.keep.madeit.build->service:box/docker-searxng",
+      "from": "vhost:box/searxng.keep.madeit.build",
+      "to": "service:box/docker-searxng",
+      "type": "proxies-to",
+      "source": "inferred",
+      "evidence": "reverse_proxy 127.0.0.1:31088"
+    },
+    {
+      "id": "reads:service:box/box-image-scan->datastore:box/box-image-scan/env",
+      "from": "service:box/box-image-scan",
+      "to": "datastore:box/box-image-scan/env",
+      "type": "reads",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "reads:service:box/caddy->datastore:box/caddy/env",
+      "from": "service:box/caddy",
+      "to": "datastore:box/caddy/env",
+      "type": "reads",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "reads:service:box/claude-mem-load->datastore:box/claude-mem-load/env",
+      "from": "service:box/claude-mem-load",
+      "to": "datastore:box/claude-mem-load/env",
+      "type": "reads",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "reads:service:box/reverie->datastore:box/reverie/env",
+      "from": "service:box/reverie",
+      "to": "datastore:box/reverie/env",
+      "type": "reads",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/box-wan-exporter->datastore:box/box-wan-exporter/wan-exporter",
+      "from": "service:box/box-wan-exporter",
+      "to": "datastore:box/box-wan-exporter/wan-exporter",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/caddy->datastore:box/caddy/caddy",
+      "from": "service:box/caddy",
+      "to": "datastore:box/caddy/caddy",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/cerberus-vault->datastore:box/cerberus-vault/cerberus-vault",
+      "from": "service:box/cerberus-vault",
+      "to": "datastore:box/cerberus-vault/cerberus-vault",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/docsis-triage->datastore:box/docsis-triage/docsis-triage",
+      "from": "service:box/docsis-triage",
+      "to": "datastore:box/docsis-triage/docsis-triage",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/gtt-governor->datastore:box/gtt-governor/gtt-governor",
+      "from": "service:box/gtt-governor",
+      "to": "datastore:box/gtt-governor/gtt-governor",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/linger-users->datastore:box/linger-users/systemd/linger",
+      "from": "service:box/linger-users",
+      "to": "datastore:box/linger-users/systemd/linger",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/nats->datastore:box/nats/nats",
+      "from": "service:box/nats",
+      "to": "datastore:box/nats/nats",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/nftables->datastore:box/nftables/nftables",
+      "from": "service:box/nftables",
+      "to": "datastore:box/nftables/nftables",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/ollama->datastore:box/ollama/ollama",
+      "from": "service:box/ollama",
+      "to": "datastore:box/ollama/ollama",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/open-webui->datastore:box/open-webui/open-webui",
+      "from": "service:box/open-webui",
+      "to": "datastore:box/open-webui/open-webui",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/postgresql->datastore:box/postgresql/postgresql",
+      "from": "service:box/postgresql",
+      "to": "datastore:box/postgresql/postgresql",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/postgresql->datastore:box/postgresql/postgresql/17",
+      "from": "service:box/postgresql",
+      "to": "datastore:box/postgresql/postgresql/17",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    },
+    {
+      "id": "writes:service:box/reverie->datastore:box/reverie/reverie",
+      "from": "service:box/reverie",
+      "to": "datastore:box/reverie/reverie",
+      "type": "writes",
+      "source": "declared",
+      "evidence": null
+    }
+  ],
+  "ledger": [
+    {
+      "candidate": "ModemManager",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "NetworkManager",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "NetworkManager-dispatcher",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "NetworkManager-wait-online",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "container-getty@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "dbus",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "dbus-broker",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "getty@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "hippocampus-exchange@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "kmod-static-nodes",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "lastlog2-import",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "modprobe@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "nix-daemon",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "polkit-agent-helper@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "serial-getty@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "sshd-vsock@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "sshd@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-backlight@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-binfmt",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-boot-random-seed",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-fsck@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-hostnamed",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-importd",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-journal-flush",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-journald",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-journald@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-localed",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-logind",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-makefs@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-mkswap@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-modules-load",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-nspawn@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "systemd-oomd",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-pstore",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-random-seed",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-remount-fs",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-sysctl",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-timedated",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-timesyncd",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-udevd",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-update-utmp",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "systemd-user-sessions",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "tailscaled",
+      "host": "box",
+      "rule": "services",
+      "reason": "no-exec",
+      "detail": "no ExecStart"
+    },
+    {
+      "candidate": "user-runtime-dir@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "user@",
+      "host": "box",
+      "rule": "services",
+      "reason": "filtered-by-rule",
+      "detail": "systemd template unit"
+    },
+    {
+      "candidate": "collab.keep.madeit.build -> :31060",
+      "host": "box",
+      "rule": "vhosts",
+      "reason": "filtered-by-rule",
+      "detail": "upstream port 31060 maps to no service in the graph"
+    },
+    {
+      "candidate": "memory.keep.madeit.build -> :31090",
+      "host": "box",
+      "rule": "vhosts",
+      "reason": "filtered-by-rule",
+      "detail": "upstream port 31090 maps to no service in the graph"
+    },
+    {
+      "candidate": "sops-nix",
+      "host": "martinez",
+      "rule": "launchd-agents",
+      "reason": "no-exec",
+      "detail": "no ProgramArguments"
+    }
+  ]
+}
