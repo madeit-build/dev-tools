@@ -17,10 +17,19 @@ export const unitStateSchema = z.object({
   subState: z.string(),
   // systemd's Result for the unit: "success", "exit-code", "signal", ...
   result: z.string(),
-  // Where the unit definition lives. /etc/systemd/system/ means the host's
-  // own configuration put it there; a store path means the base system did.
-  // The join leans on this to tell local drift from base-system noise.
+  // Where systemd says the unit definition lives. On NixOS this is almost
+  // always /etc/systemd/system/<unit>, a symlink into the store, for every
+  // unit Nix generates; on a distro it separates local units (/etc) from
+  // packaged ones (/usr/lib). On its own it cannot tell local from base.
   fragmentPath: z.string().nullable(),
+  // fragmentPath with symlinks resolved, recorded by the collector. This
+  // is the path classification should trust: a unit whose resolved path is
+  // still /etc/systemd/system is a real hand-placed file, while one that
+  // resolves into /nix/store is Nix-generated whether or not the host's
+  // own flake declared it. Optional in the schema so snapshots captured
+  // before this field existed still parse; the join flags those as
+  // approximate instead of pretending the buckets are exact.
+  resolvedPath: z.string().nullable().default(null),
   // Services: when the unit last became active.
   activeSinceUtc: z.string().nullable(),
   // Timers: when the timer last fired, and when it fires next.

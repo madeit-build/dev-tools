@@ -25,11 +25,15 @@ navigator report --graph graph.json --snapshot snapshot.json --json
 ```
 
 The report names declared services that failed, stopped, or are missing
-from the host entirely; local units running that the graph does not declare
-(cross-referenced against orrery's drop ledger, so "orrery saw it and set it
-aside" reads differently from "nobody has ever seen this"); and timers whose
-jobs last failed. Base-system units from the Nix store are counted, never
-listed: flagging dbus as drift would train the reader to ignore drift.
+from the host entirely; local units running that the graph does not declare;
+and timers whose jobs last failed. Undeclared units are classified by their
+symlink-resolved definition path, because on NixOS every generated unit
+hides behind an /etc/systemd/system symlink: a unit still under /etc after
+resolution is a hand-placed file (the loud drift), a unit resolving into
+the Nix store is drift of a quieter kind, units named in orrery's drop
+ledger are known and merely counted, and distro or template units are the
+base system being itself. Flagging dbus as drift would train the reader to
+ignore drift.
 
 If this report earns its keep, the overlay it emits (`--json`) is exactly
 what a web view needs: live state per declared node, ready to hang off

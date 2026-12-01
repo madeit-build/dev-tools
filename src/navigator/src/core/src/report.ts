@@ -8,7 +8,7 @@ const SECTIONS: { kinds: string[]; title: string }[] = [
   { kinds: ["declared-failed", "job-failed"], title: "Failed" },
   { kinds: ["declared-not-loaded"], title: "Declared but not on the host" },
   { kinds: ["declared-inactive"], title: "Declared running, actually stopped" },
-  { kinds: ["undeclared-local-unit"], title: "On the host but not declared" },
+  { kinds: ["undeclared-local-unit", "undeclared-nix-unit"], title: "On the host but not declared" },
   { kinds: ["oneshot-no-timer"], title: "Worth knowing" },
 ];
 
@@ -24,8 +24,15 @@ export function renderReport(view: JoinedView): string {
   lines.push(`  snapshot captured:  ${view.snapshotCapturedAt}`);
   lines.push(
     `  declared services:  ${view.services.length} (${healthy} with no drift, ` +
-      `${view.baseSystemUnits} base-system units also loaded, not listed)`,
+      `${view.baseSystemUnits} base-system and ${view.ledgerKnownUnits} ledger-known units also loaded, not listed)`,
   );
+  if (view.approximateClassification) {
+    lines.push(
+      "  note: this snapshot predates resolved paths, so undeclared units were classified " +
+        "by their unresolved fragment path; on NixOS the local bucket overstates. " +
+        "Re-run the collector for exact buckets.",
+    );
+  }
   lines.push("");
 
   if (drift.length === 0) {

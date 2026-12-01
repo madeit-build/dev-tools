@@ -8,9 +8,11 @@ import { renderReport } from "./report";
 // The graph fixture is real fleet data: orrery's pipeline replayed over its
 // own committed box captures (see fixtures/README.md). The snapshot fixture
 // is synthetic and partial by design: it plants one case of every finding
-// kind against real declared services, so most declared services correctly
-// report as not-loaded. Assertions therefore target the planted cases, not
-// global counts.
+// kind against real declared services, plus one case of every undeclared
+// classification bucket (hand-placed file, Nix-store unit, drop-ledger
+// unit, distro unit, template instance), so most declared services
+// correctly report as not-loaded. Assertions therefore target the planted
+// cases, not global counts.
 const fixtures = resolve(__dirname, "../../../fixtures");
 const graph = parseGraphSlice(
   JSON.parse(readFileSync(resolve(fixtures, "graph.fixture.json"), "utf8")),
@@ -62,18 +64,28 @@ describe("join against the real box graph", () => {
     expect(f?.severity).toBe("info");
   });
 
-  it("flags a local unit the graph does not declare", () => {
+  it("flags a hand-placed local unit the graph does not declare", () => {
     expect(finding("undeclared-local-unit", "matt-tinkering")).toBeDefined();
   });
 
-  it("cross-references the drop ledger for undeclared local units", () => {
-    const f = finding("undeclared-local-unit", "ModemManager");
-    expect(f?.detail).toContain("drop ledger");
+  it("flags a Nix-store unit the graph never saw as its own kind of drift", () => {
+    expect(finding("undeclared-nix-unit", "talus-proxy")).toBeDefined();
   });
 
-  it("counts base-system units instead of flagging them", () => {
-    expect(view.baseSystemUnits).toBeGreaterThanOrEqual(1);
+  it("counts drop-ledger units as known instead of flagging them", () => {
+    expect(view.findings.some((f) => f.unit === "ModemManager")).toBe(false);
     expect(view.findings.some((f) => f.unit === "nix-daemon")).toBe(false);
+    expect(view.ledgerKnownUnits).toBeGreaterThanOrEqual(2);
+  });
+
+  it("counts distro and template units as base system, never findings", () => {
+    expect(view.findings.some((f) => f.unit === "cron")).toBe(false);
+    expect(view.findings.some((f) => f.unit === "user@1000")).toBe(false);
+    expect(view.baseSystemUnits).toBeGreaterThanOrEqual(2);
+  });
+
+  it("trusts the buckets when the snapshot carries resolved paths", () => {
+    expect(view.approximateClassification).toBe(false);
   });
 });
 

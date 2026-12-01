@@ -12,7 +12,8 @@ export type FindingKind =
   | "declared-inactive"
   | "job-failed"
   | "oneshot-no-timer"
-  | "undeclared-local-unit";
+  | "undeclared-local-unit"
+  | "undeclared-nix-unit";
 
 export interface Finding {
   kind: FindingKind;
@@ -40,13 +41,20 @@ export interface JoinedView {
   snapshotCapturedAt: string;
   services: ServiceLiveState[];
   findings: Finding[];
-  // Loaded units the graph does not declare whose definitions come from the
-  // base system rather than the host's own configuration. Counted, never
-  // listed: flagging dbus as drift would train the reader to ignore drift.
+  // Loaded units the graph does not declare that are not drift: template
+  // instances, transient /run units, and distro-packaged units. Counted,
+  // never listed: flagging dbus as drift would train the reader to ignore
+  // drift.
   baseSystemUnits: number;
+  // Loaded units the graph does not declare but its drop ledger names:
+  // orrery evaluated them and set them aside on purpose. Known, not drift.
+  ledgerKnownUnits: number;
+  // True when the snapshot predates resolved paths, so undeclared units
+  // were classified by their unresolved fragment path. On NixOS that
+  // lumps Nix-generated units in with hand-placed ones, and the report
+  // says so rather than presenting the buckets as exact.
+  approximateClassification: boolean;
 }
-
-const LOCAL_FRAGMENT_PREFIX = "/etc/systemd/system/";
 
 export function joinGraphAndSnapshot(graph: GraphSlice, snapshot: Snapshot): JoinedView {
   const findings: Finding[] = [];
@@ -131,23 +139,64 @@ export function joinGraphAndSnapshot(graph: GraphSlice, snapshot: Snapshot): Joi
     }
   }
 
+  // Undeclared units, classified by where their definition actually lives
+  // once symlinks are resolved. The unresolved fragment path cannot do
+  // this job on NixOS, where every Nix-generated unit sits behind an
+  // /etc/systemd/system symlink: the first real run flagged 82 units as
+  // hand-placed local drift, almost none of which were.
   let baseSystemUnits = 0;
+  let ledgerKnownUnits = 0;
+  let approximateClassification = false;
   for (const u of snapshot.units) {
     if (u.kind !== "service" || u.loadState !== "loaded") continue;
     if (declaredNames.has(u.name)) continue;
-    if (u.fragmentPath?.startsWith(LOCAL_FRAGMENT_PREFIX)) {
+    if (u.resolvedPath == null && u.fragmentPath != null) {
+      approximateClassification = true;
+    }
+    const resolved = u.resolvedPath ?? u.fragmentPath;
+
+    // Template instances (user@1000, modprobe@foo) are systemd mechanics,
+    // not configuration anyone declared or failed to declare.
+    if (u.name.includes("@")) {
+      baseSystemUnits += 1;
+      continue;
+    }
+    // Still under /etc after resolution: a real file someone placed by
+    // hand, outside every package and every flake. The loudest drift.
+    if (resolved?.startsWith("/etc/systemd/system/")) {
       findings.push({
         kind: "undeclared-local-unit",
         severity: "drift",
         nodeId: null,
         unit: u.name,
-        detail: droppedCandidates.has(u.name)
-          ? "running on the host from its own configuration, and present in the graph's drop ledger: orrery saw this unit and set it aside"
-          : "running on the host from its own configuration but absent from the graph; declared somewhere the flake evaluation does not reach",
+        detail:
+          "running on the host from a hand-placed unit file, absent from the graph; " +
+          "declared nowhere the flake evaluation can see",
       });
-    } else {
-      baseSystemUnits += 1;
+      continue;
     }
+    // Orrery evaluated this unit and set it aside on purpose.
+    if (droppedCandidates.has(u.name)) {
+      ledgerKnownUnits += 1;
+      continue;
+    }
+    // Nix-generated, running, and never even a candidate in the graph:
+    // pulled in by a module the projections do not enumerate, or added
+    // since the graph was generated.
+    if (resolved?.startsWith("/nix/store/")) {
+      findings.push({
+        kind: "undeclared-nix-unit",
+        severity: "drift",
+        nodeId: null,
+        unit: u.name,
+        detail:
+          "running on the host from the Nix store but absent from the graph; " +
+          "declared by a module the evaluation did not draw, or added since the graph was generated",
+      });
+      continue;
+    }
+    // Distro-packaged and transient units: the base system being itself.
+    baseSystemUnits += 1;
   }
 
   services.sort((a, b) => a.nodeId.localeCompare(b.nodeId));
@@ -164,5 +213,7 @@ export function joinGraphAndSnapshot(graph: GraphSlice, snapshot: Snapshot): Joi
     services,
     findings,
     baseSystemUnits,
+    ledgerKnownUnits,
+    approximateClassification,
   };
 }

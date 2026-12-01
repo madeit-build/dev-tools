@@ -57,17 +57,23 @@ while IFS=$'\t' read -r id load active sub result frag since last nxt; do
   name="${id%.*}"
   kind="service"
   [[ "$id" == *.timer ]] && kind="timer"
+  resolved=""
+  if [[ -n "$frag" ]]; then
+    resolved=$(readlink -f "$frag" 2>/dev/null || echo "")
+  fi
   jq -n \
     --arg name "$name" --arg kind "$kind" \
     --arg loadState "$load" --arg activeState "$active" \
     --arg subState "$sub" --arg result "$result" \
     --arg fragmentPath "$frag" \
+    --arg resolvedPath "$resolved" \
     --arg activeSinceUtc "$(to_iso "$since")" \
     --arg lastTriggerUtc "$(to_iso "$last")" \
     --arg nextElapseUtc "$(to_iso "$nxt")" \
     '{name:$name, kind:$kind, loadState:$loadState, activeState:$activeState,
       subState:$subState, result:$result,
       fragmentPath:(if $fragmentPath=="" then null else $fragmentPath end),
+      resolvedPath:(if $resolvedPath=="" then null else $resolvedPath end),
       activeSinceUtc:(if $activeSinceUtc=="" then null else $activeSinceUtc end),
       lastTriggerUtc:(if $lastTriggerUtc=="" then null else $lastTriggerUtc end),
       nextElapseUtc:(if $nextElapseUtc=="" then null else $nextElapseUtc end)}' \
