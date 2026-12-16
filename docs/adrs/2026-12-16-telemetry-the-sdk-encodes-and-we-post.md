@@ -57,8 +57,11 @@ that could accept, refuse, stall, or partially accept. Versions:
   1,999; 2,001 came back as 2,000 with one of them the overflow.
 - The SDK writes an integer sum's `asInt` as a JSON number. The bash encoder
   wrote a string. OTLP/JSON follows proto3 JSON, where a reader accepts both.
-  This was not checked against our collector, because nothing ships a counter
-  through this package yet.
+- OpenTelemetry Collector 0.155.0, run locally with a debug exporter, accepted
+  what this package posts: the gauges, a counter (read as a monotonic
+  cumulative sum with the value sent), and a log record with the timestamp
+  given. It answered 400 to a malformed body, which `post` reported as
+  `refused`.
 
 ## Decision
 
@@ -116,9 +119,10 @@ as they are until someone has a reason to touch them.
   an empty `unit`. Metric names, attributes, and values are the same.
 - A caller cannot set a metric point's timestamp. The SDK stamps collection
   time.
-- A counter's start time is the process start, so every run of a short-lived
-  exporter reports a new one. Whether our Prometheus reads that as a reset was
-  not checked. The first exporter to ship a counter has to check it.
+- A counter's start time is the time of the call, so every run of a
+  short-lived exporter reports a new one. Whether our Prometheus reads that as
+  a reset was not checked. The first exporter to ship a counter has to check
+  it.
 
 ## Alternatives considered
 
