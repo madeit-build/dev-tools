@@ -41,6 +41,11 @@ const request = logsRequest({ service: "engine-facts", host: "box" }, [
 ]);
 ```
 
+`severity` is one of `DEBUG`, `INFO`, `WARN`, `ERROR` and sets the record's
+severity number. A source with its own words for severity (a modem that says
+`Critical` and `Notice`) passes the word as `severityText`, and the record
+carries both.
+
 ### Measurements
 
 | Kind      | Sent as                                | Pass                                      |

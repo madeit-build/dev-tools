@@ -77,6 +77,31 @@ describe("logsRequest", () => {
     ).toBe("1797422400250000000");
   });
 
+  it("carries the source's own word for a severity beside the level it maps to", () => {
+    // A modem says Critical and Notice. The level is ours; the word is theirs.
+    const request = logsRequest(source, [
+      {
+        severity: "ERROR",
+        severityText: "Critical",
+        body: "No Ranging Response received - T3 time-out",
+      },
+      {
+        severity: "INFO",
+        severityText: "Notice",
+        body: "CM-STATUS message sent",
+      },
+    ]);
+    const payload = JSON.parse(new TextDecoder().decode(request.body)) as Sent;
+    const records = payload.resourceLogs[0]!.scopeLogs[0]!.logRecords;
+
+    expect(
+      records.map((record) => [record.severityText, record.severityNumber]),
+    ).toEqual([
+      ["Critical", 17],
+      ["Notice", 9],
+    ]);
+  });
+
   it("refuses to build a request with no entries", () => {
     expect(() => logsRequest(source, [])).toThrow(/no entries/);
   });

@@ -14,8 +14,11 @@ export type { Attributes, Source, TelemetryRequest } from "./request.ts";
 export type Severity = "DEBUG" | "INFO" | "WARN" | "ERROR";
 
 // `time` is when the thing happened. Left out, it is when the entry was encoded.
+// `severityText` is the source's own word for the severity, when it has one
+// that is not ours ("Critical", "Notice"). Left out, it is the level's name.
 export type LogEntry = {
   severity: Severity;
+  severityText?: string;
   body: string;
   attributes?: Attributes;
   time?: Date;
@@ -41,9 +44,9 @@ export function logsRequest(
     processors: [new SimpleLogRecordProcessor({ exporter: collected })],
   });
   const logger = provider.getLogger(source.scope ?? source.service);
-  for (const { severity, body, attributes, time } of entries) {
+  for (const { severity, severityText, body, attributes, time } of entries) {
     logger.emit({
-      severityText: severity,
+      severityText: severityText ?? severity,
       severityNumber: NUMBER[severity],
       body,
       attributes,
