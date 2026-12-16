@@ -1,0 +1,58 @@
+{
+  "name": "@madeit-build/telemetry",
+  "version": "0.1.0",
+  "description": "Made I.T. telemetry: measurements and log records encoded as OTLP by the OpenTelemetry SDK, posted to a collector, with the collector's answer returned",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/madeit-build/dev-tools.git",
+    "directory": "src/telemetry/src/core"
+  },
+  "exports": {
+    "./metrics": {
+      "types": "./dist/metrics.d.ts",
+      "import": "./dist/metrics.js"
+    },
+    "./logs": {
+      "types": "./dist/logs.d.ts",
+      "import": "./dist/logs.js"
+    },
+    "./post": {
+      "types": "./dist/post.d.ts",
+      "import": "./dist/post.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint . --ignore-pattern dist",
+    "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/api-logs": "0.223.0",
+    "@opentelemetry/otlp-transformer": "0.303.0",
+    "@opentelemetry/resources": "3.2.0",
+    "@opentelemetry/sdk-logs": "3.2.0",
+    "@opentelemetry/sdk-metrics": "3.2.0"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "vitest": "^3.0.0",
+    "typescript": "^5.8.3",
+    "@types/node": "^20.17.0"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "madeit-telemetry-post-v1",
+  "title": "What post() returns",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["outcome", "reason", "attempts", "rejected", "message"],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "accepted",
+        "partial",
+        "unrecognized",
+        "refused",
+        "exhausted",
+        "stopped"
+      ]
+    },
+    "reason": { "type": "string", "minLength": 1 },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ms"],
+        "properties": {
+          "status": { "type": "integer" },
+          "error": { "type": "string" },
+          "ms": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "rejected": { "type": "integer", "minimum": 0 },
+    "message": { "type": "string" }
+  }
+}
