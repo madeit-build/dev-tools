@@ -66,15 +66,30 @@ const untilAborted = async (ms: number, signal: AbortSignal): Promise<void> => {
 const worthAnotherTry = (status: number): boolean =>
   status === 408 || status === 429 || status >= 500;
 
+// The reason and every attempt go back to the caller, who logs them, so an
+// endpoint that could hold a secret is refused and never quoted. The URL
+// parser's own error is not passed on: some runtimes put the input in it.
 function target(endpoint: string, signal: TelemetryRequest["signal"]): string {
-  const url = new URL(endpoint);
-  // The reason and every attempt go back to the caller, who logs them.
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    throw new Error("the endpoint is not a URL");
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("the endpoint must be an http or https URL");
+  }
   if (url.username !== "" || url.password !== "") {
     throw new Error(
       "the endpoint carries credentials; pass them as headers instead",
     );
   }
-  return `${endpoint.replace(/\/+$/, "")}/v1/${signal}`;
+  if (url.search !== "" || url.hash !== "") {
+    throw new Error(
+      "the endpoint carries a query or fragment; pass credentials as headers instead",
+    );
+  }
+  return `${url.origin}${url.pathname.replace(/\/+$/, "")}/v1/${signal}`;
 }
 
 function whatWentWrong(error: unknown, attemptMs: number): string {

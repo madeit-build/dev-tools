@@ -210,15 +210,48 @@ describe("post", () => {
     expect(JSON.stringify(result)).not.toContain("s3cret-value");
   });
 
-  it("refuses an endpoint that carries credentials", async () => {
-    const { send, urls } = answering([{ status: 200 }]);
-    await expect(
-      post(request, "http://user:hunter2@collector.test:4318", {
+  it.each([
+    [
+      "a user and password",
+      "http://user:hunter2@collector.test:4318",
+      /credentials/,
+    ],
+    ["a query", "http://collector.test:4318/?token=hunter2", /query/],
+    ["a fragment", "http://collector.test:4318/#hunter2", /query/],
+    [
+      "no scheme, which parses as one",
+      "user:hunter2@collector.test:4318",
+      /http/,
+    ],
+    ["another scheme", "ftp://collector.test/hunter2", /http/],
+    ["text that is not a URL", "hunter2 is not a url", /not a URL/],
+  ])(
+    "refuses an endpoint with %s, without repeating it",
+    async (_what, endpoint, why) => {
+      const { send, urls } = answering([{ status: 200 }]);
+      const refusal = await post(request, endpoint, {
         send,
         sleep: noWait,
-      }),
-    ).rejects.toThrow(/credentials/);
-    expect(urls).toEqual([]);
+      }).then(
+        () => "posted",
+        (error: unknown) =>
+          error instanceof Error ? error.message : String(error),
+      );
+
+      expect(refusal).toMatch(why);
+      expect(refusal).not.toContain("hunter2");
+      expect(urls).toEqual([]);
+    },
+  );
+
+  it("posts under a path the endpoint already has", async () => {
+    const { send, urls } = answering([{ status: 200 }]);
+    await post(request, "https://collector.test/otlp/", {
+      send,
+      sleep: noWait,
+    });
+
+    expect(urls).toEqual(["https://collector.test/otlp/v1/metrics"]);
   });
 
   it("delivers a real request to a real listener", async () => {

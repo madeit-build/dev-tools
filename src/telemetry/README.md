@@ -81,8 +81,9 @@ out. `Retry-After` is not read.
 `schema/post-cases.json` is the table of answers and outcomes. The tests run it,
 and a port to another language is not done until it passes the same table.
 
-`post` throws for one thing, a mistake in the call: an endpoint that is not a
-URL, or one that carries credentials.
+`post` throws for one thing, a mistake in the call: an endpoint that is not an
+`http` or `https` URL, or one that carries a user, a password, a query or a
+fragment. The error never repeats the endpoint.
 
 ## Dependencies
 
@@ -113,11 +114,12 @@ response. No files, no environment variables.
 
 **Executes:** nothing. It makes HTTP requests to the one endpoint it is given.
 
-**Never emits:** header values. `headers` is where a caller puts a credential,
-and nothing from it is copied into the result. An endpoint with a user or
-password in it is refused before any request, because the result's reason and
-attempts are meant to be logged. The collector's own error message is returned,
-cut to 300 characters.
+**Never emits:** header values or the endpoint. `headers` is where a caller
+puts a credential, and nothing from it is copied into the result. An endpoint
+that could hold one (a user, a password, a query, a fragment, or anything that
+is not `http` or `https`) is refused before any request, with an error that
+does not quote it, because the result's reason and attempts are meant to be
+logged. The collector's own error message is returned, cut to 300 characters.
 
 **Who the caller is, what proves it, what they may do:** this package has no
 identity of its own. The caller is whoever can reach the collector; proof is
