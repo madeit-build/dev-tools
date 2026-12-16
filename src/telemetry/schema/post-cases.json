@@ -1,0 +1,99 @@
+{
+  "description": "What post() concludes from the collector's answers, in order. Each answer is one attempt: a status and body, or a transport error.",
+  "cases": [
+    {
+      "name": "an empty 200 is accepted",
+      "answers": [{ "status": 200, "body": "" }],
+      "expect": { "outcome": "accepted", "attempts": 1, "rejected": 0 }
+    },
+    {
+      "name": "an empty partialSuccess is accepted",
+      "answers": [{ "status": 200, "body": "{\"partialSuccess\":{}}" }],
+      "expect": { "outcome": "accepted", "attempts": 1, "rejected": 0 }
+    },
+    {
+      "name": "a 200 that rejected points is partial, and is not retried",
+      "answers": [
+        {
+          "status": 200,
+          "body": "{\"partialSuccess\":{\"rejectedDataPoints\":\"3\",\"errorMessage\":\"out of order\"}}"
+        }
+      ],
+      "expect": {
+        "outcome": "partial",
+        "attempts": 1,
+        "rejected": 3,
+        "message": "out of order"
+      }
+    },
+    {
+      "name": "a collector warning with nothing rejected is still accepted, and the warning is kept",
+      "answers": [
+        {
+          "status": 200,
+          "body": "{\"partialSuccess\":{\"errorMessage\":\"deprecated field\"}}"
+        }
+      ],
+      "expect": {
+        "outcome": "accepted",
+        "attempts": 1,
+        "rejected": 0,
+        "message": "deprecated field"
+      }
+    },
+    {
+      "name": "a 200 whose body is not an OTLP response is unrecognized",
+      "answers": [{ "status": 200, "body": "<html>Sign in</html>" }],
+      "expect": { "outcome": "unrecognized", "attempts": 1, "rejected": 0 }
+    },
+    {
+      "name": "a 400 is refused at once",
+      "answers": [{ "status": 400, "body": "bad payload" }],
+      "expect": { "outcome": "refused", "attempts": 1, "rejected": 0 }
+    },
+    {
+      "name": "a 404 is refused at once",
+      "answers": [{ "status": 404, "body": "" }],
+      "expect": { "outcome": "refused", "attempts": 1, "rejected": 0 }
+    },
+    {
+      "name": "a 503 then a 200 is accepted on the second attempt",
+      "answers": [
+        { "status": 503, "body": "" },
+        { "status": 200, "body": "{}" }
+      ],
+      "expect": { "outcome": "accepted", "attempts": 2, "rejected": 0 }
+    },
+    {
+      "name": "a refused connection is retried",
+      "answers": [
+        { "error": "ECONNREFUSED" },
+        { "error": "ECONNREFUSED" },
+        { "status": 200, "body": "" }
+      ],
+      "expect": { "outcome": "accepted", "attempts": 3, "rejected": 0 }
+    },
+    {
+      "name": "408 and 429 are retried",
+      "answers": [
+        { "status": 408, "body": "" },
+        { "status": 429, "body": "" },
+        { "status": 200, "body": "" }
+      ],
+      "expect": { "outcome": "accepted", "attempts": 3, "rejected": 0 }
+    },
+    {
+      "name": "a collector that stays down exhausts every attempt",
+      "answers": [
+        { "status": 503, "body": "" },
+        { "status": 503, "body": "" },
+        { "status": 503, "body": "" },
+        { "status": 503, "body": "" },
+        { "status": 503, "body": "" },
+        { "status": 503, "body": "" },
+        { "status": 503, "body": "" }
+      ],
+      "expect": { "outcome": "exhausted", "attempts": 7, "rejected": 0 }
+    }
+  ]
+}

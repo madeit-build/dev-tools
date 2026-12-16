@@ -13,6 +13,7 @@ State the measurement, not the intuition.
 
 ## Index
 
-| ADR | Status |
-|---|---|
-| [Anatomy of a shared package](2026-11-25-anatomy-of-a-shared-package.md) | Accepted |
+| ADR                                                                                        | Status   |
+| ------------------------------------------------------------------------------------------ | -------- |
+| [Anatomy of a shared package](2026-11-25-anatomy-of-a-shared-package.md)                   | Accepted |
+| [Telemetry: the SDK encodes, we post](2026-12-16-telemetry-the-sdk-encodes-and-we-post.md) | Accepted |
