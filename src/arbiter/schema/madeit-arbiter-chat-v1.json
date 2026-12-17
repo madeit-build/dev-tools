@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "madeit-arbiter-chat-v1",
+  "title": "What chat() returns",
+  "type": "object",
+  "required": ["outcome", "reason", "ms"],
+  "properties": {
+    "outcome": {
+      "enum": [
+        "answered",
+        "handed-off",
+        "refused",
+        "unreadable",
+        "unreachable",
+        "timed-out",
+        "stopped"
+      ]
+    },
+    "reason": { "type": "string", "minLength": 1 },
+    "ms": { "type": "number", "minimum": 0 },
+    "status": { "type": "integer" },
+    "decision": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$" },
+    "content": { "type": "string" },
+    "tokens": { "type": "integer", "minimum": 0 }
+  },
+  "unevaluatedProperties": false,
+  "oneOf": [
+    {
+      "properties": { "outcome": { "const": "answered" } },
+      "required": ["status", "content", "tokens"],
+      "not": { "required": ["decision"] }
+    },
+    {
+      "properties": {
+        "outcome": { "const": "handed-off" },
+        "status": { "const": 503 },
+        "decision": {
+          "enum": ["refuse-handed-off", "refuse-handing-off", "refuse-busy"]
+        }
+      },
+      "required": ["status", "decision"],
+      "not": {
+        "anyOf": [{ "required": ["content"] }, { "required": ["tokens"] }]
+      }
+    },
+    {
+      "properties": { "outcome": { "const": "refused" } },
+      "required": ["status"],
+      "not": {
+        "anyOf": [{ "required": ["content"] }, { "required": ["tokens"] }]
+      }
+    },
+    {
+      "properties": { "outcome": { "const": "unreadable" } },
+      "required": ["status"],
+      "not": {
+        "anyOf": [
+          { "required": ["content"] },
+          { "required": ["tokens"] },
+          { "required": ["decision"] }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "outcome": { "enum": ["unreachable", "timed-out", "stopped"] }
+      },
+      "not": {
+        "anyOf": [
+          { "required": ["status"] },
+          { "required": ["content"] },
+          { "required": ["tokens"] },
+          { "required": ["decision"] }
+        ]
+      }
+    }
+  ]
+}

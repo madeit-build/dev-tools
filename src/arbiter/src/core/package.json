@@ -1,0 +1,42 @@
+{
+  "name": "@madeit-build/arbiter",
+  "version": "0.1.0",
+  "description": "Made I.T. arbiter client: one request to a model behind the fleet's GPU arbiter, returning the model's answer or the arbiter's reason for refusing",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/madeit-build/dev-tools.git",
+    "directory": "src/arbiter/src/core"
+  },
+  "exports": {
+    "./chat": {
+      "types": "./dist/chat.d.ts",
+      "import": "./dist/chat.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint . --ignore-pattern dist",
+    "prepublishOnly": "pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "vitest": "^3.0.0",
+    "typescript": "^5.8.3",
+    "@types/node": "^20.17.0"
+  }
+}

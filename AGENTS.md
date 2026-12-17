@@ -29,6 +29,7 @@ The repo root owns the **shared machinery** (pnpm workspace, Turborepo, base TS 
 | Log                | `src/log/`                | [`README.md`](./src/log/README.md)                                                                    |
 | Workspace          | `src/workspace/`          | [`README.md`](./src/workspace/README.md)                                                              |
 | Telemetry          | `src/telemetry/`          | [`README.md`](./src/telemetry/README.md)                                                              |
+| Arbiter            | `src/arbiter/`            | [`README.md`](./src/arbiter/README.md)                                                                |
 | hang               | `src/hang/`               | [`AGENTS.md`](./src/hang/AGENTS.md) · [`README.md`](./src/hang/README.md)                             |
 
 Not every tool is a workspace package. `git-hooks` is plain POSIX `sh` with no build, so the `src/*/src/*` globs skip it and `pnpm`/`turbo` never see it.
