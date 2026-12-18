@@ -54,6 +54,76 @@
       }
     },
     {
+      "name": "a reply cut off at the token cap says so, and says how many tokens the model wrote",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"finish_reason\":\"length\",\"message\":{\"content\":\"\",\"reasoning_content\":\"I was still thinking\"}}],\"usage\":{\"completion_tokens\":8192,\"total_tokens\":12536}}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "",
+        "tokens": 12536,
+        "finishReason": "length",
+        "completionTokens": 8192
+      }
+    },
+    {
+      "name": "a reply that ran to its end says stop",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"a dream\"}}],\"usage\":{\"completion_tokens\":137,\"total_tokens\":4441}}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "a dream",
+        "tokens": 4441,
+        "finishReason": "stop",
+        "completionTokens": 137
+      }
+    },
+    {
+      "name": "a finish reason that is not a tame word is dropped",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"finish_reason\":\"stop\\nAuthorization: x\",\"message\":{\"content\":\"hi\"}}]}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "hi",
+        "tokens": 0
+      }
+    },
+    {
+      "name": "a finish reason that is not a string is dropped",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"finish_reason\":7,\"message\":{\"content\":\"hi\"}}]}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "hi",
+        "tokens": 0
+      }
+    },
+    {
+      "name": "a completion count that is not a whole number is dropped",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"finish_reason\":\"stop\",\"message\":{\"content\":\"hi\"}}],\"usage\":{\"completion_tokens\":-3,\"total_tokens\":9}}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "hi",
+        "tokens": 9,
+        "finishReason": "stop"
+      }
+    },
+    {
       "name": "a 503 while Gufo is lent out is handed-off",
       "answer": {
         "status": 503,

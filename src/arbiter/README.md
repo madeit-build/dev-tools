@@ -61,15 +61,21 @@ the arbiter's declared policy, not this package's.
 arbiter does. It returns the outcome, one line saying why, and how long it
 took. The shape is `schema/madeit-arbiter-chat-v1.json`.
 
-| Outcome       | Meaning                                                       | Also carries                  |
-| ------------- | ------------------------------------------------------------- | ----------------------------- |
-| `answered`    | a 2xx with a chat reply                                       | `content`, `tokens`, `status` |
-| `handed-off`  | a 503 whose decision says the GPU is lawfully elsewhere       | `decision`, `status`          |
-| `refused`     | any other status that is not a 2xx                            | `status`, maybe `decision`    |
-| `unreadable`  | a 2xx whose body is not a chat reply: something else answered | `status`                      |
-| `unreachable` | no connection, or it dropped                                  |                               |
-| `timed-out`   | no whole answer inside `timeoutMs`                            |                               |
-| `stopped`     | the caller's `signal` aborted first                           |                               |
+| Outcome       | Meaning                                                       | Also carries                                                               |
+| ------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `answered`    | a 2xx with a chat reply                                       | `content`, `tokens`, `status`, maybe `finishReason` and `completionTokens` |
+| `handed-off`  | a 503 whose decision says the GPU is lawfully elsewhere       | `decision`, `status`                                                       |
+| `refused`     | any other status that is not a 2xx                            | `status`, maybe `decision`                                                 |
+| `unreadable`  | a 2xx whose body is not a chat reply: something else answered | `status`                                                                   |
+| `unreachable` | no connection, or it dropped                                  |                                                                            |
+| `timed-out`   | no whole answer inside `timeoutMs`                            |                                                                            |
+| `stopped`     | the caller's `signal` aborted first                           |                                                                            |
+
+An `answered` reply carries `finishReason` when the engine gave one. `length`
+means the model hit `maxTokens` and the reply is cut off; a model that thinks
+can spend the whole cap on reasoning and leave `content` empty, and this is
+the only way to tell that from a blank reply. `completionTokens` is how many
+tokens the model wrote, reasoning included.
 
 The hand-off decisions are `refuse-handed-off` (Gufo is lent out),
 `refuse-handing-off` (it is on its way out) and `refuse-busy` (the lane stayed
