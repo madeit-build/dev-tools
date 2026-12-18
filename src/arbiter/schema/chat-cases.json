@@ -1,0 +1,195 @@
+{
+  "description": "What chat() concludes from one answer: a status and body from the arbiter, or a transport error named by the error's name or code.",
+  "cases": [
+    {
+      "name": "a reply with usage is answered, with its content and token count",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":\"the line is odd\"}}],\"usage\":{\"total_tokens\":42}}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "the line is odd",
+        "tokens": 42
+      }
+    },
+    {
+      "name": "a reply without usage counts zero tokens",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":\"hi\"}}]}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "hi",
+        "tokens": 0
+      }
+    },
+    {
+      "name": "an empty reply is still answered: whether blank counts is the caller's rule",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":\"\"}}]}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "",
+        "tokens": 0
+      }
+    },
+    {
+      "name": "the reply is returned as sent, whitespace included",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":\"  two\\n\"}}]}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "  two\n",
+        "tokens": 0
+      }
+    },
+    {
+      "name": "a 503 while Gufo is lent out is handed-off",
+      "answer": {
+        "status": 503,
+        "body": "{\"decision\":\"refuse-handed-off\",\"tenant\":\"gufo\"}"
+      },
+      "expect": {
+        "outcome": "handed-off",
+        "status": 503,
+        "decision": "refuse-handed-off"
+      }
+    },
+    {
+      "name": "a 503 while Gufo is draining is handed-off",
+      "answer": {
+        "status": 503,
+        "body": "{\"decision\":\"refuse-handing-off\"}"
+      },
+      "expect": {
+        "outcome": "handed-off",
+        "status": 503,
+        "decision": "refuse-handing-off"
+      }
+    },
+    {
+      "name": "a 503 because the lane stayed busy is handed-off",
+      "answer": { "status": 503, "body": "{\"decision\":\"refuse-busy\"}" },
+      "expect": {
+        "outcome": "handed-off",
+        "status": 503,
+        "decision": "refuse-busy"
+      }
+    },
+    {
+      "name": "any other 503 decision is refused, and the decision is kept",
+      "answer": { "status": 503, "body": "{\"decision\":\"refuse-unrouted\"}" },
+      "expect": {
+        "outcome": "refused",
+        "status": 503,
+        "decision": "refuse-unrouted"
+      }
+    },
+    {
+      "name": "a 503 that is not the arbiter's is refused with no decision",
+      "answer": { "status": 503, "body": "<html>bad gateway</html>" },
+      "expect": { "outcome": "refused", "status": 503 }
+    },
+    {
+      "name": "a hand-off decision on any status but 503 is refused, not handed-off",
+      "answer": {
+        "status": 500,
+        "body": "{\"decision\":\"refuse-handed-off\"}"
+      },
+      "expect": {
+        "outcome": "refused",
+        "status": 500,
+        "decision": "refuse-handed-off"
+      }
+    },
+    {
+      "name": "a decision that is not a tame name is dropped",
+      "answer": {
+        "status": 503,
+        "body": "{\"decision\":\"Refuse: <script>\"}"
+      },
+      "expect": { "outcome": "refused", "status": 503 }
+    },
+    {
+      "name": "a decision that is not a string is dropped",
+      "answer": { "status": 503, "body": "{\"decision\":7}" },
+      "expect": { "outcome": "refused", "status": 503 }
+    },
+    {
+      "name": "a 500 is refused",
+      "answer": { "status": 500, "body": "boom" },
+      "expect": { "outcome": "refused", "status": 500 }
+    },
+    {
+      "name": "a 404 is refused",
+      "answer": { "status": 404, "body": "" },
+      "expect": { "outcome": "refused", "status": 404 }
+    },
+    {
+      "name": "a 200 that is not JSON is unreadable",
+      "answer": { "status": 200, "body": "<html>login</html>" },
+      "expect": { "outcome": "unreadable", "status": 200 }
+    },
+    {
+      "name": "a 200 with no choices is unreadable",
+      "answer": { "status": 200, "body": "{\"object\":\"error\"}" },
+      "expect": { "outcome": "unreadable", "status": 200 }
+    },
+    {
+      "name": "a 200 with an empty choices list is unreadable",
+      "answer": { "status": 200, "body": "{\"choices\":[]}" },
+      "expect": { "outcome": "unreadable", "status": 200 }
+    },
+    {
+      "name": "a 200 whose content is not a string is unreadable",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":7}}]}"
+      },
+      "expect": { "outcome": "unreadable", "status": 200 }
+    },
+    {
+      "name": "a 200 that is JSON null is unreadable",
+      "answer": { "status": 200, "body": "null" },
+      "expect": { "outcome": "unreadable", "status": 200 }
+    },
+    {
+      "name": "a usage count that is not a whole number counts zero",
+      "answer": {
+        "status": 200,
+        "body": "{\"choices\":[{\"message\":{\"content\":\"hi\"}}],\"usage\":{\"total_tokens\":\"many\"}}"
+      },
+      "expect": {
+        "outcome": "answered",
+        "status": 200,
+        "content": "hi",
+        "tokens": 0
+      }
+    },
+    {
+      "name": "no answer before the timeout is timed-out",
+      "answer": { "error": "TimeoutError" },
+      "expect": { "outcome": "timed-out" }
+    },
+    {
+      "name": "a refused connection is unreachable",
+      "answer": { "error": "ECONNREFUSED" },
+      "expect": { "outcome": "unreachable" }
+    },
+    {
+      "name": "a connection that dropped is unreachable",
+      "answer": { "error": "ECONNRESET" },
+      "expect": { "outcome": "unreachable" }
+    }
+  ]
+}

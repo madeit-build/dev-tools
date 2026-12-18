@@ -13,7 +13,8 @@ State the measurement, not the intuition.
 
 ## Index
 
-| ADR                                                                                        | Status   |
-| ------------------------------------------------------------------------------------------ | -------- |
-| [Anatomy of a shared package](2026-11-25-anatomy-of-a-shared-package.md)                   | Accepted |
-| [Telemetry: the SDK encodes, we post](2026-12-16-telemetry-the-sdk-encodes-and-we-post.md) | Accepted |
+| ADR                                                                                                                           | Status   |
+| ----------------------------------------------------------------------------------------------------------------------------- | -------- |
+| [Anatomy of a shared package](2026-11-25-anatomy-of-a-shared-package.md)                                                      | Accepted |
+| [Telemetry: the SDK encodes, we post](2026-12-16-telemetry-the-sdk-encodes-and-we-post.md)                                    | Accepted |
+| [Arbiter: the refusal is ours, and fetch carries the request](2026-12-17-arbiter-the-refusal-is-ours-and-fetch-carries-it.md) | Accepted |
