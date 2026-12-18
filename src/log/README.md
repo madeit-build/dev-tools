@@ -104,6 +104,58 @@ Any key whose words include `session` (`session_id`, `sessionId`,
 Both implementations assert every case in
 `src/log/schema/redaction-cases.json`.
 
+## Scrubbing text
+
+`redact` reads keys. `scrub` reads values: it takes free text (an error
+message, a line of someone else's output, an issue body) and replaces whatever
+is shaped like a credential with `[redacted]`. It is a separate export that
+imports nothing, so a caller that only scrubs does not load logtape.
+
+```ts
+import { scrub, scrubbed, DEFAULT_RULES } from "@madeit-build/log/scrub";
+
+scrub("DB_PASSWORD=hunter2 at https://deploy:pw@git.example.test");
+// "DB_PASSWORD=[redacted] at https://deploy:[redacted]@git.example.test"
+
+scrubbed("PASSWORD=a1 TOKEN=b2").hits;
+// { "labelled-value": 2 }
+```
+
+- **The logger does not call it.** A caller scrubs text it does not control
+  before logging, posting or storing it.
+- **`scrubbed` returns the evidence:** the text and, per rule name, how many
+  matches that rule changed. Names and counts only, so it is safe to log, and
+  it answers "why was this redacted".
+- **A label survives its value.** `Authorization: Bearer abc` becomes
+  `Authorization: Bearer [redacted]`, so a reader still knows what was there.
+- **Rules are a list the caller can change.** Each has a name, a global
+  pattern and an optional `replace`. Drop one by name, or add one:
+
+```ts
+// This program prints commit hashes, which the long-hex rule would take.
+const rules = DEFAULT_RULES.filter((rule) => rule.name !== "long-hex");
+scrub(text, rules);
+```
+
+The default rules, in order: `pem-private-key`, `url-password`,
+`labelled-value`, `github-token`, `github-fine-grained-token`,
+`aws-access-key-id`, `slack-token`, `sk-key`, `npm-token`, `tailscale-key`,
+`age-secret-key`, `jwt`, `long-hex`, `encoded-blob`.
+
+What it does not catch, on purpose:
+
+- **An unlabelled secret with no mix of upper case, lower case and digits.**
+  A long repo path fits the same alphabet, and redacting paths made a
+  caretaker report unreadable. A secret with a label (`token=...`) or a known
+  prefix is still caught.
+- **A token count.** `max_tokens: 8192` stays. A number of up to 10 digits
+  under a label whose only credential word is `token` is a count.
+
+Every rule has cases in `src/log/schema/scrub-cases.json`, which is the
+contract a port to another language must pass. Why the rules are ours and not
+a secret scanner's is in
+`docs/adrs/2026-12-18-log-the-text-scrub-rules-are-ours.md`.
+
 ## Sinks
 
 Sinks are synchronous in phase 1. A sink that throws (or, in TypeScript,
@@ -221,7 +273,8 @@ sink's synchronous append costs about six times what writing to stdout does.
 `pipe` logs each line's content verbatim, as the value of `madeit.line`.
 Redaction is key-based and never inspects values, so it cannot catch a
 credential that shows up inside a line of output. **Never pipe a command
-whose output can carry credentials.**
+whose output can carry credentials.** `pipe` does not run the text scrub
+(see "Scrubbing text"); a TypeScript caller can scrub a line before logging it.
 
 ## Python
 

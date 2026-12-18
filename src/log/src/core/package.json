@@ -11,7 +11,10 @@
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./scrub": { "types": "./dist/scrub.d.ts", "import": "./dist/scrub.js" }
+  },
   "bin": { "madeit-log": "./dist/cli.js" },
   "files": ["dist"],
   "engines": { "node": ">=22" },

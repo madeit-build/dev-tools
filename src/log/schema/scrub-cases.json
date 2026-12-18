@@ -1,0 +1,495 @@
+[
+  {
+    "label": "token= keeps its label",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "authed with token=abcDEF123ghiJKL456mno"
+    ],
+    "gone": "abcDEF123ghiJKL456mno",
+    "out": "authed with token=[redacted]"
+  },
+  {
+    "label": "PASSWORD= value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "PASSWORD=hunter2hunter2hunter2"
+    ],
+    "gone": "hunter2",
+    "out": "PASSWORD=[redacted]"
+  },
+  {
+    "label": "a short value under a prefixed label",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "DB_PASSWORD=hunter2"
+    ],
+    "gone": "hunter2",
+    "out": "DB_PASSWORD=[redacted]"
+  },
+  {
+    "label": "CLIENT_SECRET= value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "CLIENT_SECRET=abc"
+    ],
+    "gone": "abc"
+  },
+  {
+    "label": "secret_key= value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "secret_key=zzz"
+    ],
+    "gone": "zzz"
+  },
+  {
+    "label": "API_TOKEN_V2= value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "API_TOKEN_V2=abc"
+    ],
+    "gone": "abc"
+  },
+  {
+    "label": "x-api-key header",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "x-api-key: q1w2e3r4t5"
+    ],
+    "gone": "q1w2e3r4t5",
+    "out": "x-api-key: [redacted]"
+  },
+  {
+    "label": "Bearer credential, scheme kept",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "Authorization: Bearer TOPSECRETtokenVALUE0123456789"
+    ],
+    "gone": "TOPSECRETtokenVALUE",
+    "out": "Authorization: Bearer [redacted]"
+  },
+  {
+    "label": "Basic credential",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "Authorization: Basic dXNlcjpwYXNzd29yZA=="
+    ],
+    "gone": "dXNlcjpwYXNzd29yZA",
+    "out": "Authorization: Basic [redacted]"
+  },
+  {
+    "label": "a JSON-quoted key and value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\"password\": \"hunter2hunter2\"}"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "{\"password\": [redacted]}"
+  },
+  {
+    "label": "a quoted value with spaces goes whole",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\"client_secret\":\"correct horse battery\",\"user\":\"deploy\"}"
+    ],
+    "gone": "horse battery",
+    "out": "{\"client_secret\":[redacted],\"user\":\"deploy\"}"
+  },
+  {
+    "label": "a single-quoted value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "password = 'two words' # dev"
+    ],
+    "gone": "two words",
+    "out": "password = [redacted] # dev"
+  },
+  {
+    "label": "a long number under a token label is not a count",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "token=12345678901234567890"
+    ],
+    "gone": "1234567890123456"
+  },
+  {
+    "label": "a number under a password label",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "password_max: 8192"
+    ],
+    "gone": "8192"
+  },
+  {
+    "label": "a URL's password, user and host kept",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "fetch https://deploy:s3cr3tPassw0rd@git.example.test/repo.git"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "fetch https://deploy:[redacted]@git.example.test/repo.git"
+  },
+  {
+    "label": "a database URL's password",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "postgres://app:s3cr3tPassw0rd@db.example.test:5432/app"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "postgres://app:[redacted]@db.example.test:5432/app"
+  },
+  {
+    "label": "a PEM private key, whole",
+    "expect": "redact",
+    "rule": "pem-private-key",
+    "parts": [
+      "-----BEGIN RSA PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n-----END RSA PRIVATE KEY-----"
+    ],
+    "gone": "MIIEvQIBADANBgkq",
+    "out": "[redacted]"
+  },
+  {
+    "label": "a PEM private key cut off before its end",
+    "expect": "redact",
+    "rule": "pem-private-key",
+    "parts": [
+      "log tail -----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA"
+    ],
+    "gone": "b3BlbnNzaC1rZXkt",
+    "out": "log tail [redacted]"
+  },
+  {
+    "label": "a GitHub server token",
+    "expect": "redact",
+    "rule": "github-token",
+    "parts": [
+      "x ",
+      "gh",
+      "s_",
+      "a1B2a1B2a1B2a1B2a1B2a1B2a1B2a1B2a1B2"
+    ],
+    "gone": "a1B2a1B2"
+  },
+  {
+    "label": "a GitHub personal token",
+    "expect": "redact",
+    "rule": "github-token",
+    "parts": [
+      "x ",
+      "gh",
+      "p_",
+      "Zx9QZx9QZx9QZx9QZx9QZx9QZx9QZx9QZx9Q"
+    ],
+    "gone": "Zx9QZx9Q"
+  },
+  {
+    "label": "a GitHub fine-grained token",
+    "expect": "redact",
+    "rule": "github-fine-grained-token",
+    "parts": [
+      "x ",
+      "github",
+      "_pat_",
+      "A1b2A1b2A1b2A1b2A1b2A1b2",
+      "_",
+      "C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4C3d4"
+    ],
+    "gone": "A1b2A1b2"
+  },
+  {
+    "label": "an AWS access key id",
+    "expect": "redact",
+    "rule": "aws-access-key-id",
+    "parts": [
+      "key ",
+      "AK",
+      "IA",
+      "IOSFODNN7EXAMPL2"
+    ],
+    "gone": "IOSFODNN7EXAMPL2"
+  },
+  {
+    "label": "a Slack bot token",
+    "expect": "redact",
+    "rule": "slack-token",
+    "parts": [
+      "slack ",
+      "xo",
+      "xb-",
+      "123456789012-1234567890123-",
+      "AbCdEfGhIjKlMnOpQrStUvWx"
+    ],
+    "gone": "AbCdEfGhIjKlMnOp"
+  },
+  {
+    "label": "an Anthropic key",
+    "expect": "redact",
+    "rule": "sk-key",
+    "parts": [
+      "k ",
+      "sk",
+      "-ant-",
+      "api03-",
+      "aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9",
+      "AA"
+    ],
+    "gone": "aB3dE5gH7jK9"
+  },
+  {
+    "label": "an OpenAI project key",
+    "expect": "redact",
+    "rule": "sk-key",
+    "parts": [
+      "k ",
+      "sk",
+      "-proj-",
+      "aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9"
+    ],
+    "gone": "aB3dE5gH7jK9"
+  },
+  {
+    "label": "an npm token",
+    "expect": "redact",
+    "rule": "npm-token",
+    "parts": [
+      "t ",
+      "np",
+      "m_",
+      "aB3dE5gH7jK9aB3dE5gH7jK9aB3dE5gH7jK9"
+    ],
+    "gone": "aB3dE5gH7jK9"
+  },
+  {
+    "label": "a Tailscale auth key",
+    "expect": "redact",
+    "rule": "tailscale-key",
+    "parts": [
+      "ts ",
+      "ts",
+      "key-auth-",
+      "kAbCdE1CNTRL-",
+      "aB3dE5gH7jK9mN1pQ3rS5tU7vW9xY1zA"
+    ],
+    "gone": "aB3dE5gH7jK9mN1p"
+  },
+  {
+    "label": "an age secret key",
+    "expect": "redact",
+    "rule": "age-secret-key",
+    "parts": [
+      "AGE-",
+      "SECRET-KEY-1",
+      "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7LQPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L"
+    ],
+    "gone": "QPZRY9X8GF2TVDW0"
+  },
+  {
+    "label": "a JWT",
+    "expect": "redact",
+    "rule": "jwt",
+    "parts": [
+      "got eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl ok"
+    ],
+    "gone": "eyJhbGciOiJIUzI1NiJ9",
+    "out": "got [redacted] ok"
+  },
+  {
+    "label": "a long hex run",
+    "expect": "redact",
+    "rule": "long-hex",
+    "parts": [
+      "sha 0123456789abcdef0123456789abcdef01234567"
+    ],
+    "gone": "0123456789abcdef",
+    "out": "sha [redacted]"
+  },
+  {
+    "label": "a base64 blob",
+    "expect": "redact",
+    "rule": "encoded-blob",
+    "parts": [
+      "body dGhpcyBpcyBhIHRlc3Qgc2VjcmV0IHZhbHVlIGhlcmUh done"
+    ],
+    "gone": "dGhpcyBpcyBhIHRlc3Qg",
+    "out": "body [redacted] done"
+  },
+  {
+    "label": "a base64url blob",
+    "expect": "redact",
+    "rule": "encoded-blob",
+    "parts": [
+      "blob aB3-_x9ZaB3-_x9ZaB3-_x9ZaB3-_x9ZaB3-_x9ZaB3-_x9Z end"
+    ],
+    "gone": "aB3-_x9Z",
+    "out": "blob [redacted] end"
+  },
+  {
+    "label": "a blob with slashes in it",
+    "expect": "redact",
+    "rule": "encoded-blob",
+    "parts": [
+      "key material k9/Qz3+vLp7XrT2mNb8/Hs4WcY6dJf1GaE5uRo0iV end"
+    ],
+    "gone": "k9/Qz3+vLp7XrT2m",
+    "out": "key material [redacted] end"
+  },
+  {
+    "label": "a padded blob loses its padding too",
+    "expect": "redact",
+    "rule": "encoded-blob",
+    "parts": [
+      "v aB3dE5gHaB3dE5gHaB3dE5gHaB3dE5gHaB3dE5gH== x"
+    ],
+    "gone": "aB3dE5gH",
+    "out": "v [redacted] x"
+  },
+  {
+    "label": "a service line with a port",
+    "expect": "keep",
+    "parts": [
+      "caddy served 200 and ollama answered on :11434"
+    ]
+  },
+  {
+    "label": "the word secret in prose",
+    "expect": "keep",
+    "parts": [
+      "the secret sauce recipe is written down"
+    ]
+  },
+  {
+    "label": "the word authorization in prose",
+    "expect": "keep",
+    "parts": [
+      "Login authorization succeeded for admin"
+    ]
+  },
+  {
+    "label": "the word bearer in prose",
+    "expect": "keep",
+    "parts": [
+      "the bearer of bad news arrived at dawn"
+    ]
+  },
+  {
+    "label": "an identifier that holds token",
+    "expect": "keep",
+    "parts": [
+      "my_token_count is 5"
+    ]
+  },
+  {
+    "label": "a function that holds password",
+    "expect": "keep",
+    "parts": [
+      "getUserPassword()"
+    ]
+  },
+  {
+    "label": "token counts from a model reply",
+    "expect": "keep",
+    "parts": [
+      "max_tokens: 8192, total_tokens: 61"
+    ]
+  },
+  {
+    "label": "token counts with an equals sign",
+    "expect": "keep",
+    "parts": [
+      "input_tokens=3 output_tokens=120"
+    ]
+  },
+  {
+    "label": "a JSON token count",
+    "expect": "keep",
+    "parts": [
+      "{\"total_tokens\": 61}"
+    ]
+  },
+  {
+    "label": "a long repo path in a list",
+    "expect": "keep",
+    "parts": [
+      "- `nix/observability/claude-mem/snapshot-push.bash`: the push logic"
+    ]
+  },
+  {
+    "label": "a long repo path in prose",
+    "expect": "keep",
+    "parts": [
+      "see nix/observability/side-quest-caretaker/scrub.ts for the patterns"
+    ]
+  },
+  {
+    "label": "a dated spec path",
+    "expect": "keep",
+    "parts": [
+      "docs/specs/2026-11-18-side-quest-caretaker-design.md"
+    ]
+  },
+  {
+    "label": "a short commit and a timestamp",
+    "expect": "keep",
+    "parts": [
+      "merged 50518d3 into main at 2026-12-18T19:25:47Z"
+    ]
+  },
+  {
+    "label": "an email address and a date",
+    "expect": "keep",
+    "parts": [
+      "write to ops@example.test about the 2026-12-18 run"
+    ]
+  },
+  {
+    "label": "spaced digits",
+    "expect": "keep",
+    "parts": [
+      "order 1234 5678 took 1797574608 ms"
+    ]
+  },
+  {
+    "label": "a URL with a port and no credentials",
+    "expect": "keep",
+    "parts": [
+      "curl http://box:11435/v1/models and http://127.0.0.1:9090/api/v1/query"
+    ]
+  },
+  {
+    "label": "a URL with a user and no password",
+    "expect": "keep",
+    "parts": [
+      "ssh://git@github.com/madeit-build/dev-tools.git"
+    ]
+  },
+  {
+    "label": "a long kebab-case name that starts with sk-",
+    "expect": "keep",
+    "parts": [
+      "see sk-migration-notes-for-the-december-rollout.md"
+    ]
+  },
+  {
+    "label": "an all-lowercase long word run",
+    "expect": "keep",
+    "parts": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+  }
+]

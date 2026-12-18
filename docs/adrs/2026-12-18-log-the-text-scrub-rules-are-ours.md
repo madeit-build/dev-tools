@@ -1,0 +1,183 @@
+# Log: the text scrub's rules are ours
+
+**Status:** accepted
+**Date:** 2026-12-18
+
+## Context
+
+`@madeit-build/log` redacts by key. `redact` drops an attribute whose name is
+credential-shaped and never reads a value, and the README says so: a
+credential inside a message gets past it.
+
+Several programs read text they do not control and then log it, post it or
+hand it to a model, so each wrote its own value scrubber:
+
+- The side-quest caretaker (box.provisioning, `scrub.ts`): six patterns and a
+  mixed-case test for encoded blobs. Its comment says it started from
+  reverie's copy and widened it.
+- Reverie (box.provisioning, Python): three patterns. It has no rule for a
+  GitHub token, a JWT or a PEM key.
+- The hippocampus cue hook (agent-utilities, bash): its own copy.
+
+The copies have drifted, and each port to TypeScript would write another.
+Side quest 306 asks for one shared scrubber with pluggable stages and tested
+defaults, "OSS or hand-rolled".
+
+Two standing rules pull against each other:
+
+- Reach for a well-supported open-source package before building it.
+- Own the logic that makes the infrastructure ours. What counts as
+  secret-shaped in our text, and what must survive (a repo path, a token
+  count), is policy.
+
+So the candidates were measured before anything was written.
+
+## The measurement
+
+One corpus, run on 2026-12-18 through the caretaker's scrub and three
+packages:
+
+- 25 texts holding a secret that must not survive: labelled values, bearer
+  and basic headers, hex and base64 runs, a JWT, a PEM key, URL passwords,
+  and vendor-shaped tokens (GitHub, AWS, Slack, Anthropic, OpenAI, npm,
+  Tailscale, age).
+- 13 lines that must come back unchanged: prose that uses the words secret
+  and bearer, long repo paths, dates, a short commit hash, an email address,
+  and `max_tokens: 8192, total_tokens: 61`.
+- 4 hostile inputs of 80,000 to 100,000 characters, with a 200 ms limit each.
+
+| Candidate                                           | Secrets caught | Lines kept | Hostile inputs over 200 ms |
+| --------------------------------------------------- | -------------- | ---------- | -------------------------- |
+| The caretaker's `scrub`                             | 19 of 25       | 12 of 13   | 0                          |
+| `@secretlint/core` 14.1.0 with the recommend preset | 8 of 25        | 13 of 13   | 0                          |
+| `@logtape/redaction` 2.4.3, its five patterns       | 3 of 25        | 9 of 13    | 3 (about 5 s each)         |
+| `@zapier/secret-scrubber` 1.4.0                     | 0 of 25        | 0 of 13    | 0                          |
+
+What disqualified each:
+
+- **secretlint** knows vendor formats and nothing else. It has no rule for
+  `PASSWORD=...`, an `Authorization` header, or an unlabelled hex or base64
+  run, which is most of what our text carries. Its entry point,
+  `lintSource`, is async, so every caller's scrub would become an `await`.
+  The vendor-shaped tokens in the corpus are fakes, and some may not match a
+  vendor's exact format, so its 8 is a floor, not a ceiling. The gap that
+  disqualifies it is in the shapes it has no rule for at all.
+- **`@logtape/redaction`** is for personal data: email addresses, card
+  numbers, US and Korean identity numbers, and a JWT. Its card-number pattern
+  redacted the dates in `2026-12-18` and `2026-11-18`. Three of the four
+  hostile inputs took about 5 s each.
+- **`@zapier/secret-scrubber`** removes values it is handed, or values found
+  under credential-named keys of an object. It does not detect a secret in
+  free text. Given plain text and no known values, it threw on every line.
+
+The measurement also found three defects in the caretaker's scrub:
+
+- `{"password": "hunter2hunter2"}` passed untouched. JSON's closing quote
+  sits between the key and the colon.
+- `https://deploy:pw@host` and `postgres://app:pw@db` passed untouched.
+- `max_tokens: 8192, total_tokens: 61` was redacted. `redact` already exempts
+  token counts by key; the text scrub did not.
+
+## Decision
+
+### 1. The rules are ours, in `@madeit-build/log/scrub`
+
+A subpath export of the log package, under the anatomy ADR's first decision:
+it fits the package's scope (redaction is one of the three things the README
+says it enforces) and needs no new runtime dependency. The module imports
+nothing, so a caller that only scrubs does not load logtape.
+
+It starts from the caretaker's patterns, fixes the three defects, and adds
+rules for a PEM key cut off before its END line and for six vendor prefixes.
+
+### 2. A rule is data, and the defaults are a list
+
+A rule is a name, a global pattern and an optional `replace`. `scrub(text,
+rules)` applies a list in order, and `DEFAULT_RULES` is the default. A caller
+drops a rule by name or adds its own. That is the pluggable stage side quest
+306 asks for, with no plugin framework.
+
+### 3. It returns its evidence and does not log
+
+`scrubbed` returns the text and a count per rule name, under the anatomy
+ADR's fourth decision. The counts never hold what was removed.
+
+### 4. A label survives its value
+
+`DB_PASSWORD=hunter2` becomes `DB_PASSWORD=[redacted]`, and a URL keeps its
+user and host. The caretaker replaced the label too. A reader who cannot tell
+what was redacted cannot tell whether it mattered.
+
+### 5. The contract is the cases file
+
+`src/log/schema/scrub-cases.json` holds every case: the text, whether it must
+be redacted or kept, the rule that must fire, the value that must be gone, and
+for some the exact output. Vendor-shaped fakes are stored in parts and joined
+by the test, so a secret scanner reading this repo does not take a fixture for
+a live token. There is no JSON Schema: the function returns a string and a
+count map, and the cases say everything a schema would.
+
+No Python or bash port is written now. The anatomy ADR's third decision says a
+port waits for a consumer, and reverie and the cue hook are both due to move
+to TypeScript.
+
+### 6. The logger does not scrub
+
+`getLogger` keeps redacting by key only. Scrubbing every body would change
+records for every existing caller and cost a regex pass per log line on
+hookd's hot path. A caller that logs text it does not control scrubs it first.
+
+## What the new export measures
+
+Against the same corpus: 24 of 25 caught, 13 of 13 kept, no hostile input
+over 200 ms. Its own suite runs 53 cases and 12 hostile inputs. Twelve
+deliberate breaks of `scrub.ts` each failed at least one test.
+
+## Consequences
+
+### Gained
+
+- One scrubber with one set of cases. A fix lands once.
+- The three defects are fixed for every caller that moves onto it.
+- "Why was this redacted" has an answer: the rule's name.
+
+### Paid
+
+- We own vendor prefixes. When a vendor changes a token format, nobody tells
+  us. Six one-line rules, each with a case, is the whole exposure, and the
+  generic rules (a label, a long encoded run) catch most tokens regardless.
+- The one corpus miss stays a miss: an unlabelled secret with no mix of upper
+  case, lower case and digits passes. Catching it means redacting long repo
+  paths, which made a caretaker report unreadable.
+- `long-hex` takes a full commit hash. A caller that prints commits has to
+  drop the rule.
+- A caller must remember to scrub. Nothing in the logger enforces it.
+
+## Alternatives considered
+
+**secretlint as the scrubber.** Rejected on the measurement: 17 of 25 missed,
+by design.
+
+**Our rules plus secretlint as a stage.** Better coverage of vendor formats as
+they change. Rejected for now: it makes `scrub` async for every caller and
+puts secretlint's rule packages into the caretaker's pinned `node_modules`.
+The rule list leaves the door open: a consumer that wants it can run
+secretlint itself and scrub the result.
+
+**`@logtape/redaction`.** Same vendor as the library this package wraps, and
+no dependencies. Rejected on the measurement: wrong target, redacts dates, and
+slow on hostile input.
+
+**Keep one copy per program.** Rejected: the copies have already drifted, and
+the weakest one has no rule for a GitHub token.
+
+**Scrub inside the logger.** Rejected under decision 6.
+
+## Follow-up work
+
+- Move the caretaker onto the export (box.provisioning), keeping its
+  `truncate`, which is not scrubbing.
+- Reverie and the cue hook take the export when they port.
+- Home-path redaction has two copies that disagree on purpose (`<path>` in
+  hang, the file's basename in seaboard). Whether it belongs beside `scrub` is
+  not decided here.
