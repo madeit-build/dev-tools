@@ -510,6 +510,216 @@
     "out": "Authorization: [redacted]\nHost: git.example.test"
   },
   {
+    "label": "a credential URL after a port URL, in compact JSON",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "{\"api\":\"http://box:11435/v1\",\"repo\":\"https://deploy:s3cr3tPassw0rd@git.example.test/x\"}"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "{\"api\":\"http://box:11435/v1\",\"repo\":\"https://deploy:[redacted]@git.example.test/x\"}"
+  },
+  {
+    "label": "a credential URL joined by a comma to a port URL",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "http://box:11435/a,https://deploy:s3cr3tPassw0rd@git.example.test/x"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "http://box:11435/a,https://deploy:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "a credential URL in the query of a port URL",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "http://box:11435/cb?next=https://deploy:s3cr3tPassw0rd@git.example.test/x"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "http://box:11435/cb?next=https://deploy:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "a credential URL after a URL whose password holds a slash",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "https://a:b/c,https://deploy:s3cr3tPassw0rd@git.example.test/x"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "https://a:b/c,https://deploy:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "nested JSON whose value holds a deeper escaped quote",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\\\"password\\\": \\\"abc \\\\\\\"inner\\\\\\\" SECRETtail\\\"}"
+    ],
+    "gone": "SECRETtail",
+    "out": "{\\\"password\\\": [redacted]}"
+  },
+  {
+    "label": "a JWT after a hyphen",
+    "expect": "redact",
+    "rule": "jwt",
+    "parts": [
+      "session-eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl ok"
+    ],
+    "gone": "eyJhbGciOiJIUzI1NiJ9",
+    "out": "session-[redacted] ok"
+  },
+  {
+    "label": "a JWT after an underscore",
+    "expect": "redact",
+    "rule": "jwt",
+    "parts": [
+      "id_eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.c2lnbmF0dXJl ok"
+    ],
+    "gone": "eyJhbGciOiJIUzI1NiJ9",
+    "out": "id_[redacted] ok"
+  },
+  {
+    "label": "a password after a token count, in compact JSON",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\"max_tokens\":8192,\"password\":\"hunter2hunter2\"}"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "{\"max_tokens\":8192,\"password\":[redacted]}"
+  },
+  {
+    "label": "a passphrase",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "passphrase=correcthorse"
+    ],
+    "gone": "correcthorse",
+    "out": "passphrase=[redacted]"
+  },
+  {
+    "label": "a private_key label",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "private_key: abc123def"
+    ],
+    "gone": "abc123def",
+    "out": "private_key: [redacted]"
+  },
+  {
+    "label": "a credentials label",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "credentials=abc123def"
+    ],
+    "gone": "abc123def",
+    "out": "credentials=[redacted]"
+  },
+  {
+    "label": "an access key label",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "aws_access_key_id = q1w2e3r4t5y6"
+    ],
+    "gone": "q1w2e3r4t5y6",
+    "out": "aws_access_key_id = [redacted]"
+  },
+  {
+    "label": "a Cookie header goes whole",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "Cookie: sid=abc123DEF456ghi789; theme=dark"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "Cookie: [redacted]"
+  },
+  {
+    "label": "a Set-Cookie header goes whole",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "Set-Cookie: session=abc123DEF456ghi789; HttpOnly\nVary: Accept"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "Set-Cookie: [redacted]\nVary: Accept"
+  },
+  {
+    "label": "a password flag with a space before its value",
+    "expect": "redact",
+    "rule": "flag-value",
+    "parts": [
+      "mysql --user app --password hunter2hunter2 db"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "mysql --user app --password [redacted] db"
+  },
+  {
+    "label": "a token flag with a space before its value",
+    "expect": "redact",
+    "rule": "flag-value",
+    "parts": [
+      "tool --api-token abc123def456 --verbose"
+    ],
+    "gone": "abc123def456",
+    "out": "tool --api-token [redacted] --verbose"
+  },
+  {
+    "label": "a quoted flag value goes whole",
+    "expect": "redact",
+    "rule": "flag-value",
+    "parts": [
+      "tool --client-secret \"two words\" --verbose"
+    ],
+    "gone": "two words",
+    "out": "tool --client-secret [redacted] --verbose"
+  },
+  {
+    "label": "curl -u with a password",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u deploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl --user with a password, after other flags",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -s --user deploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -s --user deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "a number under a label that holds both token and secret",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "secret_token: 123456"
+    ],
+    "gone": "123456",
+    "out": "secret_token: [redacted]"
+  },
+  {
+    "label": "a number after a scheme word is a credential",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "api_token: Bearer 123456"
+    ],
+    "gone": "123456",
+    "out": "api_token: Bearer [redacted]"
+  },
+  {
     "label": "a service line with a port",
     "expect": "keep",
     "parts": [
@@ -668,6 +878,69 @@
     "expect": "keep",
     "parts": [
       "{\"password\": [redacted], \"note\": \"Authorization: Bearer [redacted]\"}"
+    ]
+  },
+  {
+    "label": "a URL with a port, then a query that holds an email",
+    "expect": "keep",
+    "parts": [
+      "http://box:11435?to=ops@example.test"
+    ]
+  },
+  {
+    "label": "two port URLs and an email, in compact JSON",
+    "expect": "keep",
+    "parts": [
+      "{\"a\":\"http://box:11435/v1\",\"b\":\"http://vik:9090/api\",\"to\":\"ops@example.test\"}"
+    ]
+  },
+  {
+    "label": "a token count before another key, in compact JSON",
+    "expect": "keep",
+    "parts": [
+      "{\"total_tokens\":61,\"model\":\"flash\"}"
+    ]
+  },
+  {
+    "label": "a token rate with a decimal",
+    "expect": "keep",
+    "parts": [
+      "tokens_per_second: 41.5, prompt_tokens: 1200"
+    ]
+  },
+  {
+    "label": "a token count flag",
+    "expect": "keep",
+    "parts": [
+      "run --max-tokens 8192 --model flash"
+    ]
+  },
+  {
+    "label": "a password flag followed by another flag",
+    "expect": "keep",
+    "parts": [
+      "tool --no-password --verbose"
+    ]
+  },
+  {
+    "label": "sort -u is not curl",
+    "expect": "keep",
+    "parts": [
+      "sort -u names.txt"
+    ]
+  },
+  {
+    "label": "curl -u with a user and no password",
+    "expect": "keep",
+    "parts": [
+      "curl -u deploy https://git.example.test"
+    ]
+  },
+  {
+    "label": "docker's -u takes uid:gid and is not curl",
+    "expect": "keep",
+    "parts": [
+      "docker run -u 1000:1000 nginx"
     ]
   }
 ]

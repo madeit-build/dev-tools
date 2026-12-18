@@ -88,8 +88,9 @@ says it enforces) and needs no new runtime dependency. The module imports
 nothing, so a caller that only scrubs does not load logtape.
 
 It starts from the caretaker's patterns, fixes the three defects, and adds
-rules for a PEM key cut off before its END line, for an `Authorization`
-header of any scheme, and for six vendor prefixes.
+rules for a PEM key cut off before its END line, for `Authorization` and
+`Cookie` headers, for command-line flags and `curl -u`, and for six vendor
+prefixes.
 
 ### 2. A rule is data, and the defaults are a list
 
@@ -133,22 +134,29 @@ hookd's hot path. A caller that logs text it does not control scrubs it first.
 Against the same corpus: 24 of 25 caught, 13 of 13 kept, no hostile input
 over 200 ms.
 
-A security review of the first commit then found five defects, each
-reproduced before it was fixed:
+Two security reviews and one pass of our own then found defects the corpus
+could not, each reproduced before it was fixed:
 
-- A URL password leaked when the user was empty (`redis://:pw@host`) or the
-  password held an `@` or a `/`.
-- JSON inside a JSON string leaked: the quotes arrive escaped. So did a quoted
-  value holding an escaped quote.
-- A marker already in the text sheltered what followed it, so
-  `password=[redacted]hunter2` came back unchanged.
-- An `Authorization` header with a scheme other than Bearer or Basic lost only
-  its first word. So did a quoted value cut off before its closing quote.
-- `"eyJ-".repeat(25000)` took 2.7 s in the JWT rule.
+- **Shapes the rules read wrongly.** A URL password with an empty user, or
+  holding an `@` or a `/`. JSON inside a JSON string, where the quotes arrive
+  escaped, at any depth. A quoted value cut off before its close. An
+  `Authorization` header with a scheme other than Bearer or Basic.
+- **A kept match that swallowed a secret.** A rule that decides to keep its
+  match has still consumed it. A marker already in the text sheltered what was
+  glued to it. A port URL kept whole took a credentialed URL after it along.
+  A token count kept whole took the rest of a compact JSON line. The fix in
+  each case is the same: the part that is kept ends where it ends, in the
+  pattern, so the scan goes on.
+- **Shapes with no rule.** A `Cookie` header, `--password hunter2`,
+  `curl -u user:pw`, and the labels `passphrase`, `private_key`, `credentials`
+  and `access_key`.
+- **A slow pattern.** `"eyJ-".repeat(25000)` took 2.7 s in the JWT rule.
 
-The corpus above caught none of these, which is the limit of a corpus written
-by the author of the rules. The suite now runs 72 cases and 22 hostile inputs,
-and 20 deliberate breaks of `scrub.ts` each fail at least one test.
+The corpus caught none of these, which is the limit of a corpus written by the
+author of the rules. The suite now runs 102 cases and 31 hostile inputs.
+Forty-one deliberate breaks of `scrub.ts` each fail at least one test. Three
+more survived, which showed two lines were dead code and three behaviors had
+no case; the lines are gone and the cases exist.
 
 ## Consequences
 
@@ -163,6 +171,8 @@ and 20 deliberate breaks of `scrub.ts` each fail at least one test.
 - We own vendor prefixes. When a vendor changes a token format, nobody tells
   us. Six one-line rules, each with a case, is the whole exposure, and the
   generic rules (a label, a long encoded run) catch most tokens regardless.
+- A secret named in prose ("the password is hunter2") passes: nothing marks
+  where the value starts.
 - The one corpus miss stays a miss: an unlabelled secret with no mix of upper
   case, lower case and digits passes. Catching it means redacting long repo
   paths, which made a caretaker report unreadable.

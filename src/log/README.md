@@ -139,12 +139,15 @@ scrub(text, rules);
 
 - **An `Authorization` header with any scheme but Bearer, Basic or token loses
   the rest of its line.** Digest and signature schemes spread the credential
-  over several parts.
+  over several parts. A `Cookie` or `Set-Cookie` header always does.
+- **A flag counts as a label.** `--password hunter2` becomes
+  `--password [redacted]`, and `curl -u deploy:pw` keeps its user.
 - **A second pass changes nothing,** and a marker already in the text does not
   shelter what is glued to it.
 
 The default rules, in order: `pem-private-key`, `url-password`,
-`authorization-header`, `labelled-value`, `github-token`, `github-fine-grained-token`,
+`authorization-header`, `cookie-header`, `curl-user`, `flag-value`,
+`labelled-value`, `github-token`, `github-fine-grained-token`,
 `aws-access-key-id`, `slack-token`, `sk-key`, `npm-token`, `tailscale-key`,
 `age-secret-key`, `jwt`, `long-hex`, `encoded-blob`.
 
@@ -156,6 +159,10 @@ What it does not catch, on purpose:
   prefix is still caught.
 - **A token count.** `max_tokens: 8192` stays. A number of up to 10 digits
   under a label whose only credential word is `token` is a count.
+- **A secret named in prose.** "the password is hunter2" has no `:`, `=` or
+  flag to mark where the value starts.
+- **A URL password of one to five digits followed by `/`, `?` or `#`.** That
+  is what a port looks like, and URLs with ports are everywhere.
 
 Every rule has cases in `src/log/schema/scrub-cases.json`, which is the
 contract a port to another language must pass. Why the rules are ours and not

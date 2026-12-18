@@ -157,6 +157,15 @@ describe("hostile input", () => {
     ["labels that each open an escaped quote", 'secret=\\"'.repeat(12_000)],
     ["authorization headers, one per line", "Authorization: x\n".repeat(8_000)],
     ["URLs with no user", "a://:".repeat(20_000)],
+    ["curl with no user flag", "curl ".repeat(20_000)],
+    ["curl and user flags with no colon", "curl -u x ".repeat(10_000)],
+    ["password flags with no value", "--password ".repeat(9_000)],
+    ["cookie labels with no separator", "cookie-".repeat(14_000)],
+    ["JWT openers after hyphens, one dot each", "x-eyJa.".repeat(15_000)],
+    ["JWT openers after underscores", "_eyJ".repeat(25_000)],
+    ["port URLs with no space between them", "http://h:1/a@".repeat(8_000)],
+    ["passwords that never reach an @", "s://u:p/".repeat(12_000)],
+    ["escaped quotes of mixed depth", `secret=\\"${'\\\\\\" '.repeat(20_000)}`],
     ["a URL and a long run with no @", `https://u:${"p/".repeat(50_000)}`],
   ];
   for (const [label, text] of hostile) {
