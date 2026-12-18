@@ -107,7 +107,9 @@ function authorizationValue(
 // under a label that says so (cookie_max_age): a session id can be all digits.
 const SETTING_WORD = /^(?:true|false|yes|no|on|off|enabled|disabled|null|none)[,;]?\s*$/i;
 const SETTING_NUMBER = /^\d{1,10}[,;]?\s*$/;
-const NUMBER_LABEL = /age|ttl|count|size|expir|lifetime|limit|max/i;
+// The setting's own word, right after the cookie word. Anywhere else it is a
+// coincidence: ACCOUNT_COOKIE holds "count" and manager_cookie holds "age".
+const NUMBER_LABEL = /cookies?[_-]?(?:max[_-]?age|age|ttl|count|size|expir[a-z]*|lifetime|limit|max)(?![a-z])/i;
 
 function cookieValue(match: string, label: string | undefined, value: string | undefined): string {
   if (label === undefined || value === undefined) return REDACTED;
@@ -116,8 +118,10 @@ function cookieValue(match: string, label: string | undefined, value: string | u
 }
 
 // The part of curl's user:password word before the colon, when the colon sits
-// outside any quote: whole quoted runs and plain characters.
-const USER_RUNS = String.raw`(?:"[^"\n:]{0,256}"|'[^'\n:]{0,256}'|[^\s:"'\\]){0,64}`;
+// outside any quote: whole quoted runs, plain characters, and a backslash
+// with what it escapes (DOMAIN\user). A backslash before a quote is left for
+// the escaped-quote form that follows.
+const USER_RUNS = String.raw`(?:"[^"\n:]{0,256}"|'[^'\n:]{0,256}'|\\[^\s"':]|[^\s:"'\\]){0,256}`;
 
 // What is left of a shell word: quoted runs, escapes and plain characters, up
 // to a space that no quote holds.

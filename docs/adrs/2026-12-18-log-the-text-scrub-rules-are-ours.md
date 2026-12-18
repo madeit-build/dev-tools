@@ -134,7 +134,7 @@ hookd's hot path. A caller that logs text it does not control scrubs it first.
 Against the same corpus: 24 of 25 caught, 13 of 13 kept, no hostile input
 over 200 ms.
 
-Five security reviews, one pass of our own, and a run over 81,042 lines of
+Six security reviews, one pass of our own, and a run over 81,042 lines of
 box.provisioning's docs then found defects the corpus could not. Each was
 reproduced before it was fixed:
 
@@ -159,15 +159,16 @@ reproduced before it was fixed:
   quote of a quoted curl header.
 
 The corpus caught none of these, which is the limit of a corpus written by the
-author of the rules. The suite now runs 142 cases and 41 hostile inputs.
-Sixty-four deliberate breaks of `scrub.ts` each fail at least one test. Seven more
+author of the rules. The suite now runs 148 cases and 43 hostile inputs.
+Sixty-eight deliberate breaks of `scrub.ts` each fail at least one test. Seven more
 survived along the way: three lines were dead code and are gone, and four
 behaviors had no case and now do.
 
-Two of the fixes were themselves wrong and a later review caught them: a
+Six of the fixes were themselves wrong and a later review caught them: a
 cookie rule narrowed until it missed `SESSION_COOKIE=`, a Bearer value that
-stopped at any quote, and a cookie exemption that kept an all-digit session
-id as if it were a setting. A rule here is easy to make worse while making it
+stopped at any quote, a cookie exemption that kept an all-digit session id as
+if it were a setting, a label check that found "count" inside
+`ACCOUNT_COOKIE`, and a curl user that lost its backslash and its length. A rule here is easy to make worse while making it
 tidier, which is the argument for the cases file.
 
 The run over the docs changed 285 of 81,042 lines. The docs hold no secrets,

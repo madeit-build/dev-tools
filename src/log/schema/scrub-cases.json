@@ -1060,6 +1060,56 @@
     "out": "{\"cmd\":\"curl -u \\\"deploy:[redacted]\""
   },
   {
+    "label": "curl -u with a domain user, one backslash",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u DOMAIN\\deploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u DOMAIN\\deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl -u with a domain user, backslash doubled",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u DOMAIN\\\\deploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u DOMAIN\\\\deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl -u with a user longer than 64 characters",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u svc-deploy-runner-deploy-runner-deploy-runner-deploy-runner-deploy-runner-west:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u svc-deploy-runner-deploy-runner-deploy-runner-deploy-runner-deploy-runner-west:[redacted] https://git.example.test"
+  },
+  {
+    "label": "a numeric id under a label that only contains the word count",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "ACCOUNT_COOKIE=48291337"
+    ],
+    "gone": "48291337",
+    "out": "ACCOUNT_COOKIE=[redacted]"
+  },
+  {
+    "label": "a numeric id under a label that only contains the word age",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "manager_cookie: 48291337"
+    ],
+    "gone": "48291337",
+    "out": "manager_cookie: [redacted]"
+  },
+  {
     "label": "a service line with a port",
     "expect": "keep",
     "parts": [
@@ -1323,6 +1373,13 @@
     "expect": "keep",
     "parts": [
       "cookie_secure: true"
+    ]
+  },
+  {
+    "label": "a cookie age setting in camel case",
+    "expect": "keep",
+    "parts": [
+      "cookieMaxAge: 3600"
     ]
   }
 ]
