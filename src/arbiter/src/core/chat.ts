@@ -49,7 +49,9 @@ export type HandedOffDecision = (typeof HANDED_OFF_DECISIONS)[number];
 
 type Told = { reason: string; ms: number };
 
-// answered: the model replied. Whether a blank reply counts is the caller's rule.
+// answered: the model replied. Whether a blank reply counts is the caller's rule,
+//   and finishReason is how the caller tells a reply cut off at its token cap
+//   ("length") from one that ran to its end ("stop").
 // handed-off: the arbiter said the GPU is lawfully elsewhere.
 // refused: any other answer that is not a 2xx.
 // unreadable: a 2xx whose body is not a chat reply, so something else answered.
@@ -62,6 +64,8 @@ export type ChatResult =
       status: number;
       content: string;
       tokens: number;
+      finishReason?: string;
+      completionTokens?: number;
     })
   | (Told & { outcome: "handed-off"; status: 503; decision: HandedOffDecision })
   | (Told & { outcome: "refused"; status: number; decision?: string })
@@ -75,6 +79,8 @@ const CONSUMER = /^[a-z0-9-]{1,32}$/;
 // A decision is copied into the reason, which callers log.
 const DECISION = /^[a-z][a-z0-9-]{0,63}$/;
 const ERROR_CODE = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
+// A finish reason goes back to a caller who logs it.
+const FINISH_REASON = /^[a-z][a-z_]{0,31}$/;
 
 // Gufo rejects chunked bodies. A body that is whole when fetch gets it goes
 // out with a Content-Length, and the headers name the same length.
@@ -156,26 +162,44 @@ function decisionOf(body: Uint8Array): string | undefined {
     : undefined;
 }
 
-type Reply = { content: string; tokens: number };
+type Reply = {
+  content: string;
+  tokens: number;
+  finishReason?: string;
+  completionTokens?: number;
+};
+
+const wholeCount = (value: unknown): number | undefined =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0
+    ? value
+    : undefined;
 
 function replyOf(body: Uint8Array): Reply | undefined {
   const payload = parsed(body) as
     | {
-        choices?: { message?: { content?: unknown } }[];
-        usage?: { total_tokens?: unknown };
+        choices?: {
+          message?: { content?: unknown };
+          finish_reason?: unknown;
+        }[];
+        usage?: { total_tokens?: unknown; completion_tokens?: unknown };
       }
     | null
     | undefined;
-  const content = Array.isArray(payload?.choices)
-    ? payload.choices[0]?.message?.content
+  const choice = Array.isArray(payload?.choices)
+    ? payload.choices[0]
     : undefined;
+  const content = choice?.message?.content;
   if (typeof content !== "string") return undefined;
-  const total = payload?.usage?.total_tokens;
-  const tokens =
-    typeof total === "number" && Number.isInteger(total) && total >= 0
-      ? total
-      : 0;
-  return { content, tokens };
+  const finish = choice?.finish_reason;
+  const completionTokens = wholeCount(payload?.usage?.completion_tokens);
+  return {
+    content,
+    tokens: wholeCount(payload?.usage?.total_tokens) ?? 0,
+    ...(typeof finish === "string" && FINISH_REASON.test(finish)
+      ? { finishReason: finish }
+      : {}),
+    ...(completionTokens === undefined ? {} : { completionTokens }),
+  };
 }
 
 // Only the error's code. Its message can quote the URL it was fetching.
@@ -282,7 +306,11 @@ export async function chat(
       outcome: "answered",
       status,
       ...reply,
-      ...told(`the model answered, ${reply.tokens} tokens`),
+      ...told(
+        reply.finishReason === "length"
+          ? `the model was cut off at its token cap, ${reply.tokens} tokens`
+          : `the model answered, ${reply.tokens} tokens`,
+      ),
     };
   }
 
