@@ -139,7 +139,8 @@ scrub(text, rules);
 
 - **An `Authorization` header with any scheme but Bearer, Basic or token loses
   the rest of its line.** Digest and signature schemes spread the credential
-  over several parts. A `Cookie` or `Set-Cookie` header always does.
+  over several parts. A `Cookie` or `Set-Cookie` header always does, and so
+  does an object or array under a credential label.
 - **A flag counts as a label.** `--password hunter2` becomes
   `--password [redacted]`, and `curl -u deploy:pw` keeps its user.
 - **A second pass changes nothing,** and a marker already in the text does not
@@ -161,8 +162,16 @@ What it does not catch, on purpose:
   under a label whose only credential word is `token` is a count.
 - **A secret named in prose.** "the password is hunter2" has no `:`, `=` or
   flag to mark where the value starts.
-- **A URL password of one to five digits followed by `/`, `?` or `#`.** That
-  is what a port looks like, and URLs with ports are everywhere.
+- **A URL password of one to five digits followed by `/` or by `?name=`.**
+  That is what a port looks like, and URLs with ports are everywhere.
+
+What it takes that it should not, known and not yet fixed:
+
+- **A URL path that mixes upper case, lower case and digits over 40
+  characters,** such as a model download link. It looks like an encoded blob.
+- **A full commit hash or an image digest,** under `long-hex`.
+- **The first word after a label used in prose,** as in "token: scope is
+  read-only".
 
 Every rule has cases in `src/log/schema/scrub-cases.json`, which is the
 contract a port to another language must pass. Why the rules are ours and not

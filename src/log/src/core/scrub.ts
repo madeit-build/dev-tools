@@ -60,8 +60,13 @@ const UNCLOSED = String.raw`\\{0,4}["'][^\n]*`;
 const QUOTED_FORMS = `${MARKER}|${ESCAPED_QUOTED}|${QUOTED}|${UNCLOSED}`;
 // A bare number ends where it ends. Without this, a count that is kept would
 // take the rest of a compact JSON line with it, and the next key's value too.
-const NUMBER = String.raw`\d{1,10}(?:\.\d{1,6})?(?=[\s,;)\]}"']|$)`;
-const VALUE = `${QUOTED_FORMS}|${NUMBER}|\\S+`;
+// It counts as bare only before a space, the end, a closing bracket, or a
+// comma that starts something new: `123,abc` is one value, not a number.
+const NUMBER = String.raw`\d{1,10}(?:\.\d{1,6})?(?=\s|$|[)\]}](?![A-Za-z0-9])|,(?:\s|["']|$))`;
+// An object or array under a credential label: the rest of the line goes. Its
+// first word alone would leave every value inside it standing.
+const BRACKETED = String.raw`[{\[][^\n]*`;
+const VALUE = `${QUOTED_FORMS}|${NUMBER}|${BRACKETED}|\\S+`;
 
 // A label, then JSON's closing quote on the key (escaped or not), then the separator.
 // The [:=] is required so prose like "the secret sauce" survives. The bounded
@@ -112,10 +117,12 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
     // and only the password opens it. The password runs to the last @ before
     // the path, so one that holds an @ goes whole. Failing that it may hold a
     // slash, and runs to the last @ before a space or another URL.
-    // The lookahead is a port: a dev server's /@vite/client or an email in a
-    // query has the same shape as a password. It sits in the pattern so a URL
-    // with a port never matches, and the scan goes on to the URL after it.
-    pattern: /\b([a-z][a-z0-9+.-]{1,20}:\/\/[^\s/:@]{0,256}:)(?!\d{1,5}(?:[/?#]|$))(?:[^\s/]{1,256}|(?:(?!:\/\/)\S){1,256})@/gi,
+    // The lookaheads are a port: a dev server's /@vite/client, or an email in
+    // a query (?to=a@b), has the same shape as a password. They sit in the
+    // pattern so a URL with a port never matches, and the scan goes on to the
+    // URL after it. Digits before anything else (#, or a ? with no name=) are
+    // a password.
+    pattern: /\b([a-z][a-z0-9+.-]{1,20}:\/\/[^\s/:@]{0,256}:)(?!\d{1,5}\?[\w.-]{1,64}=)(?:[^\s/]{1,256}|(?!\d{1,5}\/)(?:(?!:\/\/)\S){1,256})@/gi,
     replace: (_match, upToPassword) => `${upToPassword ?? ""}${REDACTED}@`,
   },
   {
@@ -124,30 +131,36 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
     // signature, Negotiate, or none) can spread its credential over several
     // parts, so the rest of the line goes.
     pattern: new RegExp(
-      `${labelOf("authorization")}(?:((?:bearer|basic|token)\\s+)(${MARKER}|\\S+)|(${QUOTED_FORMS}|[^\\n]+))`,
+      `${labelOf("authorization")}(?:((?:bearer|basic|token)\\s+)(${MARKER}|[^\\s"']+)|(${QUOTED_FORMS}|[^\\n]+))`,
       "gi",
     ),
     replace: authorizationValue,
   },
   {
     name: "cookie-header",
-    // Several name=value pairs, any of which can be the session.
-    pattern: new RegExp(`${labelOf("cookie")}(?:${QUOTED_FORMS}|[^\\n]+)`, "gi"),
+    // Several name=value pairs, any of which can be the session. The header
+    // form only: the word, then a colon. So Set-Cookie and X-Auth-Cookie go,
+    // and `UseCookies = false` survives.
+    pattern: new RegExp(String.raw`(cookie\\{0,4}["']?\s*:\s*)` + `(?:${QUOTED_FORMS}|[^\\n]+)`, "gi"),
     replace: (_match, label) => `${label ?? ""}${REDACTED}`,
   },
   {
     name: "curl-user",
-    // curl's -u takes user:password as one word. Tied to curl, because -u
-    // means something else to most other commands.
-    pattern: /\b(curl\b[^\n]{0,512}?\s(?:-u|--user)[ \t]+["']?[^\s:"']{1,256}:)\S+/gi,
-    replace: (_match, upToPassword) => `${upToPassword ?? ""}${REDACTED}`,
+    // curl's -u takes user:password, quoted or not, with the user possibly
+    // empty, the value possibly attached (-uuser:pw), and the flag possibly
+    // the last of a combined run (-sSu). Tied to curl, because -u means
+    // something else to most other commands. A quoted password runs to its
+    // quote, or to the end of the line if the quote never closes.
+    pattern: /\b(curl\b[^\n]{0,512}?\s(?:-[A-Za-z]{0,8}u|--user(?![A-Za-z-]))(?:[ \t]+|=)?)(?:("[^"\n:]{0,256}:)[^"\n]*|('[^'\n:]{0,256}:)[^'\n]*|([^\s:"']{0,256}:)\S+)/gi,
+    replace: (_match, flag, doubleQuoted, singleQuoted, bare) =>
+      `${flag ?? ""}${doubleQuoted ?? singleQuoted ?? bare ?? ""}${REDACTED}`,
   },
   {
     name: "flag-value",
     // --password hunter2: a space where a label has its separator. The value
     // is not another flag.
     pattern: new RegExp(
-      `(?<![A-Za-z0-9-])(--?[A-Za-z0-9-]{0,40}(?:${CREDENTIAL_WORDS})[A-Za-z0-9-]{0,40}[ \\t]+)(?!-)(${VALUE})`,
+      `(?<![A-Za-z0-9_-])(--?[A-Za-z0-9_-]{0,40}(?:${CREDENTIAL_WORDS})[A-Za-z0-9_-]{0,40}[ \\t]+)(?!-)(${VALUE})`,
       "gi",
     ),
     replace: (match, label, value) => labelledValue(match, label, undefined, value),

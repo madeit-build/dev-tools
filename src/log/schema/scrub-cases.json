@@ -720,6 +720,186 @@
     "out": "api_token: Bearer [redacted]"
   },
   {
+    "label": "an object under a credential label goes to the end of the line",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\"secrets\": {\"db\": \"hunter2hunter2\"}, \"user\": \"deploy\"}"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "{\"secrets\": [redacted]"
+  },
+  {
+    "label": "an array under a credential label goes to the end of the line",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "\"tokens\": [\"abc123def\", \"ghi456jkl\"], \"n\": 2"
+    ],
+    "gone": "ghi456jkl",
+    "out": "\"tokens\": [redacted]"
+  },
+  {
+    "label": "a Bearer credential inside a quoted curl header keeps the quote",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "curl -H \"Authorization: Bearer abc123DEF456\" -H \"Accept: text/plain\" https://x.example.test"
+    ],
+    "gone": "abc123DEF456",
+    "out": "curl -H \"Authorization: Bearer [redacted]\" -H \"Accept: text/plain\" https://x.example.test"
+  },
+  {
+    "label": "a Cookie value in JSON",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "{\"Cookie\": \"sid=abc123DEF456ghi789\", \"user\": \"deploy\"}"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "{\"Cookie\": [redacted], \"user\": \"deploy\"}"
+  },
+  {
+    "label": "a URL password of digits and then a hash",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "https://u:2024#Secret@git.example.test/x"
+    ],
+    "gone": "Secret",
+    "out": "https://u:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "a URL password of digits and then a question mark",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "https://u:123?abc@git.example.test/x"
+    ],
+    "gone": "123?abc",
+    "out": "https://u:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "a password that starts with digits and a comma",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "password=123,abcSECRET"
+    ],
+    "gone": "abcSECRET",
+    "out": "password=[redacted]"
+  },
+  {
+    "label": "a password that starts with digits and a bracket",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "password=1234}abcSECRET"
+    ],
+    "gone": "abcSECRET",
+    "out": "password=[redacted]"
+  },
+  {
+    "label": "a number under a secret label, in compact JSON",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\"pin_secret\":1234,\"user\":\"deploy\"}"
+    ],
+    "gone": "1234",
+    "out": "{\"pin_secret\":[redacted],\"user\":\"deploy\"}"
+  },
+  {
+    "label": "curl -u with a quoted value that holds a space",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u \"deploy:two words\" https://git.example.test"
+    ],
+    "gone": "two words",
+    "out": "curl -u \"deploy:[redacted]\" https://git.example.test"
+  },
+  {
+    "label": "curl -u with a single-quoted value",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u 'deploy:two words' https://git.example.test"
+    ],
+    "gone": "two words",
+    "out": "curl -u 'deploy:[redacted]' https://git.example.test"
+  },
+  {
+    "label": "curl -u with an empty user",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u :hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u :[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl --user= with a password",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl --user=deploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl --user=deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl -u with its value attached",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -udeploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -udeploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl short flags combined, ending in u",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -sSu deploy:hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -sSu deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "a flag with an underscore before the credential word",
+    "expect": "redact",
+    "rule": "flag-value",
+    "parts": [
+      "tool --db_password hunter2hunter2 --verbose"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "tool --db_password [redacted] --verbose"
+  },
+  {
+    "label": "a flag with an underscore inside the credential word",
+    "expect": "redact",
+    "rule": "flag-value",
+    "parts": [
+      "tool --client_secret hunter2hunter2"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "tool --client_secret [redacted]"
+  },
+  {
+    "label": "a custom header whose name ends in Cookie",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "X-Auth-Cookie: abc123DEF456ghi789"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "X-Auth-Cookie: [redacted]"
+  },
+  {
     "label": "a service line with a port",
     "expect": "keep",
     "parts": [
@@ -941,6 +1121,41 @@
     "expect": "keep",
     "parts": [
       "docker run -u 1000:1000 nginx"
+    ]
+  },
+  {
+    "label": "a setting whose name holds the word cookies",
+    "expect": "keep",
+    "parts": [
+      "UseCookies = false,"
+    ]
+  },
+  {
+    "label": "the word cookies in prose with a colon",
+    "expect": "keep",
+    "parts": [
+      "cookies: enabled for this site"
+    ]
+  },
+  {
+    "label": "curl's user-agent flag is not its user flag",
+    "expect": "keep",
+    "parts": [
+      "curl --user-agent \"probe: v1\" https://git.example.test"
+    ]
+  },
+  {
+    "label": "curl's user-agent flag with an equals sign",
+    "expect": "keep",
+    "parts": [
+      "curl --user-agent=probe:v1 https://git.example.test"
+    ]
+  },
+  {
+    "label": "token counts in compact key=value form, comma then space",
+    "expect": "keep",
+    "parts": [
+      "max_tokens=8192, total_tokens=61"
     ]
   }
 ]

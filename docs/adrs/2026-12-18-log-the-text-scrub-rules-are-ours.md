@@ -134,29 +134,39 @@ hookd's hot path. A caller that logs text it does not control scrubs it first.
 Against the same corpus: 24 of 25 caught, 13 of 13 kept, no hostile input
 over 200 ms.
 
-Two security reviews and one pass of our own then found defects the corpus
-could not, each reproduced before it was fixed:
+Three security reviews, one pass of our own, and a run over 81,042 lines of
+box.provisioning's docs then found defects the corpus could not. Each was
+reproduced before it was fixed:
 
 - **Shapes the rules read wrongly.** A URL password with an empty user, or
   holding an `@` or a `/`. JSON inside a JSON string, where the quotes arrive
   escaped, at any depth. A quoted value cut off before its close. An
-  `Authorization` header with a scheme other than Bearer or Basic.
-- **A kept match that swallowed a secret.** A rule that decides to keep its
-  match has still consumed it. A marker already in the text sheltered what was
-  glued to it. A port URL kept whole took a credentialed URL after it along.
-  A token count kept whole took the rest of a compact JSON line. The fix in
-  each case is the same: the part that is kept ends where it ends, in the
-  pattern, so the scan goes on.
+  `Authorization` header with a scheme other than Bearer or Basic. A
+  `curl -u` value that is quoted, attached to its flag, or has no user.
+- **A match that swallowed a secret.** A rule consumes what it matches,
+  whether it keeps it or redacts it. A marker already in the text sheltered
+  what was glued to it. A port URL kept whole took a credentialed URL after it
+  along. A token count kept whole took the rest of a compact JSON line. An
+  outer label took `{"db":` as its value and left the value inside standing.
+  The fix in each case is the same: the match ends where its own value ends,
+  in the pattern, so the scan goes on.
 - **Shapes with no rule.** A `Cookie` header, `--password hunter2`,
   `curl -u user:pw`, and the labels `passphrase`, `private_key`, `credentials`
   and `access_key`.
 - **A slow pattern.** `"eyJ-".repeat(25000)` took 2.7 s in the JWT rule.
+- **Text taken that should not be.** `UseCookies = false`, and the closing
+  quote of a quoted curl header.
 
 The corpus caught none of these, which is the limit of a corpus written by the
-author of the rules. The suite now runs 102 cases and 31 hostile inputs.
-Forty-one deliberate breaks of `scrub.ts` each fail at least one test. Three
-more survived, which showed two lines were dead code and three behaviors had
-no case; the lines are gone and the cases exist.
+author of the rules. The suite now runs 125 cases and 35 hostile inputs.
+Fifty-three deliberate breaks of `scrub.ts` each fail at least one test. Six
+more survived along the way: three lines were dead code and are gone, and
+three behaviors had no case and now do.
+
+The run over the docs changed 285 of 81,042 lines. The docs hold no secrets,
+so each is a false positive or a deliberate example. The largest groups: the
+first word after a label used in prose or code (162), commit hashes and image
+digests (57), and URL paths that mix case and digits (40).
 
 ## Consequences
 
@@ -178,6 +188,9 @@ no case; the lines are gone and the cases exist.
   paths, which made a caretaker report unreadable.
 - `long-hex` takes a full commit hash. A caller that prints commits has to
   drop the rule.
+- `encoded-blob` takes a URL path that mixes upper case, lower case and
+  digits over 40 characters. Not fixed here: a signed URL carries its secret
+  in exactly that position.
 - A caller must remember to scrub. Nothing in the logger enforces it.
 
 ## Alternatives considered
