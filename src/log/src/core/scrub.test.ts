@@ -148,6 +148,16 @@ describe("hostile input", () => {
     ["PEM openers with no end", "-----BEGIN PRIVATE KEY-----".repeat(4_000)],
     ["sk- openers", "sk-".repeat(30_000)],
     ["blob alphabet with dots", "aB3.".repeat(25_000)],
+    ["JWT openers with no dot", "eyJ-".repeat(25_000)],
+    ["JWT openers, two parts each", "eyJa.b-".repeat(15_000)],
+    ["token labels with no separator", "token-".repeat(20_000)],
+    ["password labels with no separator", "password_".repeat(12_000)],
+    ["authorization labels with no separator", "authorization-".repeat(8_000)],
+    ["an open quote and a run of escapes", `password="${"\\x".repeat(50_000)}`],
+    ["labels that each open an escaped quote", 'secret=\\"'.repeat(12_000)],
+    ["authorization headers, one per line", "Authorization: x\n".repeat(8_000)],
+    ["URLs with no user", "a://:".repeat(20_000)],
+    ["a URL and a long run with no @", `https://u:${"p/".repeat(50_000)}`],
   ];
   for (const [label, text] of hostile) {
     it(`stays fast on ${label}`, () => {

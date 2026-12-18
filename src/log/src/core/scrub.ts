@@ -37,8 +37,26 @@ const onlyIfEncoded = (match: string): string => (looksEncoded(match) ? REDACTED
 // where `max_tokens: 8192` is the most common line of all. Only a token label
 // earns it: nobody counts passwords.
 const TOKEN_LABEL = /tokens?/i;
-const OTHER_CREDENTIAL_LABEL = /password|passwd|secret|authorization|api[_-]?key/i;
+const OTHER_CREDENTIAL_LABEL = /password|passwd|secret|api[_-]?key/i;
 const COUNT_VALUE = /^["']?\d{1,10}["']?[,;.)\]}]*$/;
+
+// The shapes a value takes after a label, tried in this order.
+// A marker already in place, so a second pass changes nothing. Text glued to a
+// marker is not one: the marker must not shelter what follows it.
+const MARKER = String.raw`\[redacted\](?![A-Za-z0-9])`;
+// JSON inside a JSON string: the quotes arrive escaped, and the closing one too.
+const ESCAPED_QUOTED = String.raw`\\{1,4}"[^"\n]{0,1024}"|\\{1,4}'[^'\n]{0,1024}'`;
+// A quoted value goes whole, spaces and escaped quotes included.
+const QUOTED = String.raw`"(?:[^"\\\n]|\\.){0,1024}"|'(?:[^'\\\n]|\\.){0,1024}'`;
+// A quote that never closes, as in a truncated log: the rest of the line goes.
+const UNCLOSED = String.raw`\\{0,4}["'][^\n]*`;
+const QUOTED_FORMS = `${MARKER}|${ESCAPED_QUOTED}|${QUOTED}|${UNCLOSED}`;
+
+// A label, then JSON's closing quote on the key (escaped or not), then the separator.
+// The [:=] is required so prose like "the secret sauce" survives. The bounded
+// identifier around the keyword catches DB_PASSWORD and secret_key.
+const labelOf = (keyword: string): string =>
+  String.raw`\b([A-Za-z0-9_-]{0,40}(?:${keyword})[A-Za-z0-9_-]{0,40}\\{0,4}["']?\s*[:=]\s*)`;
 
 function labelledValue(
   match: string,
@@ -47,13 +65,36 @@ function labelledValue(
   value: string | undefined,
 ): string {
   if (label === undefined || value === undefined) return REDACTED;
-  // Already scrubbed: replacing it again would eat the punctuation after it.
-  if (value.startsWith(REDACTED)) return match;
+  if (value === REDACTED) return match;
   const counted = scheme === undefined
     && TOKEN_LABEL.test(label)
     && !OTHER_CREDENTIAL_LABEL.test(label)
     && COUNT_VALUE.test(value);
   return counted ? match : `${label}${scheme ?? ""}${REDACTED}`;
+}
+
+function authorizationValue(
+  _match: string,
+  label: string | undefined,
+  scheme: string | undefined,
+): string {
+  // A value that is already the marker comes back as the same text, so no check for it.
+  return label === undefined ? REDACTED : `${label}${scheme ?? ""}${REDACTED}`;
+}
+
+// A URL with a port and an @ further along (a dev server's /@vite/client, an
+// email in a query) has the same shape as a password that holds a slash.
+const PORT_THEN_PATH = /^\d{1,5}(?:\/|$)/;
+
+function urlPassword(
+  match: string,
+  upToPassword: string | undefined,
+  inAuthority: string | undefined,
+  withSlash: string | undefined,
+): string {
+  if (upToPassword === undefined) return REDACTED;
+  if (inAuthority === undefined && PORT_THEN_PATH.test(withSlash ?? "")) return match;
+  return `${upToPassword}${REDACTED}@`;
 }
 
 /**
@@ -71,17 +112,30 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
   },
   {
     name: "url-password",
-    // The user and host stay: they say which account, and only the password opens it.
-    pattern: /\b([a-z][a-z0-9+.-]{1,20}:\/\/[^\s/:@]{1,256}:)[^\s/@]{1,256}@/gi,
-    replace: (_match, upToPassword) => `${upToPassword ?? ""}${REDACTED}@`,
+    // The user (which may be empty) and the host stay: they say which account,
+    // and only the password opens it. The password runs to the last @ before
+    // the path, so one that holds an @ goes whole. Failing that it may hold a
+    // slash, and runs to the last @ before a space.
+    pattern: /\b([a-z][a-z0-9+.-]{1,20}:\/\/[^\s/:@]{0,256}:)(?:([^\s/]{1,256})|(\S{1,256}))@/gi,
+    replace: urlPassword,
+  },
+  {
+    name: "authorization-header",
+    // Bearer, Basic and token carry one word. Any other scheme (Digest, a
+    // signature, Negotiate, or none) can spread its credential over several
+    // parts, so the rest of the line goes.
+    pattern: new RegExp(
+      `${labelOf("authorization")}(?:((?:bearer|basic|token)\\s+)(${MARKER}|\\S+)|(${QUOTED_FORMS}|[^\\n]+))`,
+      "gi",
+    ),
+    replace: authorizationValue,
   },
   {
     name: "labelled-value",
-    // The [:=] separator is required so prose like "the secret sauce" survives.
-    // The bounded identifier around the keyword catches DB_PASSWORD and
-    // secret_key. The optional quote before the separator is JSON's closing
-    // quote on the key. A quoted value goes whole, spaces included.
-    pattern: /\b([A-Za-z0-9_-]{0,40}(?:token|password|passwd|secret|authorization|api[_-]?key)[A-Za-z0-9_-]{0,40}["']?\s*[:=]\s*)((?:bearer|basic|digest|token)\s+)?("[^"\n]{0,1024}"|'[^'\n]{0,1024}'|\S+)/gi,
+    pattern: new RegExp(
+      `${labelOf("token|password|passwd|secret|api[_-]?key")}((?:bearer|basic|digest|token)\\s+)?(${QUOTED_FORMS}|\\S+)`,
+      "gi",
+    ),
     replace: labelledValue,
   },
   { name: "github-token", pattern: /\bgh[pousr]_[A-Za-z0-9]{20,}/g },
@@ -94,7 +148,12 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
   { name: "tailscale-key", pattern: /\btskey-[a-z]{1,16}-[A-Za-z0-9-]{10,}/g },
   // Upper case and digits only, so the blob rule's mixed-case test would keep it.
   { name: "age-secret-key", pattern: /\bAGE-SECRET-KEY-1[A-Z0-9]{50,}/g },
-  { name: "jwt", pattern: /\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g },
+  {
+    name: "jwt",
+    // The lookbehind stops a match from starting inside a run, and the bounds
+    // stop a run with no dots from being scanned whole from every eyJ in it.
+    pattern: /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{1,4096}\.[A-Za-z0-9_-]{1,8192}\.[A-Za-z0-9_-]{1,4096}/g,
+  },
   // This takes a full commit hash too. A caller that prints commits drops the rule.
   { name: "long-hex", pattern: /\b[0-9a-fA-F]{32,}\b/g },
   {

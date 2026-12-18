@@ -69,7 +69,7 @@
   {
     "label": "Bearer credential, scheme kept",
     "expect": "redact",
-    "rule": "labelled-value",
+    "rule": "authorization-header",
     "parts": [
       "Authorization: Bearer TOPSECRETtokenVALUE0123456789"
     ],
@@ -79,7 +79,7 @@
   {
     "label": "Basic credential",
     "expect": "redact",
-    "rule": "labelled-value",
+    "rule": "authorization-header",
     "parts": [
       "Authorization: Basic dXNlcjpwYXNzd29yZA=="
     ],
@@ -360,6 +360,156 @@
     "out": "v [redacted] x"
   },
   {
+    "label": "a URL password with no user",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "redis://:s3cr3tPassw0rd@cache.example.test:6379"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "redis://:[redacted]@cache.example.test:6379"
+  },
+  {
+    "label": "a URL password that holds an @",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "https://deploy:s3cr3t@Passw0rd@git.example.test/x"
+    ],
+    "gone": "Passw0rd",
+    "out": "https://deploy:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "a URL password that holds a slash",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "https://deploy:s3cr3t/Passw0rd@git.example.test/x"
+    ],
+    "gone": "Passw0rd",
+    "out": "https://deploy:[redacted]@git.example.test/x"
+  },
+  {
+    "label": "a URL password, with an email later in the query",
+    "expect": "redact",
+    "rule": "url-password",
+    "parts": [
+      "https://deploy:s3cr3tPassw0rd@git.example.test/x?to=ops@example.test"
+    ],
+    "gone": "s3cr3tPassw0rd",
+    "out": "https://deploy:[redacted]@git.example.test/x?to=ops@example.test"
+  },
+  {
+    "label": "JSON inside a JSON string",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\"body\":\"{\\\"password\\\": \\\"hunter2hunter2\\\"}\"}"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "{\"body\":\"{\\\"password\\\": [redacted]}\"}"
+  },
+  {
+    "label": "an escaped quote inside a quoted value",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "\"password\": \"abc\\\"defSECRETtail\""
+    ],
+    "gone": "SECRETtail",
+    "out": "\"password\": [redacted]"
+  },
+  {
+    "label": "a second label after a marker",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "token=[redacted]&password=hunter2hunter2"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "token=[redacted]&password=[redacted]"
+  },
+  {
+    "label": "a value glued to a marker",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "password=[redacted]hunter2hunter2"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "password=[redacted]"
+  },
+  {
+    "label": "a quoted value cut off before its close",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "password=\"two words cut off"
+    ],
+    "gone": "words cut off",
+    "out": "password=[redacted]"
+  },
+  {
+    "label": "an escaped quoted value cut off before its close",
+    "expect": "redact",
+    "rule": "labelled-value",
+    "parts": [
+      "{\\\"client_secret\\\": \\\"two words cut"
+    ],
+    "gone": "words cut",
+    "out": "{\\\"client_secret\\\": [redacted]"
+  },
+  {
+    "label": "an Authorization header with an unknown scheme",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "Authorization: Negotiate YIIZSECRETtokenBODY"
+    ],
+    "gone": "SECRETtokenBODY",
+    "out": "Authorization: [redacted]"
+  },
+  {
+    "label": "Digest parameters go whole",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "Authorization: Digest username=\"bob\", response=\"6629fae49393a05397450978507c4ef1\""
+    ],
+    "gone": "bob",
+    "out": "Authorization: [redacted]"
+  },
+  {
+    "label": "a signature header with several parts",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "Proxy-Authorization: AWS4-HMAC-SHA256 Credential=AKIDEXAMPLE/2026, Signature=abcSECRETsig"
+    ],
+    "gone": "SECRETsig",
+    "out": "Proxy-Authorization: [redacted]"
+  },
+  {
+    "label": "a quoted Authorization value in JSON",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "{\"Authorization\": \"Negotiate YIIZSECRETtokenBODY\", \"user\": \"deploy\"}"
+    ],
+    "gone": "SECRETtokenBODY",
+    "out": "{\"Authorization\": [redacted], \"user\": \"deploy\"}"
+  },
+  {
+    "label": "an Authorization header stops at the end of its line",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "Authorization: Negotiate YIIZSECRETtokenBODY\nHost: git.example.test"
+    ],
+    "gone": "SECRETtokenBODY",
+    "out": "Authorization: [redacted]\nHost: git.example.test"
+  },
+  {
     "label": "a service line with a port",
     "expect": "keep",
     "parts": [
@@ -490,6 +640,34 @@
     "expect": "keep",
     "parts": [
       "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    ]
+  },
+  {
+    "label": "a dev server URL with a port and an @ in its path",
+    "expect": "keep",
+    "parts": [
+      "http://localhost:5173/@vite/client"
+    ]
+  },
+  {
+    "label": "a URL with a port and an email in its query",
+    "expect": "keep",
+    "parts": [
+      "http://box:11435/v1/x?to=ops@example.test"
+    ]
+  },
+  {
+    "label": "a scoped package URL",
+    "expect": "keep",
+    "parts": [
+      "https://registry.example.test/@madeit-build/log"
+    ]
+  },
+  {
+    "label": "a line already scrubbed, with JSON after the marker",
+    "expect": "keep",
+    "parts": [
+      "{\"password\": [redacted], \"note\": \"Authorization: Bearer [redacted]\"}"
     ]
   }
 ]

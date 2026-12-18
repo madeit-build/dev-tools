@@ -137,8 +137,14 @@ const rules = DEFAULT_RULES.filter((rule) => rule.name !== "long-hex");
 scrub(text, rules);
 ```
 
+- **An `Authorization` header with any scheme but Bearer, Basic or token loses
+  the rest of its line.** Digest and signature schemes spread the credential
+  over several parts.
+- **A second pass changes nothing,** and a marker already in the text does not
+  shelter what is glued to it.
+
 The default rules, in order: `pem-private-key`, `url-password`,
-`labelled-value`, `github-token`, `github-fine-grained-token`,
+`authorization-header`, `labelled-value`, `github-token`, `github-fine-grained-token`,
 `aws-access-key-id`, `slack-token`, `sk-key`, `npm-token`, `tailscale-key`,
 `age-secret-key`, `jwt`, `long-hex`, `encoded-blob`.
 

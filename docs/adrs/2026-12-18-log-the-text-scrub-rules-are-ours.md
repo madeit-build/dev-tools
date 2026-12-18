@@ -88,7 +88,8 @@ says it enforces) and needs no new runtime dependency. The module imports
 nothing, so a caller that only scrubs does not load logtape.
 
 It starts from the caretaker's patterns, fixes the three defects, and adds
-rules for a PEM key cut off before its END line and for six vendor prefixes.
+rules for a PEM key cut off before its END line, for an `Authorization`
+header of any scheme, and for six vendor prefixes.
 
 ### 2. A rule is data, and the defaults are a list
 
@@ -130,8 +131,24 @@ hookd's hot path. A caller that logs text it does not control scrubs it first.
 ## What the new export measures
 
 Against the same corpus: 24 of 25 caught, 13 of 13 kept, no hostile input
-over 200 ms. Its own suite runs 53 cases and 12 hostile inputs. Twelve
-deliberate breaks of `scrub.ts` each failed at least one test.
+over 200 ms.
+
+A security review of the first commit then found five defects, each
+reproduced before it was fixed:
+
+- A URL password leaked when the user was empty (`redis://:pw@host`) or the
+  password held an `@` or a `/`.
+- JSON inside a JSON string leaked: the quotes arrive escaped. So did a quoted
+  value holding an escaped quote.
+- A marker already in the text sheltered what followed it, so
+  `password=[redacted]hunter2` came back unchanged.
+- An `Authorization` header with a scheme other than Bearer or Basic lost only
+  its first word. So did a quoted value cut off before its closing quote.
+- `"eyJ-".repeat(25000)` took 2.7 s in the JWT rule.
+
+The corpus above caught none of these, which is the limit of a corpus written
+by the author of the rules. The suite now runs 72 cases and 22 hostile inputs,
+and 20 deliberate breaks of `scrub.ts` each fail at least one test.
 
 ## Consequences
 
