@@ -68,6 +68,11 @@ const NUMBER = String.raw`\d{1,10}(?:\.\d{1,6})?(?=\s|$|[)\]}](?![A-Za-z0-9])|,(
 const BRACKETED = String.raw`[{\[][^\n]*`;
 const VALUE = `${QUOTED_FORMS}|${NUMBER}|${BRACKETED}|\\S+`;
 
+// A credential that is one word: it ends at a space or the end, or at the quote
+// that closes the argument it sits in. Anything else after it (a comma, a
+// name="value" parameter) means the credential goes on, and one word is not it.
+const ONE_WORD = String.raw`[^\s"',]+(?=\s|$|["'](?:\s|$|[,}\]]))`;
+
 // A label, then JSON's closing quote on the key (escaped or not), then the separator.
 // The [:=] is required so prose like "the secret sauce" survives. The bounded
 // identifier around the keyword catches DB_PASSWORD and secret_key.
@@ -97,6 +102,12 @@ function authorizationValue(
   // A value that is already the marker comes back as the same text, so no check for it.
   return label === undefined ? REDACTED : `${label}${scheme ?? ""}${REDACTED}`;
 }
+
+const SETTING_VALUE = /^(?:true|false|yes|no|on|off|enabled|disabled|null|none|\d{1,10})[,;]?\s*$/i;
+
+// What is left of a shell word: quoted runs, escapes and plain characters, up
+// to a space that no quote holds.
+const SHELL_WORD_TAIL = String.raw`(?:"(?:[^"\\\n]|\\.)*"?|'[^'\n]*'?|\\.|[^\s"'\\])`;
 
 /**
  * Applied in this order. The PEM block is first: its body is base64 that the
@@ -131,29 +142,37 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
     // signature, Negotiate, or none) can spread its credential over several
     // parts, so the rest of the line goes.
     pattern: new RegExp(
-      `${labelOf("authorization")}(?:((?:bearer|basic|token)\\s+)(${MARKER}|[^\\s"']+)|(${QUOTED_FORMS}|[^\\n]+))`,
+      `${labelOf("authorization")}(?:((?:bearer|basic|token)\\s+)(${MARKER}|${ONE_WORD})|(${QUOTED_FORMS}|[^\\n]+))`,
       "gi",
     ),
     replace: authorizationValue,
   },
   {
     name: "cookie-header",
-    // Several name=value pairs, any of which can be the session. The header
-    // form only: the word, then a colon. So Set-Cookie and X-Auth-Cookie go,
-    // and `UseCookies = false` survives.
-    pattern: new RegExp(String.raw`(cookie\\{0,4}["']?\s*:\s*)` + `(?:${QUOTED_FORMS}|[^\\n]+)`, "gi"),
-    replace: (_match, label) => `${label ?? ""}${REDACTED}`,
+    // Several name=value pairs, any of which can be the session, so the rest
+    // of the line goes. A setting stays (`UseCookies = false`): that is the
+    // whole rest of the line being one plain word or number.
+    pattern: new RegExp(`${labelOf("cookie")}(${QUOTED_FORMS}|[^\\n]+)`, "gi"),
+    replace: (match, label, value) =>
+      SETTING_VALUE.test(value ?? "") ? match : `${label ?? ""}${REDACTED}`,
   },
   {
     name: "curl-user",
-    // curl's -u takes user:password, quoted or not, with the user possibly
-    // empty, the value possibly attached (-uuser:pw), and the flag possibly
-    // the last of a combined run (-sSu). Tied to curl, because -u means
-    // something else to most other commands. A quoted password runs to its
-    // quote, or to the end of the line if the quote never closes.
-    pattern: /\b(curl\b[^\n]{0,512}?\s(?:-[A-Za-z]{0,8}u|--user(?![A-Za-z-]))(?:[ \t]+|=)?)(?:("[^"\n:]{0,256}:)[^"\n]*|('[^'\n:]{0,256}:)[^'\n]*|([^\s:"']{0,256}:)\S+)/gi,
-    replace: (_match, flag, doubleQuoted, singleQuoted, bare) =>
-      `${flag ?? ""}${doubleQuoted ?? singleQuoted ?? bare ?? ""}${REDACTED}`,
+    // curl's -u takes user:password as one shell word: quoted or not, the user
+    // possibly empty, the value possibly attached (-uuser:pw), the flag
+    // possibly the last of a combined run (-sSu). Tied to curl, because -u
+    // means something else to most other commands. The password is the rest
+    // of that word as the shell reads it: to the closing quote (escapes
+    // included), plus anything glued on after it.
+    pattern: new RegExp(
+      String.raw`\b(curl\b[^\n]{0,512}?\s(?:-[A-Za-z]{0,8}u|--user(?![A-Za-z-]))(?:[ \t]+|=)?)`
+        + String.raw`(?:("[^"\n:]{0,256}:)(?:[^"\\\n]|\\.)*("?)${SHELL_WORD_TAIL}*`
+        + String.raw`|('[^'\n:]{0,256}:)[^'\n]*('?)${SHELL_WORD_TAIL}*`
+        + String.raw`|([^\s:"']{0,256}:)${SHELL_WORD_TAIL}+)`,
+      "gi",
+    ),
+    replace: (_match, flag, doubleUser, doubleClose, singleUser, singleClose, bareUser) =>
+      `${flag ?? ""}${doubleUser ?? singleUser ?? bareUser ?? ""}${REDACTED}${doubleClose ?? singleClose ?? ""}`,
   },
   {
     name: "flag-value",

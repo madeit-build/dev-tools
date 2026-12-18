@@ -134,7 +134,7 @@ hookd's hot path. A caller that logs text it does not control scrubs it first.
 Against the same corpus: 24 of 25 caught, 13 of 13 kept, no hostile input
 over 200 ms.
 
-Three security reviews, one pass of our own, and a run over 81,042 lines of
+Four security reviews, one pass of our own, and a run over 81,042 lines of
 box.provisioning's docs then found defects the corpus could not. Each was
 reproduced before it was fixed:
 
@@ -142,7 +142,8 @@ reproduced before it was fixed:
   holding an `@` or a `/`. JSON inside a JSON string, where the quotes arrive
   escaped, at any depth. A quoted value cut off before its close. An
   `Authorization` header with a scheme other than Bearer or Basic. A
-  `curl -u` value that is quoted, attached to its flag, or has no user.
+  `curl -u` value that is quoted, attached to its flag, or has no user. A
+  `Token` scheme whose credential is a quoted parameter.
 - **A match that swallowed a secret.** A rule consumes what it matches,
   whether it keeps it or redacts it. A marker already in the text sheltered
   what was glued to it. A port URL kept whole took a credentialed URL after it
@@ -158,14 +159,19 @@ reproduced before it was fixed:
   quote of a quoted curl header.
 
 The corpus caught none of these, which is the limit of a corpus written by the
-author of the rules. The suite now runs 125 cases and 35 hostile inputs.
-Fifty-three deliberate breaks of `scrub.ts` each fail at least one test. Six
-more survived along the way: three lines were dead code and are gone, and
-three behaviors had no case and now do.
+author of the rules. The suite now runs 136 cases and 39 hostile inputs.
+Sixty deliberate breaks of `scrub.ts` each fail at least one test. Seven more
+survived along the way: three lines were dead code and are gone, and four
+behaviors had no case and now do.
+
+Two of the fixes were themselves wrong and a later review caught them: a
+cookie rule narrowed until it missed `SESSION_COOKIE=`, and a Bearer value
+that stopped at any quote. A rule here is easy to make worse while making it
+tidier, which is the argument for the cases file.
 
 The run over the docs changed 285 of 81,042 lines. The docs hold no secrets,
 so each is a false positive or a deliberate example. The largest groups: the
-first word after a label used in prose or code (162), commit hashes and image
+first word after a label used in prose or code (161), commit hashes and image
 digests (57), and URL paths that mix case and digits (40).
 
 ## Consequences

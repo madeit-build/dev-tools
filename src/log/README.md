@@ -139,8 +139,9 @@ scrub(text, rules);
 
 - **An `Authorization` header with any scheme but Bearer, Basic or token loses
   the rest of its line.** Digest and signature schemes spread the credential
-  over several parts. A `Cookie` or `Set-Cookie` header always does, and so
-  does an object or array under a credential label.
+  over several parts. A cookie label does too, unless what follows is one
+  plain setting (`UseCookies = false`), and so does an object or array under
+  a credential label.
 - **A flag counts as a label.** `--password hunter2` becomes
   `--password [redacted]`, and `curl -u deploy:pw` keeps its user.
 - **A second pass changes nothing,** and a marker already in the text does not

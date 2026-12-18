@@ -900,6 +900,116 @@
     "out": "X-Auth-Cookie: [redacted]"
   },
   {
+    "label": "a cookie in an environment variable",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "SESSION_COOKIE=abc123DEF456ghi789"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "SESSION_COOKIE=[redacted]"
+  },
+  {
+    "label": "a cookie label with an equals sign",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "cookie=sid=abc123DEF456ghi789; theme=dark"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "cookie=[redacted]"
+  },
+  {
+    "label": "an object under a cookies label",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "{\"cookies\": {\"sid\": \"abc123DEF456ghi789\"}, \"user\": \"deploy\"}"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "{\"cookies\": [redacted]"
+  },
+  {
+    "label": "curl -u with an escaped quote inside double quotes",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u \"deploy:pass\\\"word tail\" https://git.example.test"
+    ],
+    "gone": "word tail",
+    "out": "curl -u \"deploy:[redacted]\" https://git.example.test"
+  },
+  {
+    "label": "curl -u with a single quote spliced into single quotes",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u 'deploy:it'\\''s secret' https://git.example.test"
+    ],
+    "gone": "s secret",
+    "out": "curl -u 'deploy:[redacted]' https://git.example.test"
+  },
+  {
+    "label": "curl -u with the password glued after a closing quote",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u \"deploy:\"hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u \"deploy:[redacted]\" https://git.example.test"
+  },
+  {
+    "label": "curl -u with a quoted password after a bare user",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u deploy:\"two words\" https://git.example.test"
+    ],
+    "gone": "two words",
+    "out": "curl -u deploy:[redacted] https://git.example.test"
+  },
+  {
+    "label": "a Token scheme with quoted parameters",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "Authorization: Token token=\"hunter2hunter2\", email=\"ops@example.test\""
+    ],
+    "gone": "hunter2hunter2",
+    "out": "Authorization: [redacted]"
+  },
+  {
+    "label": "a Bearer header as a JSON string value",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "{\"h\":\"Authorization: Bearer abc123DEF456\",\"user\":\"deploy\"}"
+    ],
+    "gone": "abc123DEF456",
+    "out": "{\"h\":\"Authorization: Bearer [redacted]\",\"user\":\"deploy\"}"
+  },
+  {
+    "label": "a Bearer credential followed by a comma goes to the end of the line",
+    "expect": "redact",
+    "rule": "authorization-header",
+    "parts": [
+      "Authorization: Bearer abc123DEF456,tailSECRET"
+    ],
+    "gone": "tailSECRET",
+    "out": "Authorization: [redacted]"
+  },
+  {
+    "label": "a cookie line that only starts like a setting",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "cookie=on; sid=abc123DEF456ghi789"
+    ],
+    "gone": "abc123DEF456ghi789",
+    "out": "cookie=[redacted]"
+  },
+  {
     "label": "a service line with a port",
     "expect": "keep",
     "parts": [
@@ -1131,13 +1241,6 @@
     ]
   },
   {
-    "label": "the word cookies in prose with a colon",
-    "expect": "keep",
-    "parts": [
-      "cookies: enabled for this site"
-    ]
-  },
-  {
     "label": "curl's user-agent flag is not its user flag",
     "expect": "keep",
     "parts": [
@@ -1156,6 +1259,13 @@
     "expect": "keep",
     "parts": [
       "max_tokens=8192, total_tokens=61"
+    ]
+  },
+  {
+    "label": "a cookie setting with a number",
+    "expect": "keep",
+    "parts": [
+      "cookie_max_age: 3600"
     ]
   }
 ]
