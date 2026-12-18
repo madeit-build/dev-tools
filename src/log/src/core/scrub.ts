@@ -103,7 +103,21 @@ function authorizationValue(
   return label === undefined ? REDACTED : `${label}${scheme ?? ""}${REDACTED}`;
 }
 
-const SETTING_VALUE = /^(?:true|false|yes|no|on|off|enabled|disabled|null|none|\d{1,10})[,;]?\s*$/i;
+// A cookie label followed by one plain word is a setting. A number is one only
+// under a label that says so (cookie_max_age): a session id can be all digits.
+const SETTING_WORD = /^(?:true|false|yes|no|on|off|enabled|disabled|null|none)[,;]?\s*$/i;
+const SETTING_NUMBER = /^\d{1,10}[,;]?\s*$/;
+const NUMBER_LABEL = /age|ttl|count|size|expir|lifetime|limit|max/i;
+
+function cookieValue(match: string, label: string | undefined, value: string | undefined): string {
+  if (label === undefined || value === undefined) return REDACTED;
+  const setting = SETTING_WORD.test(value) || (SETTING_NUMBER.test(value) && NUMBER_LABEL.test(label));
+  return setting ? match : `${label}${REDACTED}`;
+}
+
+// The part of curl's user:password word before the colon, when the colon sits
+// outside any quote: whole quoted runs and plain characters.
+const USER_RUNS = String.raw`(?:"[^"\n:]{0,256}"|'[^'\n:]{0,256}'|[^\s:"'\\]){0,64}`;
 
 // What is left of a shell word: quoted runs, escapes and plain characters, up
 // to a space that no quote holds.
@@ -153,8 +167,7 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
     // of the line goes. A setting stays (`UseCookies = false`): that is the
     // whole rest of the line being one plain word or number.
     pattern: new RegExp(`${labelOf("cookie")}(${QUOTED_FORMS}|[^\\n]+)`, "gi"),
-    replace: (match, label, value) =>
-      SETTING_VALUE.test(value ?? "") ? match : `${label ?? ""}${REDACTED}`,
+    replace: cookieValue,
   },
   {
     name: "curl-user",
@@ -163,12 +176,13 @@ export const DEFAULT_RULES: readonly ScrubRule[] = [
     // possibly the last of a combined run (-sSu). Tied to curl, because -u
     // means something else to most other commands. The password is the rest
     // of that word as the shell reads it: to the closing quote (escapes
-    // included), plus anything glued on after it.
+    // included), plus anything glued on after it. The colon may sit inside a
+    // quote ("user:pw") or outside one ("user":pw).
     pattern: new RegExp(
       String.raw`\b(curl\b[^\n]{0,512}?\s(?:-[A-Za-z]{0,8}u|--user(?![A-Za-z-]))(?:[ \t]+|=)?)`
-        + String.raw`(?:("[^"\n:]{0,256}:)(?:[^"\\\n]|\\.)*("?)${SHELL_WORD_TAIL}*`
-        + String.raw`|('[^'\n:]{0,256}:)[^'\n]*('?)${SHELL_WORD_TAIL}*`
-        + String.raw`|([^\s:"']{0,256}:)${SHELL_WORD_TAIL}+)`,
+        + String.raw`(?:(${USER_RUNS}\\{0,4}"[^"\n:]{0,256}:)(?:[^"\\\n]|\\.)*("?)${SHELL_WORD_TAIL}*`
+        + String.raw`|(${USER_RUNS}\\{0,4}'[^'\n:]{0,256}:)[^'\n]*('?)${SHELL_WORD_TAIL}*`
+        + String.raw`|(${USER_RUNS}:)${SHELL_WORD_TAIL}+)`,
       "gi",
     ),
     replace: (_match, flag, doubleUser, doubleClose, singleUser, singleClose, bareUser) =>

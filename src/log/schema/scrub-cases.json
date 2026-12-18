@@ -1010,6 +1010,56 @@
     "out": "cookie=[redacted]"
   },
   {
+    "label": "a numeric session id under a cookie header",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "X-Auth-Cookie: 4829133712"
+    ],
+    "gone": "4829133712",
+    "out": "X-Auth-Cookie: [redacted]"
+  },
+  {
+    "label": "a numeric session id in a cookie variable",
+    "expect": "redact",
+    "rule": "cookie-header",
+    "parts": [
+      "SESSION_COOKIE=48291337"
+    ],
+    "gone": "48291337",
+    "out": "SESSION_COOKIE=[redacted]"
+  },
+  {
+    "label": "curl -u with only the user quoted",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u \"deploy\":hunter2hunter2 https://git.example.test"
+    ],
+    "gone": "hunter2hunter2",
+    "out": "curl -u \"deploy\":[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl -u with user and password quoted apart",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "curl -u 'deploy':'two words' https://git.example.test"
+    ],
+    "gone": "two words",
+    "out": "curl -u 'deploy':[redacted] https://git.example.test"
+  },
+  {
+    "label": "curl -u inside a JSON string, quotes escaped",
+    "expect": "redact",
+    "rule": "curl-user",
+    "parts": [
+      "{\"cmd\":\"curl -u \\\"deploy:two words\\\" https://git.example.test\"}"
+    ],
+    "gone": "two words",
+    "out": "{\"cmd\":\"curl -u \\\"deploy:[redacted]\""
+  },
+  {
     "label": "a service line with a port",
     "expect": "keep",
     "parts": [
@@ -1266,6 +1316,13 @@
     "expect": "keep",
     "parts": [
       "cookie_max_age: 3600"
+    ]
+  },
+  {
+    "label": "a cookie setting that is a word",
+    "expect": "keep",
+    "parts": [
+      "cookie_secure: true"
     ]
   }
 ]

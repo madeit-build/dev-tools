@@ -162,6 +162,8 @@ describe("hostile input", () => {
     ["curl flags that end in u, no colon", "curl -su x ".repeat(9_000)],
     ["curl -u and a run of escapes", `curl -u "a:${"\\\\".repeat(40_000)}`],
     ["curl -u and a run of quotes", `curl -u a:${"\"'".repeat(30_000)}`],
+    ["curl -u and quoted users with no colon", `curl -u ${'"a"'.repeat(30_000)}`],
+    ["curl -u and plain user characters with no colon", `curl -u ${"a".repeat(100_000)}`],
     ["authorization and a run of quoted parameters", `Authorization: Token ${'a="b",'.repeat(15_000)}`],
     ["cookie labels with an equals sign and no value", "cookie=".repeat(14_000)],
     ["a credential label and a long open bracket", `secret={${"a ".repeat(50_000)}`],
