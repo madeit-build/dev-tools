@@ -9,17 +9,29 @@ const log = (event, fields) => {
     process.stderr.write(`${JSON.stringify({ event, ...fields })}\n`);
 };
 async function main() {
-    const flake = process.argv[2] ?? process.env.ORRERY_FLAKE;
-    if (!flake || flake.startsWith("-")) {
-        process.stderr.write("usage: orrery2-mcp <flake>   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n");
+    const argument = process.argv[2];
+    if (argument?.startsWith("-")) {
+        process.stderr.write("usage: orrery2-mcp [flake]   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n  With no flake it still starts, and each tool says which setting to fill.\n");
         process.exitCode = 2;
         return;
     }
-    const newest = await cli_1.SYSTEM.load(flake);
-    log("server.started", {
-        snapshot: newest ? newest.rev : null,
-        hint: newest ? undefined : "no snapshot yet; run: orrery2 snapshot <flake>",
-    });
+    const flake = (0, server_1.configuredFlake)(argument, process.env);
+    if (flake === null) {
+        log("server.started", {
+            flake: false,
+            hint: "no flake set; give one as the argument or in ORRERY_FLAKE",
+        });
+    }
+    else {
+        const newest = await cli_1.SYSTEM.load(flake);
+        log("server.started", {
+            flake: true,
+            snapshot: newest ? newest.rev : null,
+            hint: newest
+                ? undefined
+                : "no snapshot yet; run: orrery2 snapshot <flake>",
+        });
+    }
     await (0, server_1.createServer)({ flake, world: cli_1.SYSTEM, log }).connect(new stdio_js_1.StdioServerTransport());
 }
 main().catch((error) => {

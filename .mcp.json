@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "orrery": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/orrery2-mcp",
+      "env": { "ORRERY_FLAKE": "${user_config.orrery_flake}" }
+    }
+  }
+}
