@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { cleanFlakeRef } from "../facts";
+import { cleanFlakeRef, printable } from "../facts";
 import { discoverHosts, type HostRef } from "../extract/discover";
 import type { Snapshot } from "../extract/extract";
 import { flakeMetadata, nixEval, type FlakeMetadata } from "../extract/nix";
@@ -45,8 +45,12 @@ const minutes = (from: string, now: Date): number =>
 export async function doctor(
   flakeRef: string,
   deps: DoctorDeps = SYSTEM,
-  say: (line: string) => void = console.log,
+  print: (line: string) => void = console.log,
 ): Promise<number> {
+  // Host names, revisions and error text all come from outside this program.
+  const say = (line: string): void => {
+    print(printable(line));
+  };
   const ok = (what: string, detail: string): void => {
     say(`ok    ${what}: ${detail}`);
   };
