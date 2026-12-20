@@ -1,0 +1,16 @@
+{
+  "extends": "../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@orrery/facts": ["../core/src/facts/index.ts"],
+      "@orrery/query": ["../core/src/query/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

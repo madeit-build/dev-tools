@@ -1,0 +1,615 @@
+/* The map is a console surface, which is the one place the brand permits hue,
+   and only where it carries meaning. Zero radius everywhere; mono for names,
+   counts and anything measured. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--console-base);
+  color: var(--console-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+a {
+  color: inherit;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr) 360px;
+  grid-template-rows: 56px auto minmax(0, 1fr);
+  grid-template-areas: "bar bar bar" "refusal refusal refusal" "rail canvas inspector";
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--console-subtext0);
+}
+.wordmark {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  margin: 0;
+}
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px;
+  background: var(--console-crust);
+  border-bottom: 1px solid var(--console-surface1);
+}
+.crumbs {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--console-subtext1);
+}
+.lens {
+  display: flex;
+  border: 1px solid var(--console-surface2);
+}
+.lens button {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--console-subtext1);
+  cursor: pointer;
+}
+.lens button[aria-pressed="true"] {
+  background: var(--console-text);
+  color: var(--console-base);
+  font-weight: 600;
+}
+.ask {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--console-surface2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.ask label {
+  color: var(--console-subtext0);
+}
+.ask input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--console-text);
+  font: inherit;
+}
+.ask:focus-within {
+  border-color: var(--console-text);
+}
+.stamp {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--console-subtext0);
+  text-align: right;
+  white-space: nowrap;
+}
+.refusal {
+  grid-area: refusal;
+  margin: 0;
+  padding: 8px 20px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--console-yellow);
+  background: var(--console-mantle);
+}
+
+.rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 0;
+  background: var(--console-crust);
+  border-right: 1px solid var(--console-surface1);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  overflow: auto;
+}
+.rail .eyebrow {
+  padding: 0 14px 8px;
+}
+.rail__gap {
+  margin-top: 24px;
+}
+.rail a {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+.rail a:hover,
+.rail a[aria-current="page"] {
+  background: var(--console-mantle);
+}
+.rail a[aria-current="page"] {
+  border-left-color: var(--console-text);
+}
+.rail__count {
+  color: var(--console-subtext0);
+  white-space: nowrap;
+}
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.switch span:nth-child(2) {
+  flex: 1;
+}
+.legend {
+  margin-top: auto;
+  padding: 16px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--console-subtext1);
+}
+.legend div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.legend__line {
+  width: 32px;
+  border-top: 2px solid var(--console-text);
+}
+.legend__line--soft {
+  border-top: 2px dashed var(--console-subtext0);
+}
+.legend__line--order {
+  border-top: 2px dotted var(--console-overlay1);
+}
+.legend__key {
+  width: 32px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--console-red);
+  border-left-width: 4px;
+}
+.legend__key--needed {
+  border-color: var(--console-blue);
+}
+
+.canvas {
+  grid-area: canvas;
+  position: relative;
+  min-height: 0;
+}
+.canvas__note,
+.canvas__message {
+  position: absolute;
+  z-index: 5;
+  left: 16px;
+  top: 16px;
+  padding: 8px 12px;
+  background: var(--console-mantle);
+  border: 1px solid var(--console-surface2);
+  font-size: 13px;
+}
+.canvas__note {
+  border-color: var(--console-yellow);
+  color: var(--console-yellow);
+}
+.hosts {
+  padding: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  background: var(--console-mantle);
+  border: 1px solid var(--console-surface1);
+  text-decoration: none;
+}
+.host:hover {
+  border-color: var(--console-text);
+}
+.host__name {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 600;
+}
+.host__count {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--console-subtext0);
+}
+.host__detail {
+  font-size: 12px;
+  color: var(--console-yellow);
+}
+
+.unit {
+  box-sizing: border-box;
+  padding: 8px 10px;
+  background: var(--console-mantle);
+  border: 1px solid var(--console-surface2);
+  font-family: var(--font-mono);
+  cursor: pointer;
+  overflow: hidden;
+}
+.unit__label {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.unit__detail {
+  font-size: 11px;
+  color: var(--console-subtext0);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.unit--selected {
+  border: 2px solid var(--console-text);
+  padding: 7px 9px;
+  background: var(--console-surface1);
+}
+/* Hue here carries meaning, and each also says it in words on the unit. */
+.unit--stops {
+  border-color: var(--console-red);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--stops .unit__detail {
+  color: var(--console-red);
+}
+.unit--needed {
+  border-color: var(--console-blue);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--needed .unit__detail {
+  color: var(--console-blue);
+}
+.unit--aside {
+  opacity: 0.38;
+}
+.unit--timer,
+.unit--target,
+.unit--socket {
+  background: var(--console-base);
+}
+.unit--timer {
+  border-style: dashed;
+}
+.unit--undefined {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--console-base) 0 6px,
+    var(--console-mantle) 6px 12px
+  );
+  border-style: dotted;
+}
+.unit--module {
+  background: var(--console-crust);
+  border-color: var(--console-text);
+}
+.unit--input-module {
+  background: var(--console-crust);
+  border-style: dashed;
+}
+.unit__handle {
+  opacity: 0;
+}
+.react-flow__controls button {
+  background: var(--console-mantle);
+  color: var(--console-text);
+  border-color: var(--console-surface2);
+  border-radius: 0;
+}
+.react-flow__controls button svg {
+  fill: var(--console-text);
+}
+.react-flow__attribution {
+  background: transparent;
+}
+.react-flow__attribution a {
+  color: var(--console-overlay1);
+}
+
+.inspector {
+  grid-area: inspector;
+  overflow: auto;
+  padding: 20px;
+  background: var(--console-crust);
+  border-left: 1px solid var(--console-surface1);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.inspector--idle p {
+  color: var(--console-subtext1);
+  line-height: 1.5;
+}
+.inspector__title {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+.inspector__description {
+  margin: 6px 0 0;
+  color: var(--console-subtext1);
+  line-height: 1.45;
+}
+.inspector__note {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--console-subtext1);
+  border: 1px solid var(--console-surface2);
+}
+.inspector__section h3 {
+  margin: 0 0 6px;
+}
+.inspector__empty {
+  margin: 0;
+  color: var(--console-subtext0);
+  font-size: 13px;
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.rows li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--console-mantle);
+}
+.rows__why {
+  color: var(--console-subtext0);
+  font-size: 11px;
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.link:hover {
+  color: #ffffff;
+}
+.facts {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.facts__row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--console-mantle);
+}
+.facts dt {
+  color: var(--console-subtext0);
+}
+.facts dd {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.source {
+  flex: none;
+  font-size: 10px;
+  color: var(--console-overlay2);
+}
+.source--inferred,
+.source--observed,
+.source--noted {
+  color: var(--console-yellow);
+}
+code,
+pre {
+  font-family: var(--font-mono);
+}
+
+.empty {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 32px;
+}
+.empty h2 {
+  font-size: 24px;
+  margin: 24px 0 12px;
+}
+.empty pre {
+  padding: 16px;
+  background: var(--console-mantle);
+  border: 1px solid var(--console-surface1);
+  overflow: auto;
+}
+
+@media (max-width: 900px) {
+  .app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(360px, 1fr) auto;
+    grid-template-areas: "bar" "refusal" "rail" "canvas" "inspector";
+    height: auto;
+    min-height: 100%;
+  }
+  .bar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .rail {
+    border-right: 0;
+    border-bottom: 1px solid var(--console-surface1);
+  }
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid var(--console-surface1);
+  }
+}
+
+.left-out {
+  margin: 16px 0 0;
+  padding: 0 14px;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--console-subtext0);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.left-out b {
+  color: var(--console-subtext1);
+  font-weight: 600;
+}
+
+/* The health lens. Hue carries the status here, and the unit says it in
+   words as well. A dashed edge is a link matched by name, which is a guess. */
+.unit--health-fail {
+  border-color: var(--console-red);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--health-fail .unit__detail {
+  color: var(--console-red);
+}
+.unit--health-warn {
+  border-color: var(--console-yellow);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--health-warn .unit__detail {
+  color: var(--console-yellow);
+}
+.unit--health-ok {
+  border-left: 4px solid var(--console-green);
+  padding-left: 7px;
+}
+.unit--health-unknown {
+  opacity: 0.55;
+}
+.unit--health-guess {
+  border-style: dashed;
+  border-left-style: solid;
+}
+.legend__mark {
+  width: 32px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--console-surface2);
+  border-left: 4px solid var(--console-green);
+}
+.legend__mark--fail {
+  border-color: var(--console-red);
+}
+.legend__mark--warn {
+  border-color: var(--console-yellow);
+}
+.legend__mark--guess {
+  border: 1px dashed var(--console-overlay1);
+}
+.status {
+  font-family: var(--font-mono, monospace);
+  font-weight: 600;
+}
+.status--fail {
+  color: var(--console-red);
+}
+.status--warn {
+  color: var(--console-yellow);
+}
+.status--ok {
+  color: var(--console-green);
+}
+.inspector__hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--console-subtext0);
+}
+.inspector__hint code {
+  word-break: break-all;
+}
+
+/* The deploy lens. Three weights, and the unit says the exact effect. */
+.unit--deploy-stops {
+  border-color: var(--console-red);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--deploy-stops .unit__detail {
+  color: var(--console-red);
+}
+.unit--deploy-stays {
+  border-color: var(--console-yellow);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--deploy-stays .unit__detail {
+  color: var(--console-yellow);
+}
+.unit--deploy-none {
+  opacity: 0.5;
+}
+.unit--deploy-carried {
+  border-style: dashed;
+  border-left-style: solid;
+}
+
+.canvas__keys {
+  width: 100%;
+  height: 100%;
+}

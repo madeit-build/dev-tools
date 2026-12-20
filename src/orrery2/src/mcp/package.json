@@ -1,0 +1,25 @@
+{
+  "name": "@made-i-t/orrery2-mcp",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "dist/server.js",
+  "bin": {
+    "orrery2-mcp": "dist/main.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "@made-i-t/orrery2": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.0"
+  }
+}
