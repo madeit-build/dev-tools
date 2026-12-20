@@ -31,6 +31,34 @@ node src/orrery2/src/core/dist/cli/cli.js snapshot ~/path/to/flake
 node src/orrery2/src/core/dist/cli/cli.js stops vik/hippocampus-schema --flake ~/path/to/flake
 ```
 
+## The map
+
+```
+node src/orrery2/src/core/dist/cli/cli.js export ~/path/to/flake --out src/orrery2/src/app/public
+pnpm --filter @made-i-t/orrery2-app dev
+```
+
+The app reads one file, `public/snapshot.json`, which is git-ignored because
+it holds what a snapshot holds. It has no server and writes nothing.
+
+What is drawn is decided in the core (`src/core/src/query/map.ts`), so a
+second door would draw the same picture, and it is tested there:
+
+- **Zoom** is containment: the fleet, then one host.
+- **Lens** is which facts are drawn. Runtime shows what depends on what;
+  Declaration shows which module put each unit there, with this flake's
+  modules told apart from an input's.
+- **A solid line carries a stop**, a dashed one (`wants`) does not, and a
+  dotted one is ordering only, drawn when asked for.
+- A host has hundreds of units. By default the map draws running services,
+  what they are joined to, and everything they hard-require whatever its
+  kind, since that chain is what explains a stop. Jobs, targets and units
+  joined to nothing are counted in the rail and one switch away.
+- **Selecting a unit** marks what stops with it and what it needs, dims the
+  rest, and always draws the selected unit. The inspector is `show`, `stops`,
+  `needs` and `where` for it, the same rows the command line prints.
+- The URL is the state, so any view is a link.
+
 ## What a fact is
 
 ```
@@ -78,8 +106,8 @@ units that keep running.
 
 ## Not yet
 
-The map, health and notes, comparing two revisions, darwin rules, vhosts and
-ports. See the design's milestones.
+Health and notes, comparing two revisions, darwin rules, vhosts and ports.
+See the design's milestones.
 
 ## Dependencies
 

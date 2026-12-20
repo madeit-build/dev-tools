@@ -1,0 +1,3 @@
+# snapshot.json holds what a snapshot holds: a projection of an evaluated
+# system config. It is a build artifact, never a committed one.
+src/app/public/snapshot.json

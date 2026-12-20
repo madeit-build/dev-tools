@@ -110,7 +110,13 @@ const HARD: ReadonlySet<Predicate> = new Set([
   "part-of",
 ]);
 
-function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
+function host(
+  v: View,
+  name: string,
+  lens: Lens,
+  shown: Shown,
+  pinned?: Id,
+): FleetMap {
   const here = hostId(name);
   const all = new Set(
     (v.pointingAt.get(here) ?? []).filter((fact) => fact.predicate === "on")
@@ -135,6 +141,10 @@ function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
       return target !== undefined && all.has(target) && passes(target);
     }),
   );
+  // What is selected is always drawn, whatever the switches say: a selection
+  // that is not on the map is disorienting.
+  const pin = pinned !== undefined && all.has(pinned) ? pinned : undefined;
+  if (pin !== undefined) candidates.add(pin);
 
   // Then by need. Whatever a drawn unit hard-requires is drawn too, whatever
   // its kind and all the way down: a running service that requires a one-shot
@@ -181,8 +191,12 @@ function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
     if (edge.strength === "order") continue;
     joined.add(edge.from).add(edge.to);
   }
-  const quiet = [...candidates].filter((id) => !joined.has(id));
-  const drawn = new Set<Id>([...joined, ...(shown.quiet ? quiet : [])]);
+  const quiet = [...candidates].filter((id) => !joined.has(id) && id !== pin);
+  const drawn = new Set<Id>([
+    ...joined,
+    ...(shown.quiet ? quiet : []),
+    ...(pin === undefined ? [] : [pin]),
+  ]);
   const kept = edges.filter(
     (edge) => drawn.has(edge.from) && drawn.has(edge.to),
   );
@@ -277,6 +291,9 @@ export function mapOf(
   place: Place,
   lens: Lens,
   shown: Shown,
+  pinned?: Id,
 ): FleetMap {
-  return place.kind === "fleet" ? fleet(v) : host(v, place.host, lens, shown);
+  return place.kind === "fleet"
+    ? fleet(v)
+    : host(v, place.host, lens, shown, pinned);
 }
