@@ -48,6 +48,14 @@ while read -r command package entry; do
   done
   # What runs, and not what it was built from.
   rm -rf "$out/tools/$command/src" "$out/tools/$command"/tsconfig*.json
+  # pnpm's own record of the install, which holds the time it ran. Nothing
+  # reads it at run time, and with it two builds of one commit differ, so
+  # every merge would cut a release whether or not anything changed.
+  rm -f "$out/tools/$command/node_modules/.modules.yaml"
+  # The dependencies' own command shims. Each holds the absolute path of the
+  # directory it was built in, which is nowhere on the machine it is
+  # installed to, and bin/ above is the only way in.
+  find "$out/tools/$command/node_modules" -name .bin -type d -prune -exec rm -rf {} +
   if [ ! -f "$out/tools/$command/$entry" ]; then
     echo "$command: $entry is not in the deployed package" >&2
     exit 1
