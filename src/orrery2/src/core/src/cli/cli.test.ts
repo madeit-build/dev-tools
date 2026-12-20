@@ -54,6 +54,10 @@ function world(argv: string[], over: Partial<World> = {}) {
       saved.push(snapshot);
       return "/state/abc1234def.jsonl";
     },
+    read: async () => null,
+    append: async () => {},
+    env: {},
+    user: () => "tester",
     ...over,
   };
   return { w, out: () => out.join(""), err: () => err.join(""), saved };
@@ -76,6 +80,10 @@ describe("parseArgs", () => {
       subject: "vik/schema",
       flake: "../nix",
       rev: "abc",
+      out: undefined,
+      health: [],
+      notes: undefined,
+      text: "",
       json: true,
       because: false,
       fresh: false,

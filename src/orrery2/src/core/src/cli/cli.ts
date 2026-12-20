@@ -1,4 +1,5 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { userInfo } from "node:os";
 import { dirname } from "node:path";
 import {
   cleanFlakeRef,
@@ -9,23 +10,31 @@ import {
   type Id,
 } from "../facts";
 import { extract, type Snapshot } from "../extract/extract";
+import { noteLine } from "../observe";
 import {
+  dark,
   needs,
   resolve,
   show,
   stops,
   view,
   where,
+  whyRed,
   type Answer,
+  type RedGroup,
   type View,
 } from "../query";
 import { loadSnapshot, saveSnapshot, stateDir } from "../store/store";
 import { doctor } from "./doctor";
+import { loadLayers, notesPath, observerLines } from "./layers";
 import { quietOnClosedPipe } from "./pipe";
 
 const QUERIES = ["stops", "needs", "where", "show"] as const;
 type Query = (typeof QUERIES)[number];
-type Command = Query | "snapshot" | "export";
+// Asked of a host, not of a unit.
+const HOST_QUERIES = ["why-red", "dark"] as const;
+type HostQuery = (typeof HOST_QUERIES)[number];
+type Command = Query | HostQuery | "snapshot" | "export" | "note";
 
 export interface Args {
   command: Command;
@@ -33,6 +42,11 @@ export interface Args {
   flake: string;
   rev: string | undefined;
   out: string | undefined;
+  // One "host=file" for each doctor sink to lay over the snapshot.
+  health: string[];
+  notes: string | undefined;
+  // What a note says.
+  text: string;
   json: boolean;
   because: boolean;
   fresh: boolean;
@@ -42,15 +56,24 @@ const USAGE = `usage: orrery2 snapshot <flake>
        orrery2 export <flake> --out <directory>
        orrery2 doctor <flake>
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
+       orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
+       orrery2 note <thing> <words...> --notes <file>
 
   stops   what goes down with a unit, through requires, binds-to and part-of
   needs   what a unit goes down with: the units it requires, is bound to or is part of
   where   the module that declares a thing
   show    every fact about a thing
+  why-red a host's failing checks, grouped under the nearest unit they all need
+  dark    units no check is about and no note mentions
+  note    append what you know about a thing to the notes file
+
+  --health lays a doctor run over the snapshot (a file 'box-doctor --sink' wrote),
+  and --notes a notes file. ORRERY_HEALTH (host=file,host=file) and ORRERY_NOTES
+  do the same. orrery runs nothing on a host and writes nowhere you did not name.
 
   <thing> is a unit as host/name (".service" may be left off), or a host.`;
 
-const VALUED = ["flake", "rev", "out"] as const;
+const VALUED = ["flake", "rev", "out", "notes"] as const;
 const SWITCHES = ["json", "because", "fresh"] as const;
 
 // The parsed command line, or what is wrong with it.
@@ -61,6 +84,9 @@ export function parseArgs(argv: string[]): Args | string {
     flake: ".",
     rev: undefined,
     out: undefined,
+    health: [],
+    notes: undefined,
+    text: "",
     json: false,
     because: false,
     fresh: false,
@@ -82,7 +108,11 @@ export function parseArgs(argv: string[]): Args | string {
     const name = word.slice(2);
     if ((SWITCHES as readonly string[]).includes(name))
       args[name as (typeof SWITCHES)[number]] = true;
-    else if ((VALUED as readonly string[]).includes(name)) {
+    else if (name === "health") {
+      const value = argv[++at];
+      if (value === undefined) return `${word} needs a value`;
+      args.health.push(value);
+    } else if ((VALUED as readonly string[]).includes(name)) {
       const value = argv[++at];
       if (value === undefined) return `${word} needs a value`;
       args[name as (typeof VALUED)[number]] = value;
@@ -96,6 +126,11 @@ export function parseArgs(argv: string[]): Args | string {
   }
   // A second word is a typo more often than a question, and answering the
   // first one alone would be answering something nobody asked.
+  if (command === "note") {
+    if (subject === undefined) return "note needs something to be about";
+    if (extra.length === 0) return "note needs something to say";
+    return { ...args, command, subject, text: extra.join(" ") };
+  }
   if (extra.length > 0)
     return `${printable(command)} takes one thing to ask about, and got ${extra.length + 1}`;
   if (command === "snapshot")
@@ -104,10 +139,10 @@ export function parseArgs(argv: string[]): Args | string {
     if (args.out === undefined) return "export needs --out <directory>";
     return { ...args, command, flake: subject ?? args.flake };
   }
-  if (!(QUERIES as readonly string[]).includes(command))
+  if (![...QUERIES, ...HOST_QUERIES].includes(command as Query))
     return `unknown command ${printable(command)}`;
   if (subject === undefined) return `${command} needs something to ask about`;
-  return { ...args, command: command as Query, subject };
+  return { ...args, command: command as Query | HostQuery, subject };
 }
 
 // What the command line reaches outside itself for.
@@ -120,6 +155,12 @@ export interface World {
   load(flake: string, rev?: string): Promise<Snapshot | null>;
   save(flake: string, snapshot: Snapshot): Promise<string>;
   write(path: string, text: string): Promise<void>;
+  env: Record<string, string | undefined>;
+  // A file a person named, and when it was last written. Null when it
+  // cannot be read.
+  read(path: string): Promise<{ text: string; modified: Date } | null>;
+  append(path: string, text: string): Promise<void>;
+  user(): string;
 }
 
 const shortRev = (snapshot: Snapshot): string =>
@@ -133,17 +174,69 @@ function named(id: Id): string {
 const bare = (value: Fact["object"]): string =>
   isId(value) ? parseId(value).name : String(value);
 
-function age(snapshot: Snapshot, now: Date): string {
+function since(at: string, now: Date): string {
   const minutes = Math.max(
     0,
-    Math.round((now.getTime() - Date.parse(snapshot.at)) / 60_000),
+    Math.round((now.getTime() - Date.parse(at)) / 60_000),
   );
-  if (minutes < 120) return `${minutes} minutes old`;
+  if (minutes < 120) return `${minutes} minutes`;
   const hours = Math.round(minutes / 60);
-  return hours < 48
-    ? `${hours} hours old`
-    : `${Math.round(hours / 24)} days old`;
+  return hours < 48 ? `${hours} hours` : `${Math.round(hours / 24)} days`;
 }
+const age = (snapshot: Snapshot, now: Date): string =>
+  `${since(snapshot.at, now)} old`;
+
+const count = (many: number, one: string, more = `${one}s`): string =>
+  `${many} ${many === 1 ? one : more}`;
+
+// "bus / bus-drain lag": a check's section and what it asks.
+function checkName(check: Id): string {
+  const { name } = parseId(check);
+  const slash = name.indexOf("/");
+  return `${name.slice(0, slash)} / ${name.slice(slash + 1)}`;
+}
+
+function redText(host: string, rows: RedGroup[]): string {
+  if (rows.length === 0) return "";
+  const checks = rows.reduce((sum, row) => sum + row.checks.length, 0);
+  const groups = rows.map((row) => {
+    const heading =
+      row.shared === null
+        ? "about no unit orrery could match by name"
+        : row.sharedStatus === null
+          ? `${bare(row.shared)}, which no check is about`
+          : `${bare(row.shared)}, whose own checks say ${row.sharedStatus}`;
+    const width = Math.max(...row.checks.map((check) => checkName(check.check).length));
+    const lines = row.checks.map((check) => {
+      const name = checkName(check.check);
+      return check.about.length === 0
+        ? `    ${check.status}  ${name}\n`
+        : `    ${check.status}  ${name.padEnd(width)}    about ${check.about.map(bare).join(", ")}\n`;
+    });
+    return `\n  ${heading}\n${lines.join("")}`;
+  });
+  return `${host}: ${count(checks, "check")} failing or warning, in ${count(rows.length, "group")}\n${groups.join("")}\n`;
+}
+
+const HOST_ANSWERS: Record<
+  HostQuery,
+  (v: View, host: string) => { answer: Answer<unknown>; text: string }
+> = {
+  "why-red": (v, host) => {
+    const answer = whyRed(v, host);
+    return { answer, text: redText(host, answer.rows) };
+  },
+  dark: (v, host) => {
+    const answer = dark(v, host);
+    const text =
+      answer.notes.length > 0
+        ? ""
+        : answer.rows.length === 0
+          ? `every unit on ${host} has a check about it or a note.\n`
+          : `${count(answer.rows.length, "unit")} on ${host} that no check is about and no note mentions:\n${answer.rows.map((row) => `  ${bare(row.unit)}\n`).join("")}`;
+    return { answer, text };
+  },
+};
 
 function table(rows: string[][]): string {
   const widths = rows[0]!.map((_, column) =>
@@ -219,10 +312,19 @@ function sourced(fact: Fact): string {
 }
 
 export async function run(world: World): Promise<number> {
-  if (world.argv[0] === "doctor")
-    return doctor(world.argv[1] ?? ".", undefined, (line) => {
+  if (world.argv[0] === "doctor") {
+    const code = await doctor(world.argv[1] ?? ".", undefined, (line) => {
       world.out(`${line}\n`);
     });
+    // Last, because the declared map never depends on an observer.
+    const lines = await observerLines(
+      world,
+      { health: [], notes: undefined },
+      world.now(),
+    );
+    for (const line of lines) world.out(`${line}\n`);
+    return lines.some((line) => line.startsWith("fail")) ? 1 : code;
+  }
   const args = parseArgs(world.argv);
   if (typeof args === "string") {
     world.err(args === "usage" ? `${USAGE}\n` : `${args}\n\n${USAGE}\n`);
@@ -254,18 +356,65 @@ export async function run(world: World): Promise<number> {
     return 1;
   }
 
+  // A note is written to a file the person named. Refused before anything
+  // is read, so a missing flag never costs an evaluation.
+  const notes = notesPath(world, args);
+  if (args.command === "note" && notes === undefined) {
+    world.err(
+      "note needs --notes <file> or ORRERY_NOTES; orrery has no default place to write\n",
+    );
+    return 2;
+  }
+
+  const layered = await loadLayers(world, args, snapshot);
+  const facts = [...snapshot.facts, ...layered.facts];
+  const footer = (host: string | null): void => {
+    world.out(
+      `snapshot ${shortRev(snapshot!)}${snapshot!.dirty ? " of an uncommitted tree" : ""}, ${age(snapshot!, world.now())}\n`,
+    );
+    for (const layer of layered.layers) {
+      if (layer.kind !== "health" || (host !== null && layer.host !== host)) continue;
+      world.out(
+        `doctor on ${layer.host}, seen ${since(layer.at, world.now())} ago${layer.complete ? "" : ", in a run that did not finish"}\n`,
+      );
+    }
+  };
+  const stamp = {
+    snapshot: { rev: snapshot.rev, dirty: snapshot.dirty, at: snapshot.at },
+    layers: layered.layers,
+  };
+
   if (args.command === "export") {
     // One file for the map to read. It holds what a snapshot holds, so it is
     // as secrets-adjacent as one and belongs nowhere that is committed.
     const path = `${args.out!.replace(/\/+$/, "")}/snapshot.json`;
-    await world.write(path, JSON.stringify(snapshot));
+    await world.write(
+      path,
+      JSON.stringify({ ...snapshot, facts, layers: layered.layers }),
+    );
     world.out(
       `wrote ${path}: snapshot ${shortRev(snapshot)}, ${snapshot.facts.length} facts, ${age(snapshot, world.now())}\n`,
     );
     return 0;
   }
 
-  const v = view(snapshot.facts);
+  const v = view(facts);
+  if (args.command === "why-red" || args.command === "dark") {
+    const host = args.subject.replace(/^host:/, "");
+    const { answer, text } = HOST_ANSWERS[args.command](v, host);
+    if (args.json) {
+      world.out(
+        `${JSON.stringify({ query: args.command, subject: host, ...answer, ...stamp }, null, 2)}\n`,
+      );
+      return 0;
+    }
+    world.out(text);
+    for (const note of answer.notes) world.out(`${printable(note)}\n`);
+    if (args.because)
+      world.out(`because:\n${answer.because.map(sourced).join("")}`);
+    footer(host);
+    return 0;
+  }
   const found = resolve(v, args.subject);
   if (found.length === 0) {
     world.err(
@@ -285,10 +434,18 @@ export async function run(world: World): Promise<number> {
   }
 
   const subject = found[0]!;
+  if (args.command === "note") {
+    await world.append(
+      notes!,
+      noteLine(subject, args.text, world.user(), world.now().toISOString()),
+    );
+    world.out(`noted on ${named(subject)}, in ${notes!}\n`);
+    return 0;
+  }
   const { answer, text } = ANSWERS[args.command](v, subject);
   if (args.json) {
     world.out(
-      `${JSON.stringify({ query: args.command, subject, ...answer, snapshot: { rev: snapshot.rev, dirty: snapshot.dirty, at: snapshot.at } }, null, 2)}\n`,
+      `${JSON.stringify({ query: args.command, subject, ...answer, ...stamp }, null, 2)}\n`,
     );
     return 0;
   }
@@ -296,9 +453,7 @@ export async function run(world: World): Promise<number> {
   for (const note of answer.notes) world.out(`${note}\n`);
   if (args.because)
     world.out(`because:\n${answer.because.map(sourced).join("")}`);
-  world.out(
-    `snapshot ${shortRev(snapshot)}${snapshot.dirty ? " of an uncommitted tree" : ""}, ${age(snapshot, world.now())}\n`,
-  );
+  footer(parseId(subject).host ?? parseId(subject).name);
   return 0;
 }
 
@@ -321,6 +476,20 @@ export const SYSTEM: Omit<World, "argv"> = {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, text, { mode: 0o600 });
   },
+  env: process.env,
+  read: async (path) => {
+    try {
+      const [text, { mtime }] = await Promise.all([
+        readFile(path, "utf8"),
+        stat(path),
+      ]);
+      return { text, modified: mtime };
+    } catch {
+      return null;
+    }
+  },
+  append: (path, text) => appendFile(path, text),
+  user: () => userInfo().username,
 };
 
 if (require.main === module) {

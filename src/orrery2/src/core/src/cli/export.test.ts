@@ -38,6 +38,10 @@ function world(argv: string[], over: Partial<World> = {}) {
     write: async (path, text) => {
       written[path] = text;
     },
+    read: async () => null,
+    append: async () => {},
+    env: {},
+    user: () => "tester",
     ...over,
   };
   return { w, out: () => out.join(""), err: () => err.join(""), written };
@@ -48,9 +52,10 @@ describe("orrery2 export", () => {
     const t = world(["export", "../nix", "--out", "app/public"]);
     expect(await run(t.w)).toBe(0);
     expect(Object.keys(t.written)).toEqual(["app/public/snapshot.json"]);
-    expect(JSON.parse(t.written["app/public/snapshot.json"]!)).toEqual(
-      SNAPSHOT,
-    );
+    expect(JSON.parse(t.written["app/public/snapshot.json"]!)).toEqual({
+      ...SNAPSHOT,
+      layers: [],
+    });
     expect(t.out()).toBe(
       "wrote app/public/snapshot.json: snapshot abc1234, 1 facts, 10 minutes old\n",
     );
