@@ -26,7 +26,12 @@ import {
   type RedGroup,
   type View,
 } from "../query";
-import { loadSnapshot, saveSnapshot, stateDir } from "../store/store";
+import {
+  AmbiguousRevision,
+  loadSnapshot,
+  saveSnapshot,
+  stateDir,
+} from "../store/store";
 import { doctor } from "./doctor";
 import { loadLayers, notesPath, observerLines } from "./layers";
 import { quietOnClosedPipe } from "./pipe";
@@ -370,6 +375,17 @@ function sourced(fact: Fact): string {
 }
 
 export async function run(world: World): Promise<number> {
+  try {
+    return await answer(world);
+  } catch (error) {
+    // The one failure that is the asker's to fix, said as a usage error.
+    if (!(error instanceof AmbiguousRevision)) throw error;
+    world.err(`${error.message}\n`);
+    return 2;
+  }
+}
+
+async function answer(world: World): Promise<number> {
   if (world.argv[0] === "doctor") {
     const code = await doctor(world.argv[1] ?? ".", undefined, (line) => {
       world.out(`${line}\n`);

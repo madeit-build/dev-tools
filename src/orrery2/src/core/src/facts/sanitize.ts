@@ -83,8 +83,12 @@ function redactInline(text: string): string {
 // space and every other control character a question mark, so a description
 // cannot move a cursor, retitle a window or forge a line of output.
 const CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f-\u009f]/g;
+// Characters that draw nothing: format controls (zero widths, direction
+// overrides, the tag block) and the two line separators. A reader cannot see
+// them and a model reading the same text can, so they are taken out.
+const UNSEEN = /[\p{Cf}\u2028\u2029]/gu;
 export const printable = (text: string): string =>
-  text.replace(/\t/g, " ").replace(CONTROL, "?");
+  text.replace(/\t/g, " ").replace(CONTROL, "?").replace(UNSEEN, "");
 
 // For any free text on its way to a fact, whoever wrote it: Nix, a doctor or
 // a person.

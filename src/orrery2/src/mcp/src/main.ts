@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   const flake = process.argv[2] ?? process.env.ORRERY_FLAKE;
   if (!flake || flake.startsWith("-")) {
     process.stderr.write(
-      "usage: orrery2-mcp <flake>\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n",
+      "usage: node dist/main.js <flake>   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n",
     );
     process.exitCode = 2;
     return;
@@ -29,7 +29,8 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   log("server.failed", {
-    error: error instanceof Error ? error.name : "error",
+    error: error instanceof Error ? error.message : String(error),
+    hint: "check the flake path given and that HOME or XDG_STATE_HOME is set",
   });
   process.exitCode = 1;
 });

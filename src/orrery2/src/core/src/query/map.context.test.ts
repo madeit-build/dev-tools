@@ -94,7 +94,9 @@ describe("what a drawn unit hard-requires", () => {
       ]),
       ...service("job.service", "oneshot"),
     ];
-    expect(at(soft).nodes).toEqual([]);
+    // The job stays out. web's only tie is to it, so web stands alone among
+    // what is drawn by default, and is drawn.
+    expect(at(soft).nodes.map((node) => node.label)).toEqual(["web.service"]);
   });
 });
 

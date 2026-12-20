@@ -31,7 +31,7 @@ describe("loading a snapshot by a short revision", () => {
     await saveSnapshot(dir, snap("abc1234def5678"));
     await saveSnapshot(dir, snap("abc1234fff0000"));
     await expect(loadSnapshot(dir, "abc1234")).rejects.toThrow(
-      "abc1234 begins 2 snapshots; give more of it",
+      "abc1234 begins 2 snapshots: abc1234def56, abc1234fff00. Give more of it.",
     );
     expect(await loadSnapshot(dir, "abc")).toBeNull();
     expect(await loadSnapshot(dir, "")).toBeNull();

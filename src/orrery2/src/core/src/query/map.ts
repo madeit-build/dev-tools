@@ -314,13 +314,14 @@ function host(
   // empty map.
   // Read from the facts, never from what is drawn, so no switch or selection
   // changes it: turning jobs on must not make a drawn unit vanish.
-  const connected = (id: Id): boolean =>
-    [...(v.about.get(id) ?? []), ...(v.pointingAt.get(id) ?? [])].some(
-      (fact) => (STRENGTH[fact.predicate] ?? "order") !== "order",
-    );
-  const alone = ![...all].some(
-    (id) => !isTimer(id) && !isJob(id) && !isScaffold(id) && connected(id),
-  );
+  // Only a tie between two of the units drawn by default counts. One to a
+  // job, a target or another host draws no line here until a switch is on.
+  const plain = (id: Id): boolean =>
+    all.has(id) && !isTimer(id) && !isJob(id) && !isScaffold(id);
+  const tied = (fact: Fact): boolean => (STRENGTH[fact.predicate] ?? "order") !== "order"
+                                        && plain(fact.subject)
+                                        && plain(fact.object as Id);
+  const alone = ![...all].some((id) => (v.about.get(id) ?? []).some(tied));
   const drawn = new Set<Id>([
     ...joined,
     ...(shown.quiet || alone ? quiet : []),

@@ -131,6 +131,22 @@ async function read(path: string): Promise<Snapshot> {
 // A named snapshot that cannot be read is an error. When looking for the
 // newest, one unreadable file must not take every query down with it, so it
 // is skipped and `warn` is told which.
+// A short revision that could be any of several. Safe to say to anybody:
+// it holds revisions and nothing else.
+export class AmbiguousRevision extends Error {
+  constructor(
+    readonly asked: string,
+    readonly candidates: string[],
+  ) {
+    super(
+      `${asked} begins ${candidates.length} snapshots: ${candidates
+        .map((rev) => rev.slice(0, Math.max(12, asked.length + 4)))
+        .join(", ")}. Give more of it.`,
+    );
+    this.name = "AmbiguousRevision";
+  }
+}
+
 export async function loadSnapshot(
   dir: string,
   rev?: string,
@@ -149,8 +165,9 @@ export async function loadSnapshot(
     const begun =
       rev.length < 4 ? [] : names.filter((name) => name.startsWith(rev));
     if (begun.length > 1)
-      throw new Error(
-        `${rev} begins ${begun.length} snapshots; give more of it`,
+      throw new AmbiguousRevision(
+        rev,
+        begun.map((name) => name.slice(0, -".jsonl".length)).sort(),
       );
     return begun.length === 1 ? read(join(dir, begun[0]!)) : null;
   }

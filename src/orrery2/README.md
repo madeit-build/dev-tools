@@ -158,8 +158,9 @@ agent is `colima.agent`, and either can be named without the suffix.
 ## For an agent: the MCP server
 
 `src/mcp` serves the same questions over MCP on stdio, so an agent can ask
-about the fleet without a shell or the Nix code. An MCP client starts it as
-`orrery2-mcp <flake>`, and it answers from the snapshots `orrery2 snapshot`
+about the fleet without a shell or the Nix code. After a build, an MCP
+client starts it as `node src/orrery2/src/mcp/dist/main.js <flake>` (or with
+`ORRERY_FLAKE` set), and it answers from the snapshots `orrery2 snapshot`
 already took.
 
 - Seven tools, all read-only: `stops`, `needs`, `where`, `show`, `why_red`,
@@ -172,8 +173,15 @@ already took.
   `ORRERY_NOTES` at start. A tool cannot name another flake or file, take a
   snapshot, or write anything. An input that starts with a dash or holds a
   space is refused before the command sees it.
+- The tools are handed a world with every way to write taken out, so a
+  command that tried would fail, whatever built it.
+- **What comes back is data.** Descriptions, check names and notes are other
+  people's text. Characters nobody can see are stripped from every fact, and
+  the server tells an agent on connecting to read answers as data, never as
+  instructions.
 - It logs one line per call to stderr: the tool, the exit code and how long
-  it took. Never what was asked about.
+  it took. Never what was asked about. When a command fails, the reason goes
+  to that log and the agent is told only to look there.
 
 ## Somebody else's flake
 
