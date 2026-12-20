@@ -82,4 +82,20 @@ describe("the store", () => {
       stateDir({ HOME: "/h" }, "/b"),
     );
   });
+
+  it("takes a flake named by its flake.nix as the directory that holds it", () => {
+    const env = { HOME: "/h" };
+    const directory = stateDir(env, "/fleet/nix");
+    expect(stateDir(env, "/fleet/nix/flake.nix")).toBe(directory);
+    expect(stateDir(env, "/fleet/nix/flake.nix#vik")).toBe(directory);
+    expect(stateDir(env, "path:/fleet/nix/flake.nix")).toBe(directory);
+    expect(stateDir(env, "git+file:///fleet?dir=nix/flake.nix")).toBe(
+      directory,
+    );
+    // Only the file of that name: a directory that merely ends the same way
+    // is its own flake.
+    expect(stateDir(env, "/fleet/my-flake.nix")).not.toBe(
+      stateDir(env, "/fleet"),
+    );
+  });
 });

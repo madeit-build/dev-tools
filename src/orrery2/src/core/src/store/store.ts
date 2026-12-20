@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
-import { isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { checkFact, type Fact } from "../facts";
 import type { Snapshot } from "../extract/extract";
 
@@ -18,18 +18,24 @@ interface Header {
 // A path is resolved, since "." means a different flake in each directory. A
 // URL is not, and loses the two parameters that pick a moment in it.
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+// Nix takes a flake named by its flake.nix as the directory holding it, so
+// both names are one flake here too.
+function local(...parts: string[]): string {
+  const path = resolve(...parts);
+  return basename(path) === "flake.nix" ? dirname(path) : path;
+}
 function identity(flakeRef: string): string {
   const [whole = ""] = flakeRef.split("#");
-  if (!SCHEME.test(whole)) return resolve(whole);
+  if (!SCHEME.test(whole)) return local(whole);
   const [base = "", query = ""] = whole.split("?");
   const pairs = query.split("&").filter((pair) => pair !== "");
   // A flake on this machine is one flake whether it is named by path, by
   // `path:`, or as a directory of a local git repository.
-  if (base.startsWith("path:")) return resolve(base.slice("path:".length));
+  if (base.startsWith("path:")) return local(base.slice("path:".length));
   if (base.startsWith("git+file://")) {
     const dir =
       pairs.find((pair) => pair.startsWith("dir="))?.slice("dir=".length) ?? "";
-    return resolve(base.slice("git+file://".length), dir);
+    return local(base.slice("git+file://".length), dir);
   }
   const kept = pairs.filter((pair) => !/^(rev|ref)=/.test(pair)).sort();
   const trimmed = base.replace(/\/+$/, "");
