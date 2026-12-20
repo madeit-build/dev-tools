@@ -89,6 +89,18 @@ describe("doctor", () => {
     ]);
   });
 
+  // A host's name is an attribute name in somebody's flake, so it is text we did not write.
+  it("prints a host's name without letting it drive the terminal", async () => {
+    const { said } = await lines({
+      hosts: async () => [{ name: "vik\u001b[2J\u0007", kind: "nixos" }],
+    });
+    expect(said[2]).toBe("ok    hosts discoverable: vik?[2J? (nixos)");
+    expect(said[3]).toBe("ok    probe evaluation: vik?[2J? evaluates");
+    expect(said.join("\n")).not.toMatch(
+      /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/,
+    );
+  });
+
   it("fails when a snapshot is there and cannot be read", async () => {
     const { status, said } = await lines({
       newest: async () => {
