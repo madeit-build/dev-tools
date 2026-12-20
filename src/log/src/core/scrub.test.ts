@@ -239,7 +239,13 @@ describe("hostile input", () => {
         scrub(text);
         return performance.now() - started;
       });
-      expect(Math.min(...times)).toBeLessThan(200);
+      // A second, where this was 200ms. Measured on 2026-12-20, the slowest
+      // of these grows in step with its input (48ms here at this size, 95ms
+      // at twice it) and takes about 205ms on a hosted runner, four times
+      // slower than a laptop: the old budget failed honest code there. A
+      // pattern that rescans from every position would take seconds at
+      // these sizes on any machine, so a second still catches it.
+      expect(Math.min(...times)).toBeLessThan(1_000);
     });
   }
 });
