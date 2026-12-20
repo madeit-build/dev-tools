@@ -112,6 +112,12 @@ Everything else is derived:
 Solid and dashed on the map are no longer a field someone remembered to set.
 They are the source kind.
 
+A health fact is about a check, not a unit, because that is what the doctor
+knows. Which unit a check is about is a second fact, `checks`: declared when
+the flake says so, inferred from a name match otherwise, and drawn dashed in
+that case. A red unit on the map is therefore never a guess presented as a
+measurement.
+
 ### Predicates are a closed, typed vocabulary
 
 Predicates are declared in one registry, each with the subject kind, the
@@ -130,11 +136,32 @@ First vocabulary, enough for the first milestones:
 | `started-by` | timers, sockets | what triggers a unit |
 | `schedule` | timers | `OnCalendar` text |
 | `runs-as`, `exec`, `lifecycle`, `description` | systemd | unit metadata |
-| `declared-in` | definitionsWithLocations | module file and line |
+| `restart-if-changed`, `stop-if-changed`, `reload-if-changed` | systemd | what a deploy does to a changed unit |
+| `fingerprint` | systemd | a hash of the unit as rendered, computed inside Nix |
+| `declared-in` | definitionsWithLocations | the module file. Nix gives the file, not the line |
 | `proxies-to`, `listens-on` | caddy, ports | as today |
 | `skipped` | every rule | why a candidate has no node |
-| `health` | doctor (observed) | ok, warn or fail, with the check's label |
+| `health` | doctor (observed) | ok, warn or fail. Its subject is the check, `check:<host>/<section>/<label>` |
+| `checks` | flake (declared) or name match (inferred) | which unit a check is about |
 | `note` | a person (noted) | free text |
+
+### Every unit is a subject. Drawing is a view's decision.
+
+The first orrery dropped targets and units with no `ExecStart` at extraction.
+Here nothing is dropped: every unit, target, timer and socket gets facts, and a
+dependency walk goes through all of them. Whether one is drawn is decided by
+the view, which is where `skipped` now lives. Otherwise a `requires` chain
+through a target would silently cut `stops` short.
+
+### Fingerprints, because the sanitizer hides what a deploy sees
+
+Store hashes are scrubbed from every string, so two snapshots of a unit whose
+package was bumped would look identical, and `diff` would call a restarting
+unit unchanged. Each unit therefore carries a `fingerprint`: a hash of its
+rendered unit text, taken inside Nix, so the hash leaves and the content does
+not. `diff` compares fingerprints and then reads `restart-if-changed` and its
+siblings to say what the deploy would do. These land in milestone 1, so
+milestone 4 does not have to reshape snapshots.
 
 ## Components
 
@@ -166,14 +193,23 @@ old one retires), following the repository's shared-package anatomy:
    };
    ```
 
-   Rules are collected by a registry. Nothing calls a rule by name.
+   Rules are collected by a registry. Nothing calls a rule by name. A rule
+   that needs another's output (a vhost needs the port index) declares
+   `after: [...]` and is handed a lookup over the facts so far. It still
+   returns facts and nothing else.
 3. **extract**: runs the projections with `nix eval`, hands each result to its
    rule, sanitizes, and writes a snapshot. A rule that fails becomes `skipped`
    facts and the run continues.
 4. **store**: snapshots keyed by flake revision, as JSON lines, under the
-   user's state directory. Never inside the inspected repository.
+   user's state directory. Never inside the inspected repository. A dirty
+   tree has no revision, so it is keyed by the tree hash Nix reports for it,
+   and marked dirty. A query reads the snapshot for the tree as it stands and
+   says how old it is; `--fresh` evaluates first.
 5. **observers**: each turns an outside source into observed or noted facts.
-   First two: a doctor sink file, and a notes file the app and CLI can write.
+   First two: a doctor sink, and a notes file. An observer reads a file, or
+   runs one command the person configured (for a host's doctor, an `ssh`).
+   That is the one place anything but `nix` is run, it runs as the person, and
+   declared facts never depend on it.
 6. **query**: pure functions over a view. Every one returns
    `Answer = { rows, because: Fact[] }`.
 7. **cli** and **app**: thin. Neither holds logic a second door would need.
@@ -186,14 +222,19 @@ old one retires), following the repository's shared-package anatomy:
 | `needs <unit>` | the same walk the other way |
 | `where <thing>` | module file and line, and what else that module declares |
 | `show <thing>` | every fact about it, grouped by source |
-| `diff <rev>` | declared facts added and removed, rolled up to units that would restart or stop |
+| `diff <rev>` | the tree as it stands against `<rev>` (`--from` picks another base): fingerprints that differ, rolled up to units that would restart, reload or stop |
 | `why-red <host>` | failing health facts grouped by the dependency they share |
-| `dark` | units with no gate, no check and no note |
+| `dark` | units no check is about and no note mentions |
 
 ## The map
 
 A view over the query core, not a second implementation. The three concept
-screens in the "Orrery concepts" canvas are the direction:
+screens in the "Orrery concepts" canvas (claude.ai/artifact/5QYX1qPx5aDXTwHA6jJBQy,
+private to the owner) are the direction. Their content, for a builder without
+the link: a host is a region holding its units; each unit shows a name, a
+one-word state and a square whose colour repeats that word; a right-hand
+inspector lists every fact about the selected unit, grouped by source; a
+left rail lists hosts with counts.
 
 - Zoom is containment: fleet, host, unit, part.
 - Lens is which facts are drawn: Runtime, Declaration, Health.
@@ -226,8 +267,13 @@ later milestone and needs a measurement first (see Round trips).
 - **The app** is static files. If a local server is added for the ask box, it
   binds to loopback only, and that is collision avoidance and convenience, not
   a security boundary.
-- **Notes** are written by a person and may say anything. They are stored
-  apart from snapshots and are the only thing here meant to be committed.
+- **Notes** are written by a person and may say anything. They live in one
+  file whose path the person configures, apart from snapshots, and are the
+  only thing here meant to be committed. `orrery note` appends to that file
+  and nothing else. The app does not write: it drafts in the browser and
+  exports, as the current annotations branch does, so milestone 3 needs no
+  server. Where the file lives, in the inspected repository or elsewhere, is
+  the person's choice and orrery has no default that writes into a flake.
 
 ## Observability
 
@@ -273,7 +319,9 @@ Each is useful alone and ends with something that runs on the real fleet.
 Things this design assumes and has not measured:
 
 1. Whether `definitionsWithLocations` for `systemd.services` evaluates on
-   every host. It is listed as tracked today and never run.
+   every host. Measured on vik on 2026-12-19: about a second, 88 definitions
+   covering 128 units, and it separates our modules from nixpkgs' own. The
+   other hosts are still to run.
 2. Whether all of a host's projections can be batched into one `nix eval`.
    Today each is its own process, about 29 seconds for five hosts.
 3. How the layered layout holds up with roughly twice the edges.
