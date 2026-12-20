@@ -10,15 +10,22 @@ import {
 } from "../facts";
 import type { Rule } from "./rule";
 
-interface RawService {
+// What every kind of unit can say about other units. systemd gives a timer,
+// a socket and a target the same relations it gives a service, so they are
+// read from all four: a stop travels through any of them.
+interface RawUnit {
   description: string;
-  wantedBy: string[];
-  requiredBy: string[];
-  after: string[];
-  requires: string[];
-  wants: string[];
-  bindsTo: string[];
-  partOf: string[];
+  wantedBy?: string[];
+  requiredBy?: string[];
+  after?: string[];
+  requires?: string[];
+  requisite?: string[];
+  wants?: string[];
+  bindsTo?: string[];
+  partOf?: string[];
+}
+
+interface RawService extends RawUnit {
   restartIfChanged: boolean;
   stopIfChanged: boolean;
   reloadIfChanged: boolean;
@@ -33,43 +40,31 @@ export interface RawSystemd {
   services: Record<string, RawService>;
   timers: Record<
     string,
-    {
-      description: string;
-      wantedBy: string[];
-      calendar: string | string[] | null;
-      unit: string | null;
-    }
+    RawUnit & { calendar: string | string[] | null; unit: string | null }
   >;
-  targets: Record<
-    string,
-    {
-      description: string;
-      requires: string[];
-      wants: string[];
-      after: string[];
-    }
-  >;
-  sockets: Record<string, { description: string; wantedBy: string[] }>;
+  targets: Record<string, RawUnit>;
+  sockets: Record<string, RawUnit>;
   // By full unit name. A hash of the rendered unit, taken inside Nix, so the
   // hash leaves the evaluation and the unit's text does not.
   fingerprints: Record<string, string | null>;
 }
 
 // One evaluation for everything systemd on a host.
-const APPLY = `s: {
-  services = builtins.mapAttrs (n: v: {
-    inherit (v) description wantedBy requiredBy after requires wants bindsTo partOf restartIfChanged stopIfChanged reloadIfChanged;
+const APPLY = `s: let
+  unit = v: { inherit (v) description wantedBy requiredBy after requires requisite wants bindsTo partOf; };
+in {
+  services = builtins.mapAttrs (n: v: unit v // {
+    inherit (v) restartIfChanged stopIfChanged reloadIfChanged;
     exec = v.serviceConfig.ExecStart or null;
     user = v.serviceConfig.User or null;
     type = v.serviceConfig.Type or null;
   }) s.services;
-  timers = builtins.mapAttrs (n: v: {
-    inherit (v) description wantedBy;
+  timers = builtins.mapAttrs (n: v: unit v // {
     calendar = v.timerConfig.OnCalendar or null;
     unit = v.timerConfig.Unit or null;
   }) s.timers;
-  targets = builtins.mapAttrs (n: v: { inherit (v) description requires wants after; }) s.targets;
-  sockets = builtins.mapAttrs (n: v: { inherit (v) description wantedBy; }) s.sockets;
+  targets = builtins.mapAttrs (n: v: unit v) s.targets;
+  sockets = builtins.mapAttrs (n: v: unit v) s.sockets;
   fingerprints = builtins.mapAttrs (n: v: if v.text == null then null else builtins.hashString "sha256" v.text) s.units;
 }`;
 
@@ -101,6 +96,20 @@ export function normalizeExec(exec: unknown): string | null {
   return programs.length > 0 ? programs.join(" ; ") : null;
 }
 
+const RELATIONS: [field: keyof RawUnit, predicate: Predicate][] = [
+  ["requires", "requires"],
+  ["requisite", "requisite"],
+  ["wants", "wants"],
+  ["bindsTo", "binds-to"],
+  ["partOf", "part-of"],
+  ["after", "after"],
+];
+// The same relation, written on the other unit.
+const REVERSED: [field: keyof RawUnit, predicate: Predicate][] = [
+  ["wantedBy", "wants"],
+  ["requiredBy", "requires"],
+];
+
 function derive(host: string, raw: RawSystemd, rev: string): Fact[] {
   const facts: Fact[] = [];
   const source = { kind: "declared", rev } as const;
@@ -112,25 +121,26 @@ function derive(host: string, raw: RawSystemd, rev: string): Fact[] {
   // Every unit is a subject, whether or not it runs anything. Whether to draw
   // one is a view's decision; dropping it here would cut a dependency walk
   // short at the first target in the chain.
-  const introduce = (name: string, kind: string, description: string): Id => {
+  const introduce = (name: string, kind: string, described: RawUnit): Id => {
     const id = unit(name);
     say(id, "is", kind);
     say(id, "on", hostId(host));
-    if (description) say(id, "description", description);
+    if (described.description) say(id, "description", described.description);
     const fingerprint = raw.fingerprints[name];
     if (fingerprint) say(id, "fingerprint", fingerprint);
+    for (const [field, predicate] of RELATIONS) {
+      for (const other of (described[field] as string[] | undefined) ?? [])
+        say(id, predicate, unit(other));
+    }
+    for (const [field, predicate] of REVERSED) {
+      for (const other of (described[field] as string[] | undefined) ?? [])
+        say(unit(other), predicate, id);
+    }
     return id;
-  };
-  const relate = (id: Id, predicate: Predicate, names: string[]): void => {
-    for (const name of names) say(id, predicate, unit(name));
-  };
-  // wantedBy and requiredBy are the same relation, written on the other unit.
-  const reverse = (id: Id, predicate: Predicate, names: string[]): void => {
-    for (const name of names) say(unit(name), predicate, id);
   };
 
   for (const [name, service] of Object.entries(raw.services)) {
-    const id = introduce(`${name}.service`, "service", service.description);
+    const id = introduce(`${name}.service`, "service", service);
     const exec = normalizeExec(service.exec);
     if (exec) say(id, "exec", exec);
     if (service.user) say(id, "runs-as", service.user);
@@ -138,36 +148,26 @@ function derive(host: string, raw: RawSystemd, rev: string): Fact[] {
     say(id, "restart-if-changed", service.restartIfChanged);
     say(id, "stop-if-changed", service.stopIfChanged);
     say(id, "reload-if-changed", service.reloadIfChanged);
-    relate(id, "requires", service.requires);
-    relate(id, "wants", service.wants);
-    relate(id, "binds-to", service.bindsTo);
-    relate(id, "part-of", service.partOf);
-    relate(id, "after", service.after);
-    reverse(id, "wants", service.wantedBy);
-    reverse(id, "requires", service.requiredBy);
   }
 
   for (const [name, timer] of Object.entries(raw.timers)) {
-    const id = introduce(`${name}.timer`, "timer", timer.description);
+    const id = introduce(`${name}.timer`, "timer", timer);
     const calendar = Array.isArray(timer.calendar)
       ? timer.calendar.join(", ")
       : timer.calendar;
     if (calendar) say(id, "schedule", calendar);
     say(id, "starts", unit(timer.unit ?? `${name}.service`));
-    reverse(id, "wants", timer.wantedBy);
   }
 
-  for (const [name, target] of Object.entries(raw.targets)) {
-    const id = introduce(`${name}.target`, "target", target.description);
-    relate(id, "requires", target.requires);
-    relate(id, "wants", target.wants);
-    relate(id, "after", target.after);
-  }
+  for (const [name, target] of Object.entries(raw.targets))
+    introduce(`${name}.target`, "target", target);
 
   for (const [name, socket] of Object.entries(raw.sockets)) {
-    const id = introduce(`${name}.socket`, "socket", socket.description);
-    say(id, "starts", unit(`${name}.service`));
-    reverse(id, "wants", socket.wantedBy);
+    say(
+      introduce(`${name}.socket`, "socket", socket),
+      "starts",
+      unit(`${name}.service`),
+    );
   }
 
   // One statement once: a wants declared from both ends is still one fact.

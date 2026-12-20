@@ -131,7 +131,7 @@ First vocabulary, enough for the first milestones:
 | ------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------- |
 | `is`                                                         | every rule                                | the subject's kind: host, unit, timer, vhost, port, datastore, module, identity |
 | `on`                                                         | units                                     | which host                                                                      |
-| `requires`, `wants`, `binds-to`, `part-of`                   | systemd                                   | dependency, by strength                                                         |
+| `requires`, `requisite`, `wants`, `binds-to`, `part-of`      | systemd                                   | dependency, by strength                                                         |
 | `after`                                                      | systemd                                   | ordering only                                                                   |
 | `started-by`                                                 | timers, sockets                           | what triggers a unit                                                            |
 | `schedule`                                                   | timers                                    | `OnCalendar` text                                                               |

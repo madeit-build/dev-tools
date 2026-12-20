@@ -3,6 +3,7 @@ import {
   cleanFlakeRef,
   compareFacts,
   factKey,
+  fleetId,
   hostId,
   sanitizeFact,
   type Fact,
@@ -63,10 +64,25 @@ export async function extract(
   flakeRef: string,
   deps: Deps = SYSTEM,
 ): Promise<Snapshot> {
-  const { rev, dirty } = revisionOf(await deps.metadata(flakeRef));
+  const metadata = await deps.metadata(flakeRef);
+  const { rev, dirty } = revisionOf(metadata);
   const source = { kind: "declared", rev } as const;
   const facts: Fact[] = [];
-  const hosts = await deps.hosts(flakeRef);
+  const found = await deps.hosts(flakeRef);
+
+  // An id is "<kind>:<host>/<name>", so a host with no name, or with a slash
+  // in it, cannot be told apart from another. It is left out and counted.
+  const hosts = found.filter(
+    (host) => host.name !== "" && !host.name.includes("/"),
+  );
+  if (hosts.length < found.length) {
+    facts.push({
+      subject: fleetId(),
+      predicate: "skipped",
+      object: `${found.length - hosts.length} hosts have a name that cannot be part of an id (empty, or holding a slash)`,
+      source,
+    });
+  }
 
   await Promise.all(
     hosts.map(async (host) => {
@@ -94,6 +110,7 @@ export async function extract(
                 rule.reads.apply,
               )) as never,
               rev,
+              metadata.path ?? null,
             );
             facts.push(...derived);
             deps.log("rule.done", {

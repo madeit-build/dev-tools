@@ -19,6 +19,7 @@ import {
 } from "../query";
 import { loadSnapshot, saveSnapshot, stateDir } from "../store/store";
 import { doctor } from "./doctor";
+import { quietOnClosedPipe } from "./pipe";
 
 const QUERIES = ["stops", "needs", "where", "show"] as const;
 type Query = (typeof QUERIES)[number];
@@ -39,7 +40,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
 
   stops   what goes down with a unit, through requires, binds-to and part-of
-  needs   what a unit cannot run without
+  needs   what a unit goes down with: the units it requires, is bound to or is part of
   where   the module that declares a thing
   show    every fact about a thing
 
@@ -76,15 +77,22 @@ export function parseArgs(argv: string[]): Args | string {
     const name = word.slice(2);
     if ((SWITCHES as readonly string[]).includes(name))
       args[name as (typeof SWITCHES)[number]] = true;
-    else if (
-      (VALUED as readonly string[]).includes(name)
-      && argv[at + 1] !== undefined
-    )
-      args[name as (typeof VALUED)[number]] = argv[++at]!;
-    else return `unknown flag ${word}`;
+    else if ((VALUED as readonly string[]).includes(name)) {
+      const value = argv[++at];
+      if (value === undefined) return `${word} needs a value`;
+      args[name as (typeof VALUED)[number]] = value;
+    } else return `unknown flag ${word}`;
   }
-  const [command, subject] = positional;
+  const [command, subject, ...extra] = positional;
   if (command === undefined) return "usage";
+  // One asks about the tree as it stands and the other about the past.
+  if (args.fresh && args.rev !== undefined) {
+    return "--fresh evaluates the tree as it stands, so it cannot be combined with --rev";
+  }
+  // A second word is a typo more often than a question, and answering the
+  // first one alone would be answering something nobody asked.
+  if (extra.length > 0)
+    return `${printable(command)} takes one thing to ask about, and got ${extra.length + 1}`;
   if (command === "snapshot")
     return { ...args, command, flake: subject ?? args.flake };
   if (!(QUERIES as readonly string[]).includes(command))
@@ -156,7 +164,7 @@ const ANSWERS: Record<
     const text =
       answer.rows.length === 0
         ? `${named(id)} requires nothing.\n`
-        : `${named(id)} cannot run without:\n${table(answer.rows.map((row) => [bare(row.unit), "because", bare(row.through), row.via, "it"]))}`;
+        : `${named(id)} stops if any of these stop:\n${table(answer.rows.map((row) => [bare(row.unit), "because", bare(row.through), row.via, "it"]))}`;
     return { answer, text };
   },
   where: (v, id) => {
@@ -282,12 +290,16 @@ export const SYSTEM: Omit<World, "argv"> = {
   },
   now: () => new Date(),
   extract: (flake) => extract(flake),
-  load: (flake, rev) => loadSnapshot(stateDir(process.env, flake), rev),
+  load: (flake, rev) =>
+    loadSnapshot(stateDir(process.env, flake), rev, (line) => {
+      process.stderr.write(`skipped: ${line}\n`);
+    }),
   save: (flake, snapshot) =>
     saveSnapshot(stateDir(process.env, flake), snapshot),
 };
 
 if (require.main === module) {
+  quietOnClosedPipe(process.stdout, (code) => process.exit(code));
   run({ ...SYSTEM, argv: process.argv.slice(2) }).then(
     (code) => {
       process.exitCode = code;

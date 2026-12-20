@@ -12,9 +12,18 @@ export interface Projection {
 
 // A rule declares what it reads and turns the answer into facts. Pure: the
 // same answer always gives the same facts, in the same order.
+//
+// `flakePath` is where the flake's own source sits in the store, when that
+// is known. A rule needs it only to tell a file of this flake from a file
+// that came in through an input.
 export interface Rule<Raw> {
   name: string;
   platform: "nixos" | "darwin";
   reads: Projection;
-  derive(host: string, raw: Raw, rev: string): Fact[];
+  derive(
+    host: string,
+    raw: Raw,
+    rev: string,
+    flakePath?: string | null,
+  ): Fact[];
 }

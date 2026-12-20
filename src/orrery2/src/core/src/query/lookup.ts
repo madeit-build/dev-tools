@@ -1,5 +1,5 @@
 import type { Fact, Id, Predicate, Source, Value } from "../facts";
-import { short, type Answer, type View } from "./view";
+import { gap, short, type Answer, type View } from "./view";
 
 export interface Declaration {
   module: Id;
@@ -23,12 +23,22 @@ export function where(v: View, thing: Id): Answer<Declaration> {
         .map((fact) => fact.subject)
         .sort(),
     }));
+  // A rule that never ran is a different answer from a unit no module
+  // declares, and only the second one is about the unit.
+  const unknown = gap(
+    v,
+    thing,
+    "provenance",
+    `where ${short(thing)} is declared is unknown`,
+  );
   const notes =
     rows.length > 0
       ? []
-      : [
-          `no module is recorded as declaring ${short(thing)}; it may come from a unit file a package ships`,
-        ];
+      : unknown.length > 0
+        ? unknown
+        : [
+            `no module is recorded as declaring ${short(thing)}; it may come from a unit file a package ships`,
+          ];
   return { rows, because, notes };
 }
 

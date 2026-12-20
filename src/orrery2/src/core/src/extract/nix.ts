@@ -137,6 +137,8 @@ export interface FlakeMetadata {
   // Set when the tree is committed and clean. A dirty tree has neither a
   // revision to name it by, so the hash of its contents stands in.
   revision?: string;
+  // Where the flake's own source sits in the store.
+  path?: string;
   dirtyRevision?: string;
   locked?: { narHash?: string };
   locks: {

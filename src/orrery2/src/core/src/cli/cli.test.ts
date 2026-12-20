@@ -129,7 +129,7 @@ describe("orrery2", () => {
     const needsRun = world(["needs", "night"]);
     await run(needsRun.w);
     expect(needsRun.out()).toContain(
-      "night.service on vik cannot run without:\n  schema.service  because  night.service  requires  it\n",
+      "night.service on vik stops if any of these stop:\n  schema.service  because  night.service  requires  it\n",
     );
     const whereRun = world(["where", "night"]);
     await run(whereRun.w);

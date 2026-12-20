@@ -15,7 +15,9 @@ const STORE_PATH_ANYWHERE = new RegExp(
   "g",
 );
 // Any absolute path under any user's home, on macOS or Linux.
-const HOME_PATH_ANYWHERE = /\/(?:Users|home)\/[^/\s]+(?=\/)/g;
+// Followed by a slash, a space, a quote or the end: "Sync /home/alice" names
+// a user just as "/home/alice/x" does.
+const HOME_PATH_ANYWHERE = /\/(?:Users|home)\/[^/\s'"]+(?=[/\s'"]|$)/g;
 // A home path whose tail sits inside a repo, where a repo-relative path is
 // both possible and more useful than a tilde.
 const HOME_REPO_PATH =
@@ -100,7 +102,11 @@ function cleanEvidence(evidence: string): string {
 // path into somebody's home until this runs.
 function cleanId(id: string): string {
   const { kind, name } = parseId(id);
-  return printable(kind === "module" ? `module:${toRepoPath(name)}` : id);
+  // Scrubbed like any text: Nix lets an attribute be named anything, a store
+  // path or a path into somebody's home included.
+  return printable(
+    scrubText(kind === "module" ? `module:${toRepoPath(name)}` : id),
+  );
 }
 
 function cleanSource(source: Source): Source {

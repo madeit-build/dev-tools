@@ -1,10 +1,11 @@
 import type { Fact, Id, Predicate } from "../facts";
-import { defined, short, type Answer, type View } from "./view";
+import { defined, gap, short, type Answer, type View } from "./view";
 
 // The relations that carry a stop from one unit to another. `wants` and
 // `after` never do: that difference is the reason this tool was rebuilt.
 const CARRIES_A_STOP: ReadonlySet<Predicate> = new Set([
   "requires",
+  "requisite",
   "binds-to",
   "part-of",
 ]);
@@ -38,8 +39,9 @@ function walk(
   return { rows, because, reached };
 }
 
-const bySubject = (a: { to: Id }, b: { to: Id }): number =>
+const byTarget = (a: { to: Id }, b: { to: Id }): number =>
   a.to < b.to ? -1 : a.to > b.to ? 1 : 0;
+const INCOMPLETE = "this answer may be missing dependencies";
 
 // What goes down with this unit: everything that requires it, is bound to it
 // or is part of it, and everything that does so to those.
@@ -47,7 +49,7 @@ export function stops(v: View, unit: Id): Answer<Step> {
   const dependents = (at: Id) =>
     (v.pointingAt.get(at) ?? []).filter((fact) => CARRIES_A_STOP.has(fact.predicate))
                                 .map((fact) => ({ to: fact.subject, fact }))
-                                .sort(bySubject);
+                                .sort(byTarget);
   const { rows, because, reached } = walk(unit, dependents);
 
   const spared = new Set<Id>();
@@ -57,28 +59,39 @@ export function stops(v: View, unit: Id): Answer<Step> {
         spared.add(fact.subject);
     }
   }
-  const notes =
-    spared.size === 0
+  const undefinedUnits = rows.map((row) => row.unit)
+                             .filter((id) => !defined(v, id));
+  const notes = [
+    ...(spared.size === 0
       ? []
       : [
           `${spared.size} units want or order after these and keep running: ${[...spared].sort().map(short).join(", ")}`,
-        ];
+        ]),
+    ...(undefinedUnits.length === 0
+      ? []
+      : [
+          `named as depending on these but not defined in this flake: ${undefinedUnits.map(short).join(", ")}`,
+        ]),
+    ...gap(v, unit, "units", INCOMPLETE),
+  ];
   return { rows, because, notes };
 }
 
-// What this unit cannot run without: the same relations, walked forward.
+// What this unit goes down with: the same relations, walked forward.
 export function needs(v: View, unit: Id): Answer<Step> {
   const requirements = (at: Id) =>
     (v.about.get(at) ?? []).filter((fact) => CARRIES_A_STOP.has(fact.predicate))
                            .map((fact) => ({ to: fact.object as Id, fact }))
-                           .sort(bySubject);
+                           .sort(byTarget);
   const { rows, because } = walk(unit, requirements);
   const missing = rows.map((row) => row.unit).filter((id) => !defined(v, id));
-  const notes =
-    missing.length === 0
+  const notes = [
+    ...(missing.length === 0
       ? []
       : [
           `required but not defined in this flake: ${missing.map(short).join(", ")}`,
-        ];
+        ]),
+    ...gap(v, unit, "units", INCOMPLETE),
+  ];
   return { rows, because, notes };
 }

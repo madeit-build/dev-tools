@@ -11,9 +11,10 @@ export const PREDICATES = {
   is: attribute,
   on: relation,
 
-  // systemd, by strength. Only the first three carry a stop from one unit to
+  // systemd, by strength. Only the first four carry a stop from one unit to
   // another; `wants` and `after` never do.
   requires: relation,
+  requisite: relation,
   "binds-to": relation,
   "part-of": relation,
   wants: relation,
