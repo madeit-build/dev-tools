@@ -15,8 +15,10 @@ branch=plugin-release
 work="$(mktemp -d)"
 trap 'git worktree remove --force "$work" 2>/dev/null || true' EXIT
 
-if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
-  git fetch --quiet origin "$branch"
+# The whole ref, spelled out. A bare name is a pattern that also matches
+# "somebody/plugin-release", which says the branch exists when it does not.
+if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then
+  git fetch --quiet origin "refs/heads/$branch"
   git worktree add --quiet --detach "$work" FETCH_HEAD
 else
   git worktree add --quiet --orphan -b "$branch-first" "$work"
