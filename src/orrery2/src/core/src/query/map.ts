@@ -30,7 +30,12 @@ export interface MapNode {
   // Under the health lens only. Null is "no check is about this", which is
   // not the same as fine. The worst of its checks, whether any link from
   // check to unit is a guess, and the oldest moment it rests on.
-  health?: { status: Status; inferred: boolean; at: string; checks: number } | null;
+  health?: {
+    status: Status;
+    inferred: boolean;
+    at: string;
+    checks: number;
+  } | null;
 }
 
 // hard carries a stop, soft does not, order is sequence only, declared joins
@@ -89,7 +94,8 @@ function fleet(v: View): FleetMap {
   const units = new Map<string, number>();
   for (const fact of v.facts) {
     // A check is on a host too, and is not a unit.
-    if (fact.predicate !== "on" || parseId(fact.subject).kind !== "unit") continue;
+    if (fact.predicate !== "on" || parseId(fact.subject).kind !== "unit")
+      continue;
     const host = parseId(fact.object as Id).name;
     units.set(host, (units.get(host) ?? 0) + 1);
   }
@@ -115,14 +121,23 @@ function fleet(v: View): FleetMap {
 // What the health lens has to say that no unit on the map can.
 function healthNotes(v: View, host: string): string[] {
   const checks = (v.pointingAt.get(hostId(host)) ?? [])
-    .filter((fact) => fact.predicate === "on" && parseId(fact.subject).kind === "check")
+    .filter(
+      (fact) =>
+        fact.predicate === "on" && parseId(fact.subject).kind === "check",
+    )
     .map((fact) => fact.subject);
   if (checks.length === 0)
-    return [`no doctor run for ${host} is loaded, so nothing here has a health; export with --health ${host}=<sink file>`];
+    return [
+      `no doctor run for ${host} is loaded, so nothing here has a health; export with --health ${host}=<sink file>`,
+    ];
   const loose = checks.filter((check) => {
     const facts = v.about.get(check) ?? [];
     const status = facts.find((fact) => fact.predicate === "health")?.object;
-    return status !== undefined && status !== "ok" && !facts.some((fact) => fact.predicate === "checks");
+    return (
+      status !== undefined
+      && status !== "ok"
+      && !facts.some((fact) => fact.predicate === "checks")
+    );
   }).length;
   if (loose === 0) return [];
   return [
@@ -149,7 +164,10 @@ function host(
   const here = hostId(name);
   const all = new Set(
     (v.pointingAt.get(here) ?? [])
-      .filter((fact) => fact.predicate === "on" && parseId(fact.subject).kind === "unit")
+      .filter(
+        (fact) =>
+          fact.predicate === "on" && parseId(fact.subject).kind === "unit",
+      )
       .map((fact) => fact.subject),
   );
   const kind = (id: Id): string => String(valueOf(v, id, "is") ?? "unit");

@@ -1,12 +1,40 @@
 import { useEffect, useState } from "react";
 import { checkFact, type Fact } from "@orrery/facts";
 
+// What was laid over the declared facts when the file was written, and how
+// old each is.
+export type Layer =
+  | { kind: "health"; host: string; at: string; complete: boolean }
+  | { kind: "notes"; count: number };
+
+// Only what is exactly a layer. Their text is printed in the header.
+function layersOf(given: unknown): Layer[] {
+  if (!Array.isArray(given)) return [];
+  return given.flatMap((layer: unknown): Layer[] => {
+    if (layer === null || typeof layer !== "object") return [];
+    const { kind, host, at, complete, count } = layer as Record<
+      string,
+      unknown
+    >;
+    if (kind === "notes" && typeof count === "number") return [{ kind, count }];
+    if (
+      kind !== "health"
+      || typeof host !== "string"
+      || typeof at !== "string"
+      || Number.isNaN(Date.parse(at))
+    )
+      return [];
+    return [{ kind, host, at, complete: complete === true }];
+  });
+}
+
 export interface Snapshot {
   rev: string;
   dirty: boolean;
   flake: string;
   at: string;
   facts: Fact[];
+  layers: Layer[];
 }
 
 export type Loaded =
@@ -46,7 +74,10 @@ export function readSnapshot(text: string): Loaded {
     const problem = checkFact(fact);
     if (problem !== null) return unreadable(`fact ${at + 1}: ${problem}`);
   }
-  return { state: "ready", snapshot: parsed as Snapshot };
+  return {
+    state: "ready",
+    snapshot: { ...(parsed as Snapshot), layers: layersOf(parsed.layers) },
+  };
 }
 
 // One file, written by `orrery2 export`. A missing one is the day-one state

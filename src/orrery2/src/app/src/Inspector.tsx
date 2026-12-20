@@ -1,6 +1,15 @@
 import type { JSX } from "react";
 import { isId, parseId, type Id } from "@orrery/facts";
-import { needs, show, stops, where, type View } from "@orrery/query";
+import { healthOf, needs, show, stops, where, type View } from "@orrery/query";
+import { ago } from "./health";
+import type { Layer } from "./useSnapshot";
+
+// "bus / bus-drain lag": the doctor's section, then what it asks.
+function checkName(check: Id): string {
+  const name = parseId(check).name;
+  const slash = name.indexOf("/");
+  return `${name.slice(0, slash)} / ${name.slice(slash + 1)}`;
+}
 
 const nameOf = (value: unknown): string =>
   isId(value) ? parseId(value).name : String(value);
@@ -42,8 +51,9 @@ export function Inspector(props: {
   view: View;
   id: Id;
   onSelect: (id: Id) => void;
+  layers: Layer[];
 }): JSX.Element {
-  const { view, id, onSelect } = props;
+  const { view, id, onSelect, layers } = props;
   const { host, name, kind } = parseId(id);
   const shown = show(view, id);
   const said = shown.rows.filter((row) => row.direction === "out");
@@ -61,6 +71,13 @@ export function Inspector(props: {
   const down = stops(view, id);
   const up = needs(view, id);
   const declared = where(view, id);
+  const health = healthOf(view, id);
+  const watched = layers.some(
+    (layer) => layer.kind === "health" && layer.host === host,
+  );
+  const notes = (view.about.get(id) ?? []).filter(
+    (fact) => fact.predicate === "note" && fact.source.kind === "noted",
+  );
   const description = attributes.find(
     (row) => row.predicate === "description",
   )?.object;
@@ -82,6 +99,60 @@ export function Inspector(props: {
           </p>
         ))}
       </header>
+
+      {kind === "unit" ? (
+        <Section
+          title="What a doctor saw"
+          empty={
+            watched
+              ? "No check is about it. That is unknown, not fine."
+              : `No doctor run for ${host ?? "this host"} is in this file. Export with --health ${host ?? "host"}=<sink file>.`
+          }
+          count={health.checks.length}
+        >
+          <ul className="rows">
+            {health.checks.map((row) => (
+              <li key={row.check}>
+                <span>
+                  <b className={`status status--${row.status}`}>{row.status}</b>{" "}
+                  {checkName(row.check)}
+                </span>
+                <span className="rows__why">
+                  {row.inferred ? "matched by name, " : ""}seen {ago(row.at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
+
+      <Section
+        title="Notes"
+        empty="Nobody has written about it."
+        count={notes.length}
+      >
+        <ul className="rows">
+          {notes.map((fact) => (
+            <li
+              key={`${String(fact.object)}${fact.source.kind === "noted" ? fact.source.at : ""}`}
+            >
+              <span>{String(fact.object)}</span>
+              <span className="rows__why">
+                {fact.source.kind === "noted"
+                  ? `${fact.source.by}, ${ago(fact.source.at)}`
+                  : ""}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <p className="inspector__hint">
+        To add one:{" "}
+        <code>
+          orrery2 note {host ? `${host}/` : ""}
+          {name} &quot;what you know&quot; --notes &lt;file&gt;
+        </code>
+      </p>
 
       <Section
         title="Stopping this also stops"

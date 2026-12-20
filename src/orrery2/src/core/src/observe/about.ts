@@ -6,9 +6,15 @@ const SHORTEST_BASE = 4;
 // A label is prose: "the embedder's last run". A name is "hippocampus-embedder".
 // Both come apart into the same kind of word.
 const words = (text: string): string[] =>
-  text.toLowerCase().replace(/'s\b/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+  text.toLowerCase()
+      .replace(/'s\b/g, "")
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
 const names = (text: string): string[] =>
-  text.toLowerCase().split(/[^a-z0-9@._-]+/).map((word) => word.replace(/^[.]+|[.]+$/g, "")).filter(Boolean);
+  text.toLowerCase()
+      .split(/[^a-z0-9@._-]+/)
+      .map((word) => word.replace(/^[.]+|[.]+$/g, ""))
+      .filter(Boolean);
 const baseOf = (name: string): string => name.replace(/\.[a-z]+$/, "");
 
 // Which unit a check is about, read from its words. The doctor does not say,
@@ -42,7 +48,12 @@ export function inferChecks(v: View, observed: Fact[], rev: string): Fact[] {
       }
       const base = baseOf(name);
       const parts = words(base);
-      if (base.length < SHORTEST_BASE || parts.length === 0 || !parts.every((part) => said.has(part))) continue;
+      if (
+        base.length < SHORTEST_BASE
+        || parts.length === 0
+        || !parts.every((part) => said.has(part))
+      )
+        continue;
       byBase.set(base, [...(byBase.get(base) ?? []), unit]);
     }
     // A timer and the service it starts share a name. Unless the timer was
@@ -50,18 +61,32 @@ export function inferChecks(v: View, observed: Fact[], rev: string): Fact[] {
     for (const [base, sharing] of byBase) {
       if (settled.has(base)) continue;
       const service = sharing.find((unit) => unit.endsWith(".service"));
-      for (const unit of service ? [service] : sharing) found.push(inferred(fact.subject, unit, rev, base));
+      for (const unit of service ? [service] : sharing)
+        found.push(inferred(fact.subject, unit, rev, base));
     }
   }
-  const once = new Map(found.map((fact) => [`${fact.subject} ${String(fact.object)}`, fact]));
+  const once = new Map(
+    found.map((fact) => [`${fact.subject} ${String(fact.object)}`, fact]),
+  );
   return [...once.values()];
 }
 
 const unitsOf = (v: View, host: string): Id[] =>
   (v.pointingAt.get(`host:${host}`) ?? [])
-    .filter((fact) => fact.predicate === "on" && parseId(fact.subject).kind === "unit")
+    .filter(
+      (fact) =>
+        fact.predicate === "on" && parseId(fact.subject).kind === "unit",
+    )
     .map((fact) => fact.subject);
 
-const inferred = (check: Id, unit: Id, rev: string, evidence: string): Fact => ({
-  subject: check, predicate: "checks", object: unit, source: { kind: "inferred", rev, rule: "check-names", evidence },
+const inferred = (
+  check: Id,
+  unit: Id,
+  rev: string,
+  evidence: string,
+): Fact => ({
+  subject: check,
+  predicate: "checks",
+  object: unit,
+  source: { kind: "inferred", rev, rule: "check-names", evidence },
 });

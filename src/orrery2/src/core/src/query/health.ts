@@ -15,21 +15,34 @@ export interface HealthRow {
 
 const healthFact = (v: View, check: Id): Fact | undefined =>
   (v.about.get(check) ?? []).find((fact) => fact.predicate === "health");
-const seenAt = (fact: Fact): string => (fact.source.kind === "observed" ? fact.source.at : "");
+const seenAt = (fact: Fact): string =>
+  fact.source.kind === "observed" ? fact.source.at : "";
 const byId = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 // A unit's health is the worst of the checks about it. No check is not the
 // same as fine, so that case is null and a caller has to say "unknown".
-export function healthOf(v: View, unit: Id): { status: Status | null; checks: HealthRow[] } {
+export function healthOf(
+  v: View,
+  unit: Id,
+): { status: Status | null; checks: HealthRow[] } {
   const checks: HealthRow[] = [];
   for (const link of v.pointingAt.get(unit) ?? []) {
     if (link.predicate !== "checks") continue;
     const seen = healthFact(v, link.subject);
     if (seen === undefined) continue;
-    checks.push({ check: link.subject, status: seen.object as Status, inferred: link.source.kind === "inferred", at: seenAt(seen) });
+    checks.push({
+      check: link.subject,
+      status: seen.object as Status,
+      inferred: link.source.kind === "inferred",
+      at: seenAt(seen),
+    });
   }
   checks.sort((a, b) => byId(a.check, b.check));
-  const worst = checks.reduce<Status | null>((held, row) => (held === null || WORSE[row.status] > WORSE[held] ? row.status : held), null);
+  const worst = checks.reduce<Status | null>(
+    (held, row) =>
+      held === null || WORSE[row.status] > WORSE[held] ? row.status : held,
+    null,
+  );
   return { status: worst, checks };
 }
 
@@ -51,16 +64,31 @@ export interface RedGroup {
 
 const onHost = (v: View, host: string, kind: string): Id[] =>
   (v.pointingAt.get(hostId(host)) ?? [])
-    .filter((fact) => fact.predicate === "on" && parseId(fact.subject).kind === kind)
+    .filter(
+      (fact) => fact.predicate === "on" && parseId(fact.subject).kind === kind,
+    )
     .map((fact) => fact.subject);
 
 // A host's failing and warning checks, grouped under the nearest unit they
 // all need. Ten red rows that share a database are one thing to look at.
 export function whyRed(v: View, host: string): Answer<RedGroup> {
-  if (!defined(v, hostId(host))) return { rows: [], because: [], notes: [`no host named ${host} in this snapshot`] };
-  const checks = [...new Set(onHost(v, host, "check"))].filter((check) => healthFact(v, check) !== undefined);
+  if (!defined(v, hostId(host)))
+    return {
+      rows: [],
+      because: [],
+      notes: [`no host named ${host} in this snapshot`],
+    };
+  const checks = [...new Set(onHost(v, host, "check"))].filter(
+    (check) => healthFact(v, check) !== undefined,
+  );
   if (checks.length === 0) {
-    return { rows: [], because: [], notes: [`no doctor run for ${host} is loaded; pass --health ${host}=<sink file>`] };
+    return {
+      rows: [],
+      because: [],
+      notes: [
+        `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>`,
+      ],
+    };
   }
   const incomplete = (v.about.get(hostId(host)) ?? [])
     .filter((fact) => fact.predicate === "skipped")
@@ -82,36 +110,67 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
   // cleared this way is offered as what the red checks share.
   const cleared = new Set<Id>();
   for (const unit of onHost(v, host, "unit")) {
-    if (healthOf(v, unit).status === "ok") for (const needed of reachOf(unit)) cleared.add(needed);
+    if (healthOf(v, unit).status === "ok")
+      for (const needed of reachOf(unit)) cleared.add(needed);
   }
 
   const red: (RedCheck & { reaches: Set<Id> })[] = [];
   for (const check of checks.sort(byId)) {
     const seen = healthFact(v, check) as Fact;
     if (seen.object === "ok") continue;
-    const links = (v.about.get(check) ?? []).filter((fact) => fact.predicate === "checks");
+    const links = (v.about.get(check) ?? []).filter(
+      (fact) => fact.predicate === "checks",
+    );
     const about = links.map((fact) => fact.object as Id).sort(byId);
     because.push(seen, ...links);
-    const needed = about.flatMap((unit) => [...reachOf(unit)]).filter((unit) => !cleared.has(unit));
-    red.push({ check, status: seen.object as Status, about, reaches: new Set([...about, ...needed]) });
+    const needed = about.flatMap((unit) => [...reachOf(unit)])
+                        .filter((unit) => !cleared.has(unit));
+    red.push({
+      check,
+      status: seen.object as Status,
+      about,
+      reaches: new Set([...about, ...needed]),
+    });
   }
-  if (red.length === 0) return { rows: [], because: [], notes: [`nothing is failing or warning on ${host} in this run`, ...incomplete] };
+  if (red.length === 0)
+    return {
+      rows: [],
+      because: [],
+      notes: [
+        `nothing is failing or warning on ${host} in this run`,
+        ...incomplete,
+      ],
+    };
 
   const rows: RedGroup[] = [];
   let left = red.filter((row) => row.about.length > 0);
   while (left.length > 0) {
     const counts = new Map<Id, number>();
-    for (const row of left) for (const unit of row.reaches) counts.set(unit, (counts.get(unit) ?? 0) + 1);
+    for (const row of left)
+      for (const unit of row.reaches)
+        counts.set(unit, (counts.get(unit) ?? 0) + 1);
     // Most checks first. On a tie, the unit that itself needs the most is
     // the nearest one they share: the schema, not the target under it.
     const [shared] = [...counts.keys()].sort(
-      (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || reachOf(b).size - reachOf(a).size || byId(a, b),
+      (a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0)
+                || reachOf(b).size - reachOf(a).size
+                || byId(a, b),
     );
     const grouped = left.filter((row) => row.reaches.has(shared));
     for (const row of grouped) {
-      for (const unit of row.about) if (unit !== shared) because.push(...needs(v, unit).because);
+      for (const unit of row.about)
+        if (unit !== shared) because.push(...needs(v, unit).because);
     }
-    rows.push({ shared, section: null, sharedStatus: healthOf(v, shared).status, checks: grouped.map(({ check, status, about }) => ({ check, status, about })) });
+    rows.push({
+      shared,
+      section: null,
+      sharedStatus: healthOf(v, shared).status,
+      checks: grouped.map(({ check, status, about }) => ({
+        check,
+        status,
+        about,
+      })),
+    });
     left = left.filter((row) => !row.reaches.has(shared));
   }
   const bySection = new Map<string, RedCheck[]>();
@@ -119,10 +178,16 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
     if (about.length > 0) continue;
     const name = parseId(check).name;
     const section = name.slice(0, name.indexOf("/"));
-    bySection.set(section, [...(bySection.get(section) ?? []), { check, status, about }]);
+    bySection.set(section, [
+      ...(bySection.get(section) ?? []),
+      { check, status, about },
+    ]);
   }
-  const unmatched = [...bySection].sort(([a, left], [b, right]) => right.length - left.length || byId(a, b));
-  for (const [section, grouped] of unmatched) rows.push({ shared: null, section, sharedStatus: null, checks: grouped });
+  const unmatched = [...bySection].sort(
+    ([a, left], [b, right]) => right.length - left.length || byId(a, b),
+  );
+  for (const [section, grouped] of unmatched)
+    rows.push({ shared: null, section, sharedStatus: null, checks: grouped });
   return {
     rows,
     because: [...new Set(because)],
@@ -137,11 +202,24 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
 // Units nothing watches: no check is about them and no person has written
 // about them.
 export function dark(v: View, host: string): Answer<{ unit: Id }> {
-  if (!defined(v, hostId(host))) return { rows: [], because: [], notes: [`no host named ${host} in this snapshot`] };
+  if (!defined(v, hostId(host)))
+    return {
+      rows: [],
+      because: [],
+      notes: [`no host named ${host} in this snapshot`],
+    };
   const rows = [...new Set(onHost(v, host, "unit"))]
     .filter((unit) => defined(v, unit))
-    .filter((unit) => !(v.pointingAt.get(unit) ?? []).some((fact) => fact.predicate === "checks"))
-    .filter((unit) => !(v.about.get(unit) ?? []).some((fact) => fact.predicate === "note"))
+    .filter(
+      (unit) =>
+        !(v.pointingAt.get(unit) ?? []).some(
+          (fact) => fact.predicate === "checks",
+        ),
+    )
+    .filter(
+      (unit) =>
+        !(v.about.get(unit) ?? []).some((fact) => fact.predicate === "note"),
+    )
     .sort(byId)
     .map((unit) => ({ unit }));
   return { rows, because: [], notes: [] };

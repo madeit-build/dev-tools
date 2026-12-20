@@ -1,4 +1,11 @@
-import { checkId, cleanText, hostId, isoTime, type Fact, type Source } from "../facts";
+import {
+  checkId,
+  cleanText,
+  hostId,
+  isoTime,
+  type Fact,
+  type Source,
+} from "../facts";
 
 // What an outside source gave us, and what in it could not be read.
 export interface Observed {
@@ -38,7 +45,10 @@ export function readSink(text: string, host: string, at: string): Observed {
       return;
     }
     const check = checkId(host, section, label);
-    if (statusOf.has(check)) problems.push(`line ${index + 1}: ${section}/${label} is reported twice; the later row is kept`);
+    if (statusOf.has(check))
+      problems.push(
+        `line ${index + 1}: ${section}/${label} is reported twice; the later row is kept`,
+      );
     statusOf.set(check, status);
   });
 
@@ -49,6 +59,12 @@ export function readSink(text: string, host: string, at: string): Observed {
   ]);
   // Partial results are still results, but a run cut short must never pass
   // for a clean one.
-  if (!complete) facts.push({ subject: hostId(host), predicate: "skipped", object: "doctor: the run did not finish", source });
+  if (!complete)
+    facts.push({
+      subject: hostId(host),
+      predicate: "skipped",
+      object: "doctor: the run did not finish",
+      source,
+    });
   return { facts, problems };
 }

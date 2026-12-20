@@ -13,6 +13,7 @@ import { useEffect, useState, type JSX } from "react";
 import type { Id } from "@orrery/facts";
 import type { FleetMap, MapNode, Strength } from "@orrery/query";
 import { layoutMap, NODE_HEIGHT, NODE_WIDTH } from "./layout";
+import { healthWord } from "./health";
 import type { Role } from "./roles";
 
 interface UnitData extends Record<string, unknown> {
@@ -35,7 +36,7 @@ const TAG: Record<Role, string | null> = {
 // alone would then be the only thing saying so.
 function tagged(node: MapNode, role: Role | null): string {
   const tag = role ? TAG[role] : null;
-  if (tag === null) return node.detail ?? node.kind;
+  if (tag === null) return healthWord(node.health) ?? node.detail ?? node.kind;
   return node.defined ? tag : `${tag}; not defined in this flake`;
 }
 
@@ -47,6 +48,12 @@ function UnitNode({ data }: NodeProps): JSX.Element {
     node.defined ? "" : "unit--undefined",
     role ? `unit--${role}` : "",
     aside ? "unit--aside" : "",
+    // Under the health lens: the status, and a dashed edge when the link
+    // from check to unit is a guess. The words on the unit say both too.
+    node.health === undefined
+      ? ""
+      : `unit--health-${node.health?.status ?? "unknown"}`,
+    node.health?.inferred ? "unit--health-guess" : "",
   ];
   return (
     <div

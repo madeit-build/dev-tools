@@ -206,7 +206,9 @@ function redText(host: string, rows: RedGroup[]): string {
         : row.sharedStatus === null
           ? `${bare(row.shared)}, which no check is about`
           : `${bare(row.shared)}, whose own checks say ${row.sharedStatus}`;
-    const width = Math.max(...row.checks.map((check) => checkName(check.check).length));
+    const width = Math.max(
+      ...row.checks.map((check) => checkName(check.check).length),
+    );
     const lines = row.checks.map((check) => {
       const name = checkName(check.check);
       return check.about.length === 0
@@ -373,7 +375,8 @@ export async function run(world: World): Promise<number> {
       `snapshot ${shortRev(snapshot!)}${snapshot!.dirty ? " of an uncommitted tree" : ""}, ${age(snapshot!, world.now())}\n`,
     );
     for (const layer of layered.layers) {
-      if (layer.kind !== "health" || (host !== null && layer.host !== host)) continue;
+      if (layer.kind !== "health" || (host !== null && layer.host !== host))
+        continue;
       world.out(
         `doctor on ${layer.host}, seen ${since(layer.at, world.now())} ago${layer.complete ? "" : ", in a run that did not finish"}\n`,
       );

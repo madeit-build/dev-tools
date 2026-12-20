@@ -22,6 +22,10 @@ function decoded(segment: string): string {
   }
 }
 
+function lensOf(asked: string | null): Lens {
+  return asked === "declaration" || asked === "health" ? asked : "runtime";
+}
+
 function selection(asked: string | null): Id | null {
   return asked !== null && isId(asked) ? asked : null;
 }
@@ -39,7 +43,7 @@ export function parseHash(hash: string): Route {
         : { kind: "host", host: decoded(host) },
     // An unknown lens or switch falls back. A bad link should show
     // something, not a blank page.
-    lens: params.get("lens") === "declaration" ? "declaration" : "runtime",
+    lens: lensOf(params.get("lens")),
     // Only something that can be an id. Everything downstream parses it, and
     // a mistyped link must not be the thing that blanks the page.
     selected: selection(params.get("sel")),

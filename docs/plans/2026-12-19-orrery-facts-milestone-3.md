@@ -98,10 +98,10 @@ Components item 5, Security: Notes, Observability).
 **Interfaces:**
 
 - The notes file is JSON lines: `{ "about": "<id>", "text": "...",
-  "by": "...", "at": "<ISO time>" }`.
+"by": "...", "at": "<ISO time>" }`.
 - Produces: `readNotes(text: string): Observed` (a `note` fact per line,
   source noted) and `noteLine(about: Id, text: string, by: string, at:
-  string): string`.
+string): string`.
 
 - [ ] Tests first: a round trip through `noteLine` and `readNotes`, a line
       that is not JSON, a note about something that is not an id, text with
@@ -116,13 +116,14 @@ modify `query/index.ts`.
 **Interfaces:**
 
 - Produces: `healthOf(v: View, unit: Id): { status: "ok" | "warn" | "fail"
-  | null; checks: HealthRow[] }`, the worst status among checks about the
+| null; checks: HealthRow[] }`, the worst status among checks about the
   unit, each row saying whether the link is inferred and when it was seen.
 - Produces: `whyRed(v: View, host: string): Answer<RedGroup>`. Each failing
   or warning check is about zero or more units; each such unit is itself
   plus everything it needs. Groups are chosen greedily: the unit that the
-  most failing checks reach, deepest first on a tie, then the next among
-  what is left. Checks about no unit form a last group.
+  most failing checks reach, nearest first on a tie, then the next among
+  what is left. A dependency that a passing check also needs is never
+  offered. Checks about no unit group under the doctor's own section, last.
 - Produces: `dark(v: View, host: string): Answer<{ unit: Id }>`, the units
   no check is about and no note mentions.
 
@@ -140,7 +141,7 @@ beside them.
   `ORRERY_HEALTH` (comma separated `host=file`) and `ORRERY_NOTES`. Queries
   load them into the view. A sink's age is its file's modification time.
 - `why-red <host>`, `dark <host>`, and `note <thing> <text...> --notes
-  <file>`, which appends one line and prints what it wrote.
+<file>`, which appends one line and prints what it wrote.
 - `show` and `stops` already print whatever facts the view holds; `show`
   groups by source, so health and notes appear with no change. Check that
   with a test.

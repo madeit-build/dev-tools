@@ -515,3 +515,71 @@ pre {
   color: var(--console-subtext1);
   font-weight: 600;
 }
+
+/* The health lens. Hue carries the status here, and the unit says it in
+   words as well. A dashed edge is a link matched by name, which is a guess. */
+.unit--health-fail {
+  border-color: var(--console-red);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--health-fail .unit__detail {
+  color: var(--console-red);
+}
+.unit--health-warn {
+  border-color: var(--console-yellow);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--health-warn .unit__detail {
+  color: var(--console-yellow);
+}
+.unit--health-ok {
+  border-left: 4px solid var(--console-green);
+  padding-left: 7px;
+}
+.unit--health-unknown {
+  opacity: 0.55;
+}
+.unit--health-guess {
+  border-style: dashed;
+  border-left-style: solid;
+}
+.legend__mark {
+  width: 32px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--console-surface2);
+  border-left: 4px solid var(--console-green);
+}
+.legend__mark--fail {
+  border-color: var(--console-red);
+}
+.legend__mark--warn {
+  border-color: var(--console-yellow);
+}
+.legend__mark--guess {
+  border: 1px dashed var(--console-overlay1);
+}
+.status {
+  font-family: var(--font-mono, monospace);
+  font-weight: 600;
+}
+.status--fail {
+  color: var(--console-red);
+}
+.status--warn {
+  color: var(--console-yellow);
+}
+.status--ok {
+  color: var(--console-green);
+}
+.inspector__hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--console-subtext0);
+}
+.inspector__hint code {
+  word-break: break-all;
+}

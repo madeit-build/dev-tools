@@ -59,6 +59,34 @@ second door would draw the same picture, and it is tested there:
   `needs` and `where` for it, the same rows the command line prints.
 - The URL is the state, so any view is a link.
 
+## Health and notes
+
+What a doctor saw and what a person wrote are facts too, laid over the
+snapshot at the moment of asking and never stored in it.
+
+```
+orrery2 why-red vik --health vik=<a file 'box-doctor --sink' wrote>
+orrery2 dark vik --health vik=<file> --notes <file>
+orrery2 note vik/caddy "what you know" --notes <file>
+orrery2 export <flake> --out <dir> --health vik=<file> --notes <file>
+```
+
+`ORRERY_HEALTH` (`host=file,host=file`) and `ORRERY_NOTES` do the same as the
+flags. orrery runs nothing on a host: you hand it a file. It writes to the
+notes file you name and to nowhere else.
+
+- A health fact is about a **check**, since that is what the doctor knows.
+  Which unit a check is about is **matched by name** and labeled as a guess
+  everywhere it shows: a unit matches when the check's section and label
+  together hold every word of its name.
+- `why-red` groups a host's failing checks under the nearest unit they all
+  need. A dependency that a passing check also rests on is never offered,
+  and checks that match no unit group under the doctor's own section.
+- Every answer that uses a doctor run says how old the run is, and a run
+  that did not finish is never read as a clean one.
+- The map's **health lens** always draws what is failing or warning. No
+  check about a unit reads as unknown, not as fine.
+
 ## What a fact is
 
 ```
@@ -106,7 +134,8 @@ units that keep running.
 
 ## Not yet
 
-Health and notes, comparing two revisions, darwin rules, vhosts and ports.
+Comparing two revisions, darwin rules, vhosts and ports, and drafting a
+note in the map.
 See the design's milestones.
 
 ## Dependencies

@@ -4,9 +4,10 @@ import { mapOf, view, type Shown } from "@orrery/query";
 import { ask } from "./ask";
 import { Inspector } from "./Inspector";
 import { MapCanvas } from "./MapCanvas";
+import { seenAgo } from "./health";
 import { rolesAround } from "./roles";
 import { parseHash, toHash, type Route } from "./route";
-import { useSnapshot, type Snapshot } from "./useSnapshot";
+import { type Layer, useSnapshot, type Snapshot } from "./useSnapshot";
 
 const NOTHING_EXTRA: Shown = {
   jobs: false,
@@ -133,6 +134,10 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
     [v, fleet, route.place, route.lens, route.shown, route.selected],
   );
   const named = map.hidden.filter((entry) => entry.counts === "undefined");
+  const seen = snapshot.layers.find(
+    (layer): layer is Extract<Layer, { kind: "health" }> =>
+      layer.kind === "health" && layer.host === hostName,
+  );
   const roles = useMemo(
     () => rolesAround(v, route.selected),
     [v, route.selected],
@@ -157,7 +162,7 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
         </nav>
         {hostName ? (
           <div className="lens" role="group" aria-label="Lens">
-            {(["runtime", "declaration"] as const).map((lens) => (
+            {(["runtime", "declaration", "health"] as const).map((lens) => (
               <button
                 key={lens}
                 aria-pressed={route.lens === lens}
@@ -183,6 +188,12 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
           {snapshot.dirty ? "an uncommitted tree" : snapshot.rev.slice(0, 7)}
           <br />
           {age(snapshot.at)}
+          {seen ? (
+            <>
+              <br />
+              {seenAgo(seen)}
+            </>
+          ) : null}
         </div>
       </header>
       {refused ? (
@@ -269,6 +280,26 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
                 <span className="legend__key legend__key--needed" />
                 the selection needs it
               </div>
+              {route.lens === "health" ? (
+                <>
+                  <div>
+                    <span className="legend__mark legend__mark--fail" />a check
+                    about it fails
+                  </div>
+                  <div>
+                    <span className="legend__mark legend__mark--warn" />a check
+                    about it warns
+                  </div>
+                  <div>
+                    <span className="legend__mark legend__mark--ok" />
+                    its checks pass
+                  </div>
+                  <div>
+                    <span className="legend__mark legend__mark--guess" />
+                    matched by name, a guess
+                  </div>
+                </>
+              ) : null}
             </div>
           </>
         ) : null}
@@ -327,7 +358,12 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
 
       {route.selected !== null ? (
         selectedKnown ? (
-          <Inspector view={v} id={route.selected} onSelect={select} />
+          <Inspector
+            view={v}
+            id={route.selected}
+            onSelect={select}
+            layers={snapshot.layers}
+          />
         ) : (
           <aside className="inspector">
             <p className="inspector__note">

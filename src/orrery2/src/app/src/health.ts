@@ -1,0 +1,26 @@
+import type { MapNode } from "@orrery/query";
+import type { Layer } from "./useSnapshot";
+
+// A unit's health as words, so status is never told by colour alone. No
+// check is "unknown", which is not the same as fine.
+export function healthWord(health: MapNode["health"]): string | null {
+  if (health === undefined) return null;
+  if (health === null) return "no check is about this";
+  const checks = `${health.checks} ${health.checks === 1 ? "check" : "checks"}`;
+  return `${health.status} · ${checks}${health.inferred ? ", matched by name" : ""}`;
+}
+
+export function ago(at: string, now: number = Date.now()): string {
+  const minutes = Math.max(0, Math.round((now - Date.parse(at)) / 60_000));
+  if (minutes < 120) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`;
+}
+
+// An observation with no age is a lie, so the age is said wherever health is.
+export function seenAgo(
+  layer: Extract<Layer, { kind: "health" }>,
+  now: number = Date.now(),
+): string {
+  return `doctor on ${layer.host} seen ${ago(layer.at, now)}${layer.complete ? "" : ", in a run that did not finish"}`;
+}
