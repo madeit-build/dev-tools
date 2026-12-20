@@ -9,8 +9,13 @@ import { useCallback, useEffect, useState, type JSX } from "react";
 import "@xyflow/react/dist/style.css";
 import { useGraph } from "./useGraph";
 import {
-  exportAnnotations, loadDrafts, mergeAnnotations, orphanedIds, saveDraft,
-  type Annotation, type AnnotationMap,
+  exportAnnotations,
+  loadDrafts,
+  mergeAnnotations,
+  orphanedIds,
+  saveDraft,
+  type Annotation,
+  type AnnotationMap,
 } from "./annotations";
 import { layoutGraph } from "./layout";
 import { parseHash, toHash, type View } from "./route";
@@ -47,10 +52,13 @@ export function App(): JSX.Element {
       });
   }, []);
 
-  const onAnnotate = useCallback((id: string, annotation: Annotation) => {
-    saveDraft(id, annotation);
-    setAnnotations(mergeAnnotations(committed, loadDrafts()));
-  }, [committed]);
+  const onAnnotate = useCallback(
+    (id: string, annotation: Annotation) => {
+      saveDraft(id, annotation);
+      setAnnotations(mergeAnnotations(committed, loadDrafts()));
+    },
+    [committed],
+  );
 
   const onExport = useCallback(() => {
     void navigator.clipboard.writeText(exportAnnotations(annotations));
@@ -74,22 +82,31 @@ export function App(): JSX.Element {
     layoutGraph(slice.nodes, slice.edges).then((positions) => {
       if (!live) return;
       const at = new Map(positions.map((p) => [p.id, p]));
-      setNodes(slice.nodes.map((n) => ({
-        id: n.id,
-        type: "orrery",
-        position: { x: at.get(n.id)?.x ?? 0, y: at.get(n.id)?.y ?? 0 },
-        data: {
-          node: n,
-          selected: n.id === view.selected,
-          annotated: n.id in annotations,
-        } satisfies OrreryNodeData,
-      })));
-      setEdges(slice.edges.map((e) => ({
-        id: e.id, source: e.from, target: e.to,
-        className: e.source === "inferred" ? "orrery-edge--inferred" : undefined,
-      })));
+      setNodes(
+        slice.nodes.map((n) => ({
+          id: n.id,
+          type: "orrery",
+          position: { x: at.get(n.id)?.x ?? 0, y: at.get(n.id)?.y ?? 0 },
+          data: {
+            node: n,
+            selected: n.id === view.selected,
+            annotated: n.id in annotations,
+          } satisfies OrreryNodeData,
+        })),
+      );
+      setEdges(
+        slice.edges.map((e) => ({
+          id: e.id,
+          source: e.from,
+          target: e.to,
+          className:
+            e.source === "inferred" ? "orrery-edge--inferred" : undefined,
+        })),
+      );
     });
-    return () => { live = false; };
+    return () => {
+      live = false;
+    };
   }, [graph, view, showJobs, annotations]);
 
   const onNodeClick = useCallback(
@@ -154,7 +171,9 @@ export function App(): JSX.Element {
             onClick={onExport}
             title={(() => {
               const orphans = orphanedIds(
-                annotations, new Set(graph.nodes.map((n) => n.id)));
+                annotations,
+                new Set(graph.nodes.map((n) => n.id)),
+              );
               return orphans.length
                 ? `copies annotations.json; ${orphans.length} annotated object(s) no longer in the graph ride along`
                 : "copy annotations.json to the clipboard, ready to commit";
@@ -195,10 +214,19 @@ export function App(): JSX.Element {
         </div>
         {selected && (
           <Inspector
-            node={selected} graph={graph} view={view} onNavigate={go}
+            node={selected}
+            graph={graph}
+            view={view}
+            onNavigate={go}
             annotation={annotations[selected.id] ?? null}
             annotationsReady={annotationsReady}
             onAnnotate={onAnnotate}
+          />
+        )}
+        {showLedger && (
+          <LedgerPanel
+            rows={graph.ledger}
+            onClose={() => setShowLedger(false)}
           />
         )}
       </div>

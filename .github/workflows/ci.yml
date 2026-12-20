@@ -1,0 +1,85 @@
+# The gate dev-tools did not have. Its only workflows published packages on
+# merge, so nothing ran a build, a test or a lint before one.
+name: ci
+
+# Push is main only. A bare `push` plus `pull_request` runs everything twice
+# for a branch with an open pull request, and the pull_request run tests the
+# merge result, which is the stricter of the two.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # Never on main: every commit that lands there is tested.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Every workspace package, through turbo: whatever declares a build, test
+  # or lint script is run, so a new package joins without an edit here.
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # The format check compares against the base branch.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # --continue, so one failing package does not hide the others.
+      - name: build and lint
+        run: pnpm turbo run build lint --continue
+
+      # One package at a time. Some tests hold a regex to a wall-clock budget
+      # to catch runaway backtracking, and forty tasks sharing a small runner
+      # tripled their times and failed them for no fault of their own.
+      - name: test
+        run: pnpm turbo run test --continue --concurrency=1
+
+      # Only what the pull request touched. The tree holds files from before
+      # the formatter was settled, and reformatting them all would republish
+      # every package for a whitespace change. After the build, because the
+      # formatter's own plugin is a workspace package.
+      - name: format, on changed files
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git diff --name-only --diff-filter=ACMR "$BASE"...HEAD > /tmp/changed
+          if [ ! -s /tmp/changed ]; then
+            echo "no files changed"
+            exit 0
+          fi
+          xargs -d '\n' pnpm exec prettier --check --ignore-unknown < /tmp/changed
+
+      # A build or a test that writes into the tree leaves a pull request
+      # that differs from what was reviewed.
+      - name: the tree is unchanged
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "the build or a test changed tracked files"
+            exit 1
+          fi
+
+  # Bash and Python, which turbo does not run. Found, never listed.
+  suites:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: bash .github/scripts/suites.sh
