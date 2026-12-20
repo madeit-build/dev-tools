@@ -23,10 +23,16 @@ describe("a unit's health, in words", () => {
   it("says how long ago a doctor looked", () => {
     const now = Date.parse("2026-12-20T04:00:00.000Z");
     expect(
-      seenAgo({ kind: "health", host: "vik", at: AT, complete: true }, now),
+      seenAgo(
+        { kind: "health", host: "vik", at: AT, complete: true, unread: 0 },
+        now,
+      ),
     ).toBe("doctor on vik seen 3 h ago");
     expect(
-      seenAgo({ kind: "health", host: "vik", at: AT, complete: false }, now),
+      seenAgo(
+        { kind: "health", host: "vik", at: AT, complete: false, unread: 0 },
+        now,
+      ),
     ).toBe("doctor on vik seen 3 h ago, in a run that did not finish");
   });
 });
@@ -64,12 +70,12 @@ describe("layers in snapshot.json", () => {
     expect(
       layersOf({
         layers: [
-          { kind: "health", host: "vik", at: AT, complete: true },
+          { kind: "health", host: "vik", at: AT, complete: true, unread: 0 },
           { kind: "notes", count: 2 },
         ],
       }),
     ).toEqual([
-      { kind: "health", host: "vik", at: AT, complete: true },
+      { kind: "health", host: "vik", at: AT, complete: true, unread: 0 },
       { kind: "notes", count: 2 },
     ]);
     expect(layersOf({})).toEqual([]);
@@ -80,7 +86,13 @@ describe("layers in snapshot.json", () => {
       layersOf({
         layers: [
           { kind: "health", host: 3, at: AT },
-          { kind: "health", host: "vik", at: "soon", complete: true },
+          {
+            kind: "health",
+            host: "vik",
+            at: "soon",
+            complete: true,
+            unread: 0,
+          },
           null,
           "x",
           { kind: "odd" },

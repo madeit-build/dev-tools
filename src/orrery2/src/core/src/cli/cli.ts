@@ -344,6 +344,16 @@ export async function run(world: World): Promise<number> {
     return 0;
   }
 
+  // A note is written to a file the person named. Refused before anything
+  // is read, so a missing flag never costs an evaluation.
+  const notes = notesPath(world, args);
+  if (args.command === "note" && notes === undefined) {
+    world.err(
+      "note needs --notes <file> or ORRERY_NOTES; orrery has no default place to write\n",
+    );
+    return 2;
+  }
+
   let snapshot = args.fresh ? null : await world.load(args.flake, args.rev);
   if (snapshot === null && args.fresh) {
     snapshot = await world.extract(args.flake);
@@ -358,16 +368,6 @@ export async function run(world: World): Promise<number> {
     return 1;
   }
 
-  // A note is written to a file the person named. Refused before anything
-  // is read, so a missing flag never costs an evaluation.
-  const notes = notesPath(world, args);
-  if (args.command === "note" && notes === undefined) {
-    world.err(
-      "note needs --notes <file> or ORRERY_NOTES; orrery has no default place to write\n",
-    );
-    return 2;
-  }
-
   const layered = await loadLayers(world, args, snapshot);
   const facts = [...snapshot.facts, ...layered.facts];
   const footer = (host: string | null): void => {
@@ -378,7 +378,7 @@ export async function run(world: World): Promise<number> {
       if (layer.kind !== "health" || (host !== null && layer.host !== host))
         continue;
       world.out(
-        `doctor on ${layer.host}, seen ${since(layer.at, world.now())} ago${layer.complete ? "" : ", in a run that did not finish"}\n`,
+        `doctor on ${layer.host}, seen ${since(layer.at, world.now())} ago${layer.complete ? "" : ", in a run that did not finish"}${layer.unread === 0 ? "" : `, with ${count(layer.unread, "row")} it could not read`}\n`,
       );
     }
   };
@@ -438,9 +438,18 @@ export async function run(world: World): Promise<number> {
 
   const subject = found[0]!;
   if (args.command === "note") {
+    // A hand-edited file may end without a newline, and a line glued to
+    // the last one would lose both notes.
+    const held = (await world.read(notes!))?.text ?? "";
+    const line = noteLine(
+      subject,
+      args.text,
+      world.user(),
+      world.now().toISOString(),
+    );
     await world.append(
       notes!,
-      noteLine(subject, args.text, world.user(), world.now().toISOString()),
+      held === "" || held.endsWith("\n") ? line : `\n${line}`,
     );
     world.out(`noted on ${named(subject)}, in ${notes!}\n`);
     return 0;

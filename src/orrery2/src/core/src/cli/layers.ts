@@ -1,4 +1,4 @@
-import { hostId, type Fact } from "../facts";
+import { hostId, printable, type Fact } from "../facts";
 import type { Snapshot } from "../extract/extract";
 import { inferChecks, readNotes, readSink } from "../observe";
 import { defined, view } from "../query";
@@ -6,7 +6,13 @@ import { defined, view } from "../query";
 // What was laid over the snapshot for this answer, and how old each is. An
 // observation with no age is a lie, so the age travels with the answer.
 export type Layer =
-  | { kind: "health"; host: string; at: string; complete: boolean }
+  | {
+      kind: "health";
+      host: string;
+      at: string;
+      complete: boolean;
+      unread: number;
+    }
   | { kind: "notes"; count: number };
 
 export interface Sources {
@@ -37,7 +43,7 @@ export function sinkPaths(
   for (const spec of [...fromEnv, ...sources.health]) {
     const equals = spec.indexOf("=");
     if (equals <= 0 || equals === spec.length - 1) {
-      reader.err(`skipped: --health ${spec} is not host=file\n`);
+      reader.err(`skipped: --health ${printable(spec)} is not host=file\n`);
       continue;
     }
     paths.set(spec.slice(0, equals).trim(), spec.slice(equals + 1).trim());
@@ -59,13 +65,15 @@ export async function loadLayers(
   for (const [host, path] of sinkPaths(reader, sources)) {
     if (!defined(declared, hostId(host))) {
       reader.err(
-        `skipped: health for ${host}: no host by that name in this snapshot\n`,
+        `skipped: health for ${printable(host)}: no host by that name in this snapshot\n`,
       );
       continue;
     }
     const file = await reader.read(path);
     if (file === null) {
-      reader.err(`skipped: health for ${host}: cannot read ${path}\n`);
+      reader.err(
+        `skipped: health for ${host}: cannot read ${printable(path)}\n`,
+      );
       continue;
     }
     const at = file.modified.toISOString();
@@ -80,7 +88,8 @@ export async function loadLayers(
       kind: "health",
       host,
       at,
-      complete: !seen.facts.some((fact) => fact.predicate === "skipped"),
+      complete: seen.complete,
+      unread: seen.unread,
     });
   }
 
@@ -135,7 +144,7 @@ export async function observerLines(
     const checks = seen.facts.filter(
       (fact) => fact.predicate === "health",
     ).length;
-    const finished = !seen.facts.some((fact) => fact.predicate === "skipped");
+    const finished = seen.complete;
     const unread =
       seen.problems.length === 0
         ? ""

@@ -4,7 +4,13 @@ import { checkFact, type Fact } from "@orrery/facts";
 // What was laid over the declared facts when the file was written, and how
 // old each is.
 export type Layer =
-  | { kind: "health"; host: string; at: string; complete: boolean }
+  | {
+      kind: "health";
+      host: string;
+      at: string;
+      complete: boolean;
+      unread: number;
+    }
   | { kind: "notes"; count: number };
 
 // Only what is exactly a layer. Their text is printed in the header.
@@ -12,7 +18,7 @@ function layersOf(given: unknown): Layer[] {
   if (!Array.isArray(given)) return [];
   return given.flatMap((layer: unknown): Layer[] => {
     if (layer === null || typeof layer !== "object") return [];
-    const { kind, host, at, complete, count } = layer as Record<
+    const { kind, host, at, complete, count, unread } = layer as Record<
       string,
       unknown
     >;
@@ -24,7 +30,15 @@ function layersOf(given: unknown): Layer[] {
       || Number.isNaN(Date.parse(at))
     )
       return [];
-    return [{ kind, host, at, complete: complete === true }];
+    return [
+      {
+        kind,
+        host,
+        at,
+        complete: complete === true,
+        unread: typeof unread === "number" && unread > 0 ? unread : 0,
+      },
+    ];
   });
 }
 

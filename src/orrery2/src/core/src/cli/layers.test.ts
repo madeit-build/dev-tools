@@ -176,6 +176,7 @@ describe("why-red", () => {
         host: "vik",
         at: "2026-12-20T00:10:00.000Z",
         complete: true,
+        unread: 0,
       },
     ]);
   });
@@ -297,6 +298,7 @@ describe("export", () => {
         host: "vik",
         at: "2026-12-20T00:10:00.000Z",
         complete: true,
+        unread: 0,
       },
     ]);
     expect(

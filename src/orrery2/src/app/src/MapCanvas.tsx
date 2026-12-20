@@ -13,7 +13,7 @@ import { useEffect, useState, type JSX } from "react";
 import type { Id } from "@orrery/facts";
 import type { FleetMap, MapNode, Strength } from "@orrery/query";
 import { layoutMap, NODE_HEIGHT, NODE_WIDTH } from "./layout";
-import { healthWord } from "./health";
+import { wordsOn } from "./health";
 import type { Role } from "./roles";
 
 interface UnitData extends Record<string, unknown> {
@@ -32,13 +32,8 @@ const TAG: Record<Role, string | null> = {
 
 // A word and a shape, never colour alone: an undefined unit is hatched and
 // says so, a module is boxed differently from a unit.
-// A role's word does not get to hide that a unit is undefined: the hatching
-// alone would then be the only thing saying so.
-function tagged(node: MapNode, role: Role | null): string {
-  const tag = role ? TAG[role] : null;
-  if (tag === null) return healthWord(node.health) ?? node.detail ?? node.kind;
-  return node.defined ? tag : `${tag}; not defined in this flake`;
-}
+const tagged = (node: MapNode, role: Role | null): string =>
+  wordsOn(node, role ? TAG[role] : null);
 
 function UnitNode({ data }: NodeProps): JSX.Element {
   const { node, role, aside } = data as UnitData;

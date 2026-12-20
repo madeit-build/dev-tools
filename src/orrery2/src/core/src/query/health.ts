@@ -1,4 +1,5 @@
 import { hostId, parseId, type Fact, type Id } from "../facts";
+import { NO_CHECKS } from "../observe/doctor";
 import { defined, type Answer, type View } from "./view";
 import { needs } from "./walk";
 
@@ -81,18 +82,28 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
   const checks = [...new Set(onHost(v, host, "check"))].filter(
     (check) => healthFact(v, check) !== undefined,
   );
+  const skipped = (v.about.get(hostId(host)) ?? []).filter((fact) => fact.predicate === "skipped")
+                                                   .map((fact) => String(fact.object));
+  const incomplete = skipped.filter((what) => what !== `doctor: ${NO_CHECKS}`)
+                            .map((what) => `incomplete: ${what}`);
   if (checks.length === 0) {
+    // A run with nothing in it is not the same as no run at all.
+    const loaded = skipped.some((what) => what.startsWith("doctor: "));
     return {
       rows: [],
       because: [],
-      notes: [
-        `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>`,
-      ],
+      notes: loaded
+        ? [
+            `the doctor run loaded for ${host} holds no checks`,
+            ...incomplete.filter((note) =>
+              note.startsWith("incomplete: doctor: "),
+            ),
+          ]
+        : [
+            `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>`,
+          ],
     };
   }
-  const incomplete = (v.about.get(hostId(host)) ?? [])
-    .filter((fact) => fact.predicate === "skipped")
-    .map((fact) => `incomplete: ${String(fact.object)}`);
 
   const because: Fact[] = [];
   const reach = new Map<Id, Set<Id>>();
@@ -109,9 +120,16 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
   // a hard requirement that was down would have taken it down too. Nothing
   // cleared this way is offered as what the red checks share.
   const cleared = new Set<Id>();
-  for (const unit of onHost(v, host, "unit")) {
-    if (healthOf(v, unit).status === "ok")
-      for (const needed of reachOf(unit)) cleared.add(needed);
+  const units = onHost(v, host, "unit");
+  // Unless its own checks say otherwise: one passing check on a dependent,
+  // itself matched by name, does not outrank a red one on the dependency.
+  const itselfRed = new Set(
+    units.filter((unit) => (healthOf(v, unit).status ?? "ok") !== "ok"),
+  );
+  for (const unit of units) {
+    if (healthOf(v, unit).status !== "ok") continue;
+    for (const needed of reachOf(unit))
+      if (!itselfRed.has(needed)) cleared.add(needed);
   }
 
   const red: (RedCheck & { reaches: Set<Id> })[] = [];
@@ -222,5 +240,15 @@ export function dark(v: View, host: string): Answer<{ unit: Id }> {
     )
     .sort(byId)
     .map((unit) => ({ unit }));
-  return { rows, because: [], notes: [] };
+  // With no run loaded every unit is unwatched, which says nothing.
+  const watched = onHost(v, host, "check").length > 0;
+  return {
+    rows,
+    because: [],
+    notes: watched
+      ? []
+      : [
+          `no doctor run for ${host} is loaded, so no unit here has a check about it`,
+        ],
+  };
 }

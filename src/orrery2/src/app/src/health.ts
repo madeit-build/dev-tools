@@ -22,5 +22,19 @@ export function seenAgo(
   layer: Extract<Layer, { kind: "health" }>,
   now: number = Date.now(),
 ): string {
-  return `doctor on ${layer.host} seen ${ago(layer.at, now)}${layer.complete ? "" : ", in a run that did not finish"}`;
+  const unread =
+    layer.unread === 0
+      ? ""
+      : `, with ${layer.unread} ${layer.unread === 1 ? "row" : "rows"} it could not read`;
+  return `doctor on ${layer.host} seen ${ago(layer.at, now)}${layer.complete ? "" : ", in a run that did not finish"}${unread}`;
+}
+
+// The words on a unit. A part in the selection's story does not get to hide
+// its health, or that it is undefined: colour and hatching alone would then
+// be the only things saying so.
+export function wordsOn(node: MapNode, tag: string | null): string {
+  const health = healthWord(node.health);
+  if (tag === null) return health ?? node.detail ?? node.kind;
+  if (!node.defined) return `${tag}; not defined in this flake`;
+  return health === null ? tag : `${tag} · ${health}`;
 }
