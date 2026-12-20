@@ -34,9 +34,12 @@ while read -r command package entry; do
   # nothing that was not.
   for shipped in "$out/tools/$command/node_modules/.pnpm"/*/; do
     name="$(basename "$shipped")"
-    case "$name" in node_modules | *@file+*) continue ;; esac
-    # "@scope+name@1.2.3_peer@4" is "@scope/name@1.2.3" in the lockfile.
+    # "@scope+name@1.2.3_peer@4" is "@scope/name@1.2.3" in the lockfile. The
+    # peer suffix comes off first, so only the package's own version decides
+    # whether it is one of this workspace's and exempt.
+    [ "$name" = node_modules ] && continue
     key="${name%%_*}"
+    case "$key" in *@file+src+*) continue ;; esac
     case "$key" in @*) key="${key/+//}" ;; esac
     if ! grep -qE "^  '?${key//./\\.}'?:" "$repo/pnpm-lock.yaml"; then
       echo "$command ships $key, which pnpm-lock.yaml does not name" >&2

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { DEFAULT_RULES, REDACTED, scrub, scrubbed, type ScrubRule } from "./scrub.ts";
+import {
+  DEFAULT_RULES,
+  REDACTED,
+  scrub,
+  scrubbed,
+  type ScrubRule,
+} from "./scrub.ts";
 
 interface ScrubCase {
   readonly label: string;
@@ -15,7 +21,10 @@ interface ScrubCase {
 
 // The contract. A port to another language is done when it passes these.
 const cases: ScrubCase[] = JSON.parse(
-  fs.readFileSync(new URL("../../schema/scrub-cases.json", import.meta.url), "utf8"),
+  fs.readFileSync(
+    new URL("../../schema/scrub-cases.json", import.meta.url),
+    "utf8",
+  ),
 );
 const textOf = (testCase: ScrubCase): string => testCase.parts.join("");
 const redactCases = cases.filter((testCase) => testCase.expect === "redact");
@@ -48,7 +57,9 @@ describe("the shared cases", () => {
 
   it("names a default rule in every redact case, and every default rule has a case", () => {
     const named = new Set(redactCases.map((testCase) => testCase.rule));
-    expect([...named].sort()).toEqual(DEFAULT_RULES.map((rule) => rule.name).sort());
+    expect([...named].sort()).toEqual(
+      DEFAULT_RULES.map((rule) => rule.name).sort(),
+    );
   });
 
   it("gives the same text when run over its own output", () => {
@@ -61,7 +72,8 @@ describe("the shared cases", () => {
 
 describe("scrub", () => {
   it("returns what scrubbed returns as text", () => {
-    const text = "PASSWORD=hunter2 and sha 0123456789abcdef0123456789abcdef01234567";
+    const text =
+      "PASSWORD=hunter2 and sha 0123456789abcdef0123456789abcdef01234567";
     expect(scrub(text)).toBe(scrubbed(text).text);
     expect(scrub(text)).toBe(`PASSWORD=${REDACTED} and sha ${REDACTED}`);
   });
@@ -77,7 +89,8 @@ describe("scrub", () => {
 
 describe("scrubbed, the evidence", () => {
   it("counts each rule that changed the text, by name", () => {
-    const text = "PASSWORD=a1 TOKEN=b2 sha 0123456789abcdef0123456789abcdef01234567";
+    const text =
+      "PASSWORD=a1 TOKEN=b2 sha 0123456789abcdef0123456789abcdef01234567";
     expect(scrubbed(text).hits).toEqual({ "labelled-value": 2, "long-hex": 1 });
   });
 
@@ -108,8 +121,14 @@ describe("rules are the caller's to change", () => {
 
   it("takes a caller's own rule beside the defaults", () => {
     const ticket: ScrubRule = { name: "ticket", pattern: /\bTICKET-\d+\b/g };
-    const result = scrubbed("see TICKET-42 and TICKET-7", [...DEFAULT_RULES, ticket]);
-    expect(result).toEqual({ text: `see ${REDACTED} and ${REDACTED}`, hits: { ticket: 2 } });
+    const result = scrubbed("see TICKET-42 and TICKET-7", [
+      ...DEFAULT_RULES,
+      ticket,
+    ]);
+    expect(result).toEqual({
+      text: `see ${REDACTED} and ${REDACTED}`,
+      hits: { ticket: 2 },
+    });
   });
 
   it("lets a rule decide what replaces its match", () => {
@@ -118,7 +137,10 @@ describe("rules are the caller's to change", () => {
       pattern: /\bid-(\d+)\b/g,
       replace: (_match, digits) => `id-${"#".repeat((digits ?? "").length)}`,
     };
-    expect(scrubbed("id-12345", [half])).toEqual({ text: "id-#####", hits: { half: 1 } });
+    expect(scrubbed("id-12345", [half])).toEqual({
+      text: "id-#####",
+      hits: { half: 1 },
+    });
   });
 
   it("refuses a pattern that is not global, which would redact only the first match", () => {
@@ -129,7 +151,10 @@ describe("rules are the caller's to change", () => {
   });
 
   it("with no rules, changes nothing", () => {
-    expect(scrubbed("PASSWORD=hunter2", [])).toEqual({ text: "PASSWORD=hunter2", hits: {} });
+    expect(scrubbed("PASSWORD=hunter2", [])).toEqual({
+      text: "PASSWORD=hunter2",
+      hits: {},
+    });
   });
 });
 
@@ -142,7 +167,10 @@ describe("hostile input", () => {
     ["a label and a run of separators", `token${"=".repeat(100_000)}`],
     ["labels that each open a quote", 'token="'.repeat(15_000)],
     ["one open quote and a long tail", `password="${"x ".repeat(50_000)}`],
-    ["many labels, one far quote", `${"token=' ".repeat(10_000)}${"y".repeat(50_000)}`],
+    [
+      "many labels, one far quote",
+      `${"token=' ".repeat(10_000)}${"y".repeat(50_000)}`,
+    ],
     ["scheme openers", "a://".repeat(25_000)],
     ["userinfo with no host", `https://${"u:".repeat(50_000)}`],
     ["PEM openers with no end", "-----BEGIN PRIVATE KEY-----".repeat(4_000)],
@@ -162,13 +190,34 @@ describe("hostile input", () => {
     ["curl flags that end in u, no colon", "curl -su x ".repeat(9_000)],
     ["curl -u and a run of escapes", `curl -u "a:${"\\\\".repeat(40_000)}`],
     ["curl -u and a run of quotes", `curl -u a:${"\"'".repeat(30_000)}`],
-    ["curl -u and quoted users with no colon", `curl -u ${'"a"'.repeat(30_000)}`],
-    ["curl -u and plain user characters with no colon", `curl -u ${"a".repeat(100_000)}`],
-    ["curl -u and a run of backslashes with no colon", `curl -u ${"\\\\a".repeat(40_000)}`],
-    ["curl commands, each with a long user and no colon", `curl -u ${"a".repeat(300)} `.repeat(300)],
-    ["authorization and a run of quoted parameters", `Authorization: Token ${'a="b",'.repeat(15_000)}`],
-    ["cookie labels with an equals sign and no value", "cookie=".repeat(14_000)],
-    ["a credential label and a long open bracket", `secret={${"a ".repeat(50_000)}`],
+    [
+      "curl -u and quoted users with no colon",
+      `curl -u ${'"a"'.repeat(30_000)}`,
+    ],
+    [
+      "curl -u and plain user characters with no colon",
+      `curl -u ${"a".repeat(100_000)}`,
+    ],
+    [
+      "curl -u and a run of backslashes with no colon",
+      `curl -u ${"\\\\a".repeat(40_000)}`,
+    ],
+    [
+      "curl commands, each with a long user and no colon",
+      `curl -u ${"a".repeat(300)} `.repeat(300),
+    ],
+    [
+      "authorization and a run of quoted parameters",
+      `Authorization: Token ${'a="b",'.repeat(15_000)}`,
+    ],
+    [
+      "cookie labels with an equals sign and no value",
+      "cookie=".repeat(14_000),
+    ],
+    [
+      "a credential label and a long open bracket",
+      `secret={${"a ".repeat(50_000)}`,
+    ],
     ["flags with underscores and no value", "--db_password_".repeat(7_000)],
     ["curl and user flags with no colon", "curl -u x ".repeat(10_000)],
     ["password flags with no value", "--password ".repeat(9_000)],
@@ -182,9 +231,15 @@ describe("hostile input", () => {
   ];
   for (const [label, text] of hostile) {
     it(`stays fast on ${label}`, () => {
-      const started = performance.now();
-      scrub(text);
-      expect(performance.now() - started).toBeLessThan(200);
+      // The fastest of three. A regex that backtracks without end is slow
+      // every time, and a runner sharing its cores is slow only sometimes:
+      // one run could not tell the two apart, and failed for the second.
+      const times = [0, 1, 2].map(() => {
+        const started = performance.now();
+        scrub(text);
+        return performance.now() - started;
+      });
+      expect(Math.min(...times)).toBeLessThan(200);
     });
   }
 });
