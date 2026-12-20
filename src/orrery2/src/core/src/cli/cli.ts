@@ -12,6 +12,7 @@ import {
 import { extract, type Snapshot } from "../extract/extract";
 import { noteLine } from "../observe";
 import {
+  compare,
   dark,
   needs,
   resolve,
@@ -21,6 +22,7 @@ import {
   where,
   whyRed,
   type Answer,
+  type Change,
   type RedGroup,
   type View,
 } from "../query";
@@ -34,13 +36,15 @@ type Query = (typeof QUERIES)[number];
 // Asked of a host, not of a unit.
 const HOST_QUERIES = ["why-red", "dark"] as const;
 type HostQuery = (typeof HOST_QUERIES)[number];
-type Command = Query | HostQuery | "snapshot" | "export" | "note";
+type Command = Query | HostQuery | "snapshot" | "export" | "note" | "diff";
 
 export interface Args {
   command: Command;
   subject: string;
   flake: string;
   rev: string | undefined;
+  // For diff: the one host to compare.
+  host: string | undefined;
   out: string | undefined;
   // One "host=file" for each doctor sink to lay over the snapshot.
   health: string[];
@@ -58,6 +62,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
        orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
        orrery2 note <thing> <words...> --notes <file>
+       orrery2 diff <rev> [--rev <rev>] [--host <host>]
 
   stops   what goes down with a unit, through requires, binds-to and part-of
   needs   what a unit goes down with: the units it requires, is bound to or is part of
@@ -66,6 +71,8 @@ const USAGE = `usage: orrery2 snapshot <flake>
   why-red a host's failing checks, grouped under the nearest unit they all need
   dark    units no check is about and no note mentions
   note    append what you know about a thing to the notes file
+  diff    what switching from the snapshot at <rev> to the newest one (or the
+          one --rev names) would restart, reload, stop, and take down with it
 
   --health lays a doctor run over the snapshot (a file 'box-doctor --sink' wrote),
   and --notes a notes file. ORRERY_HEALTH (host=file,host=file) and ORRERY_NOTES
@@ -73,7 +80,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
 
   <thing> is a unit as host/name (".service" may be left off), or a host.`;
 
-const VALUED = ["flake", "rev", "out", "notes"] as const;
+const VALUED = ["flake", "rev", "out", "notes", "host"] as const;
 const SWITCHES = ["json", "because", "fresh"] as const;
 
 // The parsed command line, or what is wrong with it.
@@ -83,6 +90,7 @@ export function parseArgs(argv: string[]): Args | string {
     subject: "",
     flake: ".",
     rev: undefined,
+    host: undefined,
     out: undefined,
     health: [],
     notes: undefined,
@@ -135,6 +143,10 @@ export function parseArgs(argv: string[]): Args | string {
     return `${printable(command)} takes one thing to ask about, and got ${extra.length + 1}`;
   if (command === "snapshot")
     return { ...args, command, flake: subject ?? args.flake };
+  if (command === "diff") {
+    if (subject === undefined) return "diff needs the revision to compare from";
+    return { ...args, command, subject };
+  }
   if (command === "export") {
     if (args.out === undefined) return "export needs --out <directory>";
     return { ...args, command, flake: subject ?? args.flake };
@@ -218,6 +230,40 @@ function redText(host: string, rows: RedGroup[]): string {
     return `\n  ${heading}\n${lines.join("")}`;
   });
   return `${host}: ${count(checks, "check")} failing or warning, in ${count(rows.length, "group")}\n${groups.join("")}\n`;
+}
+
+// One host's changes as lines a person scans: what each unit does, and for
+// one that goes with another, with what and whether it comes back.
+function diffText(rows: Change[]): string {
+  const hosts = new Map<string, Change[]>();
+  for (const row of rows) {
+    const host = parseId(row.unit).host ?? "";
+    hosts.set(host, [...(hosts.get(host) ?? []), row]);
+  }
+  return [...hosts]
+    .map(([host, changes]) => {
+      const own = changes.filter((row) => row.through === null).length;
+      const carried = changes.length - own;
+      const more =
+        carried === 0
+          ? ""
+          : `, ${carried} more ${carried === 1 ? "goes" : "go"} with ${own === 1 ? "it" : "them"}`;
+      const lines = changes.map((row) => {
+        if (row.through === null) return [bare(row.unit), row.effect];
+        const after =
+          row.effect === "restarts with it"
+            ? ""
+            : row.comesBack
+              ? ", then starts again"
+              : ", and nothing starts it again";
+        return [
+          bare(row.unit),
+          `${row.effect} (${row.via} ${bare(row.through)})${after}`,
+        ];
+      });
+      return `${host}: ${count(own, "unit changes", "units change")}${more}\n${table(lines)}`;
+    })
+    .join("\n");
 }
 
 const HOST_ANSWERS: Record<
@@ -366,6 +412,41 @@ export async function run(world: World): Promise<number> {
         : `no snapshot of ${flake} at ${args.rev}. Check that revision out and run: orrery2 snapshot ${flake}\n`,
     );
     return 1;
+  }
+
+  if (args.command === "diff") {
+    const from = await world.load(args.flake, args.subject);
+    if (from === null) {
+      world.err(
+        `no snapshot of ${flake} at ${printable(args.subject)}. Check that revision out and run: orrery2 snapshot ${flake}\n`,
+      );
+      return 1;
+    }
+    const same = from.rev === snapshot.rev;
+    const answer = same
+      ? {
+          rows: [],
+          because: [],
+          notes: [
+            `${shortRev(from)} is the snapshot being compared to, so there is nothing to compare`,
+          ],
+        }
+      : compare(view(from.facts), view(snapshot.facts), args.host);
+    if (args.json) {
+      world.out(
+        `${JSON.stringify({ query: "diff", ...answer, from: { rev: from.rev, dirty: from.dirty, at: from.at }, snapshot: { rev: snapshot.rev, dirty: snapshot.dirty, at: snapshot.at } }, null, 2)}\n`,
+      );
+      return 0;
+    }
+    const text = diffText(answer.rows);
+    world.out(text === "" ? "" : `${text}\n`);
+    for (const note of answer.notes) world.out(`${printable(note)}\n`);
+    if (args.because)
+      world.out(`because:\n${answer.because.map(sourced).join("")}`);
+    world.out(
+      `from snapshot ${shortRev(from)} to snapshot ${shortRev(snapshot)}, ${age(snapshot, world.now())}\n`,
+    );
+    return 0;
   }
 
   const layered = await loadLayers(world, args, snapshot);

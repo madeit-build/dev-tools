@@ -13,6 +13,20 @@ interface Header {
   facts: number;
 }
 
+// Which flake this is, whatever revision or branch of it was asked for:
+// snapshots of one flake sit side by side so one can be compared to another.
+// A path is resolved, since "." means a different flake in each directory. A
+// URL is not, and loses the two parameters that pick a moment in it.
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+function identity(flakeRef: string): string {
+  if (!SCHEME.test(flakeRef)) return resolve(flakeRef);
+  const [base = "", query = ""] = flakeRef.split("?");
+  const kept = query.split("&")
+                    .filter((pair) => pair !== "" && !/^(rev|ref)=/.test(pair))
+                    .sort();
+  return kept.length === 0 ? base : `${base}?${kept.join("&")}`;
+}
+
 // A snapshot is a projection of an evaluated system config, so it is treated
 // as secrets-adjacent: under the user's state directory, keyed by a hash of
 // the flake's path, and never inside the flake it describes.
@@ -33,7 +47,7 @@ export function stateDir(
     throw new Error(
       `orrery keeps snapshots under an absolute path, and the state directory is ${base}`,
     );
-  const key = createHash("sha256").update(resolve(flakeRef))
+  const key = createHash("sha256").update(identity(flakeRef))
                                   .digest("hex")
                                   .slice(0, 16);
   return join(base, "orrery", key);
@@ -119,8 +133,18 @@ export async function loadSnapshot(
   } catch {
     return null;
   }
-  if (rev !== undefined)
-    return names.includes(`${rev}.jsonl`) ? read(fileOf(dir, rev)) : null;
+  if (rev !== undefined) {
+    if (names.includes(`${rev}.jsonl`)) return read(fileOf(dir, rev));
+    // People name a revision by how it starts. Four characters is git's own
+    // floor for an abbreviation.
+    const begun =
+      rev.length < 4 ? [] : names.filter((name) => name.startsWith(rev));
+    if (begun.length > 1)
+      throw new Error(
+        `${rev} begins ${begun.length} snapshots; give more of it`,
+      );
+    return begun.length === 1 ? read(join(dir, begun[0]!)) : null;
+  }
   const readable: Snapshot[] = [];
   for (const name of names) {
     try {

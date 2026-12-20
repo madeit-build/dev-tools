@@ -57,7 +57,7 @@ export from `query/index.ts`.
 **Interfaces:**
 
 - Produces: `compare(before: View, after: View, host?: string):
-  Answer<Change>`, where
+Answer<Change>`, where
 
   ```ts
   type Effect =
