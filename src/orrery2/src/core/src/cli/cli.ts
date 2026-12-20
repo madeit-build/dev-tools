@@ -202,7 +202,7 @@ function redText(host: string, rows: RedGroup[]): string {
   const groups = rows.map((row) => {
     const heading =
       row.shared === null
-        ? "about no unit orrery could match by name"
+        ? `${row.section ?? "a section"}, a doctor section; orrery matched no unit by name`
         : row.sharedStatus === null
           ? `${bare(row.shared)}, which no check is about`
           : `${bare(row.shared)}, whose own checks say ${row.sharedStatus}`;

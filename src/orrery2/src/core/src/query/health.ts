@@ -41,6 +41,9 @@ export interface RedCheck {
 export interface RedGroup {
   // What every check in the group needs, or null for checks about no unit.
   shared: Id | null;
+  // For checks about no unit: the doctor's own section, which is its
+  // grouping and not a guess of ours. Null when there is a shared unit.
+  section: string | null;
   // What the shared unit's own checks say, when it has any.
   sharedStatus: Status | null;
   checks: RedCheck[];
@@ -74,6 +77,14 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
     return set;
   };
 
+  // A unit whose checks all pass is standing, and so is everything it needs:
+  // a hard requirement that was down would have taken it down too. Nothing
+  // cleared this way is offered as what the red checks share.
+  const cleared = new Set<Id>();
+  for (const unit of onHost(v, host, "unit")) {
+    if (healthOf(v, unit).status === "ok") for (const needed of reachOf(unit)) cleared.add(needed);
+  }
+
   const red: (RedCheck & { reaches: Set<Id> })[] = [];
   for (const check of checks.sort(byId)) {
     const seen = healthFact(v, check) as Fact;
@@ -81,7 +92,8 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
     const links = (v.about.get(check) ?? []).filter((fact) => fact.predicate === "checks");
     const about = links.map((fact) => fact.object as Id).sort(byId);
     because.push(seen, ...links);
-    red.push({ check, status: seen.object as Status, about, reaches: new Set(about.flatMap((unit) => [...reachOf(unit)])) });
+    const needed = about.flatMap((unit) => [...reachOf(unit)]).filter((unit) => !cleared.has(unit));
+    red.push({ check, status: seen.object as Status, about, reaches: new Set([...about, ...needed]) });
   }
   if (red.length === 0) return { rows: [], because: [], notes: [`nothing is failing or warning on ${host} in this run`, ...incomplete] };
 
@@ -99,17 +111,26 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
     for (const row of grouped) {
       for (const unit of row.about) if (unit !== shared) because.push(...needs(v, unit).because);
     }
-    rows.push({ shared, sharedStatus: healthOf(v, shared).status, checks: grouped.map(({ check, status, about }) => ({ check, status, about })) });
+    rows.push({ shared, section: null, sharedStatus: healthOf(v, shared).status, checks: grouped.map(({ check, status, about }) => ({ check, status, about })) });
     left = left.filter((row) => !row.reaches.has(shared));
   }
-  const aboutNothing = red.filter((row) => row.about.length === 0);
-  if (aboutNothing.length > 0) {
-    rows.push({ shared: null, sharedStatus: null, checks: aboutNothing.map(({ check, status, about }) => ({ check, status, about })) });
+  const bySection = new Map<string, RedCheck[]>();
+  for (const { check, status, about } of red) {
+    if (about.length > 0) continue;
+    const name = parseId(check).name;
+    const section = name.slice(0, name.indexOf("/"));
+    bySection.set(section, [...(bySection.get(section) ?? []), { check, status, about }]);
   }
+  const unmatched = [...bySection].sort(([a, left], [b, right]) => right.length - left.length || byId(a, b));
+  for (const [section, grouped] of unmatched) rows.push({ shared: null, section, sharedStatus: null, checks: grouped });
   return {
     rows,
     because: [...new Set(because)],
-    notes: ["a shared dependency is where to look first, not a diagnosis; which unit a check is about is matched by name", ...incomplete],
+    notes: [
+      "a shared dependency is where to look first, not a diagnosis; which unit a check is about is matched by name",
+      "a dependency that a passing check also rests on is not offered as shared",
+      ...incomplete,
+    ],
   };
 }
 

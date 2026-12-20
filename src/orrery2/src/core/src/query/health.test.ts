@@ -46,7 +46,7 @@ describe("why a host is red", () => {
       "bus\tbus-drain lag\tfail", "fleet\tfleet-subscribe is active\tfail", "net\ttriage is active\twarn", "web\tcaddy config\tok",
     ]), "vik");
     expect(answer.rows).toEqual([{
-      shared: u("bus-schema"), sharedStatus: null,
+      shared: u("bus-schema"), section: null, sharedStatus: null,
       checks: [
         { check: checkId("vik", "bus", "bus-drain lag"), status: "fail", about: [u("bus-drain")] },
         { check: checkId("vik", "fleet", "fleet-subscribe is active"), status: "fail", about: [u("fleet-subscribe")] },
@@ -64,15 +64,35 @@ describe("why a host is red", () => {
     ]);
   });
 
+  it("does not blame a dependency that a passing check also rests on", () => {
+    // On vik's real run two red checks shared Postgres, and so did forty green ones.
+    const answer = whyRed(withSink([
+      "bus\tbus-drain lag\tfail", "fleet\tfleet-subscribe is active\tfail", "net\ttriage is active\tok",
+    ]), "vik");
+    expect(answer.rows.map((row) => [row.shared, row.checks.length])).toEqual([[u("bus-drain"), 1], [u("fleet-subscribe"), 1]]);
+    expect(answer.notes).toContain("a dependency that a passing check also rests on is not offered as shared");
+  });
+
+  it("still names a unit whose own checks are mixed", () => {
+    const answer = whyRed(withSink(["bus\tbus-drain lag\tfail", "bus\tbus-drain is active\tok"]), "vik");
+    expect(answer.rows.map((row) => row.shared)).toEqual([u("bus-drain")]);
+  });
+
   it("does not follow a relation that carries no stop", () => {
     const answer = whyRed(withSink(["a\tgrafana renders\tfail", "b\tcaddy config\tfail"]), "vik");
     expect(answer.rows.map((row) => row.shared)).toEqual([u("caddy"), u("grafana")]);
   });
 
-  it("keeps a failing check that is about no unit we know, last", () => {
-    const answer = whyRed(withSink(["gpu\ttemperature under limit\tfail", "bus\tbus-drain lag\tfail"]), "vik");
+  it("keeps failing checks about no unit we know, last, under the doctor's own sections", () => {
+    const answer = whyRed(withSink([
+      "gpu\ttemperature under limit\tfail", "bus\tbus-drain lag\tfail", "shadow\tmoments degraded\twarn",
+      "shadow\tdecisions endpoint\tfail", "gpu\tfan spins\tok",
+    ]), "vik");
+    expect(answer.rows.map((row) => [row.shared, row.section, row.checks.length])).toEqual([
+      [u("bus-drain"), null, 1], [null, "shadow", 2], [null, "gpu", 1],
+    ]);
     expect(answer.rows.at(-1)).toEqual({
-      shared: null, sharedStatus: null,
+      shared: null, section: "gpu", sharedStatus: null,
       checks: [{ check: checkId("vik", "gpu", "temperature under limit"), status: "fail", about: [] }],
     });
   });

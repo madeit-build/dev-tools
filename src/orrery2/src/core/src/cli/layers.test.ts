@@ -62,9 +62,10 @@ describe("why-red", () => {
         "\n  bus-schema.service, which no check is about\n" +
         "    fail  bus / bus-drain lag                  about bus-drain.service\n" +
         "    fail  fleet / fleet-subscribe is active    about fleet-subscribe.service\n" +
-        "\n  about no unit orrery could match by name\n" +
+        "\n  gpu, a doctor section; orrery matched no unit by name\n" +
         "    warn  gpu / temperature\n" +
         "\na shared dependency is where to look first, not a diagnosis; which unit a check is about is matched by name\n" +
+        "a dependency that a passing check also rests on is not offered as shared\n" +
         "snapshot abc1234, 10 minutes old\n" +
         "doctor on vik, seen 60 minutes ago\n",
     );

@@ -3,7 +3,11 @@ import type { View } from "../query";
 
 // Shorter than this and a name is a common word: "net", "gpu", "ssh".
 const SHORTEST_BASE = 4;
+// A label is prose: "the embedder's last run". A name is "hippocampus-embedder".
+// Both come apart into the same kind of word.
 const words = (text: string): string[] =>
+  text.toLowerCase().replace(/'s\b/g, "").split(/[^a-z0-9]+/).filter(Boolean);
+const names = (text: string): string[] =>
   text.toLowerCase().split(/[^a-z0-9@._-]+/).map((word) => word.replace(/^[.]+|[.]+$/g, "")).filter(Boolean);
 const baseOf = (name: string): string => name.replace(/\.[a-z]+$/, "");
 
@@ -21,22 +25,30 @@ export function inferChecks(v: View, observed: Fact[], rev: string): Fact[] {
     unitsOn.set(check.host, units);
 
     const slash = check.name.indexOf("/");
-    const section = check.name.slice(0, slash).toLowerCase();
-    const said = new Set(words(check.name.slice(slash + 1)));
+    const label = check.name.slice(slash + 1);
+    const named = new Set(names(label));
+    // The doctor's sections are subsystems, so a section's words count
+    // toward a unit's name but never stand for a unit they only begin.
+    const said = new Set(words(`${check.name.slice(0, slash)} ${label}`));
     const byBase = new Map<string, Id[]>();
+    // A unit named in full settles it for everything sharing its name.
+    const settled = new Set<string>();
     for (const unit of units) {
       const name = parseId(unit).name.toLowerCase();
-      if (said.has(name)) {
+      if (named.has(name)) {
         found.push(inferred(fact.subject, unit, rev, name));
+        settled.add(baseOf(name));
         continue;
       }
       const base = baseOf(name);
-      if (base.length < SHORTEST_BASE || !(said.has(base) || section === base)) continue;
+      const parts = words(base);
+      if (base.length < SHORTEST_BASE || parts.length === 0 || !parts.every((part) => said.has(part))) continue;
       byBase.set(base, [...(byBase.get(base) ?? []), unit]);
     }
     // A timer and the service it starts share a name. Unless the timer was
     // named in full, the check is about the thing that runs.
     for (const [base, sharing] of byBase) {
+      if (settled.has(base)) continue;
       const service = sharing.find((unit) => unit.endsWith(".service"));
       for (const unit of service ? [service] : sharing) found.push(inferred(fact.subject, unit, rev, base));
     }
