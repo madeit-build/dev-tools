@@ -161,7 +161,7 @@ describe("a host, by default", () => {
       label: "ghost.service",
       kind: "unit",
       defined: false,
-      detail: "not defined in this flake",
+      detail: "not defined in this flake; systemd or a package provides it",
     });
     expect(
       at(NONE).nodes.find((node) => node.id === u("db.service")),

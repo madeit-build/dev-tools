@@ -103,10 +103,19 @@ function fleet(v: View): FleetMap {
   return { nodes, edges: [], hidden: [], notes: [] };
 }
 
+const HARD: ReadonlySet<Predicate> = new Set([
+  "requires",
+  "requisite",
+  "binds-to",
+  "part-of",
+]);
+
 function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
   const here = hostId(name);
-  const all = (v.pointingAt.get(here) ?? []).filter((fact) => fact.predicate === "on")
-                                            .map((fact) => fact.subject);
+  const all = new Set(
+    (v.pointingAt.get(here) ?? []).filter((fact) => fact.predicate === "on")
+                                  .map((fact) => fact.subject),
+  );
   const kind = (id: Id): string => String(valueOf(v, id, "is") ?? "unit");
   const isJob = (id: Id): boolean =>
     kind(id) === "service" && valueOf(v, id, "lifecycle") === "oneshot";
@@ -120,14 +129,39 @@ function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
   const started = (timer: Id): Id | undefined =>
     valueOf(v, timer, "starts") as Id | undefined;
   const candidates = new Set(
-    all.filter((id) => {
+    [...all].filter((id) => {
       if (kind(id) !== "timer") return passes(id);
       const target = started(id);
-      return target !== undefined && all.includes(target) && passes(target);
+      return target !== undefined && all.has(target) && passes(target);
     }),
   );
 
-  const onThisHost = (id: Id): boolean => parseId(id).host === name;
+  // Then by need. Whatever a drawn unit hard-requires is drawn too, whatever
+  // its kind and all the way down: a running service that requires a one-shot
+  // schema job is exactly the chain that explains a stop, and hiding the job
+  // would hide the explanation.
+  const queue = [...candidates];
+  for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
+    for (const fact of v.about.get(at) ?? []) {
+      const needed = fact.object as Id;
+      if (
+        HARD.has(fact.predicate)
+        && all.has(needed)
+        && !candidates.has(needed)
+      ) {
+        candidates.add(needed);
+        queue.push(needed);
+      }
+    }
+  }
+
+  // A unit another names and the flake does not define is drawn, marked.
+  // systemd's own targets and mounts are scaffolding, and follow that switch.
+  const undefinedHere = (id: Id): boolean =>
+    parseId(id).host === name
+    && !all.has(id)
+    && (shown.targets || parseId(id).name.endsWith(".service"));
+
   const edges: MapEdge[] = [];
   for (const from of candidates) {
     for (const fact of v.about.get(from) ?? []) {
@@ -135,12 +169,9 @@ function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
       if (strength === undefined || (strength === "order" && !shown.ordering))
         continue;
       const to = fact.object as Id;
-      // A unit nothing defines is drawn, marked. One that is defined and
-      // filtered out by kind takes its edges with it.
-      const drawable = candidates.has(to)
-                       || (onThisHost(to) && !all.includes(to) && strength !== "order");
-      if (drawable)
+      if (candidates.has(to) || (strength !== "order" && undefinedHere(to))) {
         edges.push({ from, to, predicate: fact.predicate, strength });
+      }
     }
   }
 
@@ -157,11 +188,11 @@ function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
   );
 
   const nodes: MapNode[] = [...drawn].map((id) => {
-    const isDefined = all.includes(id);
+    const isDefined = all.has(id);
     const detail = isDefined
       ? (valueOf(v, id, kind(id) === "timer" ? "schedule" : "description")
         ?? null)
-      : "not defined in this flake";
+      : "not defined in this flake; systemd or a package provides it";
     return {
       id,
       label: parseId(id).name,
@@ -171,16 +202,19 @@ function host(v: View, name: string, lens: Lens, shown: Shown): FleetMap {
     };
   });
 
-  const count = (hiddenIds: Id[]): number => hiddenIds.length;
+  // Counted from what was really left out, so a job drawn because something
+  // requires it is not also counted as hidden.
+  const left = (is: (id: Id) => boolean): number =>
+    [...all].filter((id) => is(id) && !drawn.has(id)).length;
   const hidden: Hidden[] = [
     {
       reason: "jobs that run once and exit",
-      count: shown.jobs ? 0 : count(all.filter(isJob)),
+      count: shown.jobs ? 0 : left(isJob),
       toggle: "jobs" as const,
     },
     {
       reason: "targets and sockets",
-      count: shown.targets ? 0 : count(all.filter(isScaffold)),
+      count: shown.targets ? 0 : left(isScaffold),
       toggle: "targets" as const,
     },
     {
