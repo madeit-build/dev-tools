@@ -86,7 +86,9 @@ const CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f-\u009f]/g;
 export const printable = (text: string): string =>
   text.replace(/\t/g, " ").replace(CONTROL, "?");
 
-function cleanText(text: string): string {
+// For any free text on its way to a fact, whoever wrote it: Nix, a doctor or
+// a person.
+export function cleanText(text: string): string {
   return SECRET_VALUE_PATH.test(text)
     ? REDACTED
     : printable(scrubText(redactInline(text)));
@@ -100,7 +102,7 @@ function cleanEvidence(evidence: string): string {
 
 // A module's id is built from the file Nix named, which is a store path or a
 // path into somebody's home until this runs.
-function cleanId(id: string): string {
+export function cleanId(id: string): string {
   const { kind, name } = parseId(id);
   // Scrubbed like any text: Nix lets an attribute be named anything, a store
   // path or a path into somebody's home included.
@@ -110,9 +112,10 @@ function cleanId(id: string): string {
 }
 
 function cleanSource(source: Source): Source {
-  return source.kind === "inferred"
-    ? { ...source, evidence: cleanEvidence(source.evidence) }
-    : source;
+  if (source.kind === "inferred")
+    return { ...source, evidence: cleanEvidence(source.evidence) };
+  if (source.kind === "declared") return source;
+  return { ...source, by: cleanText(source.by) };
 }
 
 // Everything that reaches a snapshot goes through here. Pure, so the same
@@ -132,6 +135,14 @@ export function sanitizeFact(fact: Fact): Fact {
     object,
     source: cleanSource(fact.source),
   };
+}
+
+// A moment, in the one spelling a fact holds. Whatever else a caller hands
+// over is refused: this string is printed beside every observation.
+export function isoTime(text: string): string {
+  const at = Date.parse(text);
+  if (Number.isNaN(at)) throw new Error("not a time");
+  return new Date(at).toISOString();
 }
 
 // The flake a person pointed at, as it may be written down. It is whatever

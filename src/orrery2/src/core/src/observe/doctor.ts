@@ -1,4 +1,4 @@
-import { checkId, hostId, printable, scrubText, type Fact, type Source } from "../facts";
+import { checkId, cleanText, hostId, isoTime, type Fact, type Source } from "../facts";
 
 // What an outside source gave us, and what in it could not be read.
 export interface Observed {
@@ -10,13 +10,13 @@ export interface Observed {
 // line last when the run finished.
 const COMPLETE = "__complete__\t__complete__\tok";
 const STATUSES = new Set(["ok", "warn", "fail"]);
-const clean = (text: string): string => scrubText(printable(text)).trim();
+const clean = (text: string): string => cleanText(text).trim();
 
 // A doctor run as facts. A health fact is about a check, because that is
 // what the doctor knows; which unit the check is about is another rule's
 // guess, kept apart so it can be drawn as one.
 export function readSink(text: string, host: string, at: string): Observed {
-  const source: Source = { kind: "observed", by: "doctor", at };
+  const source: Source = { kind: "observed", by: "doctor", at: isoTime(at) };
   const problems: string[] = [];
   const statusOf = new Map<string, string>();
   let complete = false;

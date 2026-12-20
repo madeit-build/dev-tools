@@ -16,7 +16,7 @@ const V = view([
   ...unit("reverie.service", "service", "box"),
 ]);
 const about = (section: string, label: string): string[] =>
-  inferChecks(V, readSink(`${section}\t${label}\tfail\n`, "vik", "t").facts, "r1")
+  inferChecks(V, readSink(`${section}\t${label}\tfail\n`, "vik", "2026-12-20T01:00:00.000Z").facts, "r1")
     .map((fact) => String(fact.object)).sort();
 
 describe("which unit a check is about, from names", () => {
@@ -53,7 +53,7 @@ describe("which unit a check is about, from names", () => {
   });
 
   it("says it is a guess, by which rule, on what word", () => {
-    const [fact] = inferChecks(V, readSink("db\tpostgresql up\tok\n", "vik", "t").facts, "r1");
+    const [fact] = inferChecks(V, readSink("db\tpostgresql up\tok\n", "vik", "2026-12-20T01:00:00.000Z").facts, "r1");
     expect(fact).toEqual({
       subject: checkId("vik", "db", "postgresql up"), predicate: "checks", object: unitId("vik", "postgresql.service"),
       source: { kind: "inferred", rev: "r1", rule: "check-names", evidence: "postgresql" },
