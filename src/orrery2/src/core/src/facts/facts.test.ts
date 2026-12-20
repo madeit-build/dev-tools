@@ -62,6 +62,26 @@ describe("sanitizeFact", () => {
     expect(sanitizeFact(fact(unitId("vik", "a.service"), "exec", "x -/run/credentials/a.service/key")).object).toBe(REDACTED);
   });
 
+  // A command line can carry the secret itself, not a path to it.
+  it("redacts a secret written inline, and keeps the rest of the command readable", () => {
+    const clean = (text: string) => sanitizeFact(fact(unitId("vik", "a.service"), "exec", text)).object;
+    expect(clean("/bin/app --token abc123 --port 8443")).toBe(`/bin/app --token ${REDACTED} --port 8443`);
+    expect(clean("/bin/app --api-key=abc123 -v")).toBe(`/bin/app --api-key=${REDACTED} -v`);
+    expect(clean("env DB_PASSWORD=hunter2 MODE=fast /bin/app")).toBe(`env DB_PASSWORD=${REDACTED} MODE=fast /bin/app`);
+    expect(clean("/bin/app --db postgres://app:hunter2@db.internal:5432/app")).toBe(`/bin/app --db postgres://app:${REDACTED}@db.internal:5432/app`);
+    expect(clean("/bin/app --dsn postgres://app@db/app")).toBe(`/bin/app --dsn ${REDACTED}`);
+    expect(clean("curl -H 'Authorization: Bearer abc.def.ghi' https://x")).toBe(`curl -H 'Authorization: ${REDACTED}' https://x`);
+    for (const said of [clean("/bin/app --token abc123"), clean("env DB_PASSWORD=hunter2 x"), clean("x postgres://app:hunter2@db")]) {
+      expect(String(said)).not.toMatch(/abc123|hunter2/);
+    }
+  });
+
+  it("does not mistake an ordinary flag or assignment for a secret", () => {
+    const clean = (text: string) => sanitizeFact(fact(unitId("vik", "a.service"), "exec", text)).object;
+    expect(clean("/bin/app --port 8443 --config /etc/app.toml MODE=fast")).toBe("/bin/app --port 8443 --config /etc/app.toml MODE=fast");
+    expect(clean("caddy run --environ --config https://example.test/c")).toBe("caddy run --environ --config https://example.test/c");
+  });
+
   it("leaves ids, booleans and plain text alone, and scrubs an inferred fact's evidence", () => {
     const plain = fact(unitId("vik", "a.service"), "requires", unitId("vik", "b.service"));
     expect(sanitizeFact(plain)).toEqual(plain);

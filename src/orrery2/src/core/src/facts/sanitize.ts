@@ -45,8 +45,28 @@ export const isSecretName = (name: string): boolean => SECRET_NAME.test(name);
 const SECRET_VALUE_PATH = /\/run\/(?:secrets|credentials)\//;
 const EVIDENCE_KEY = /^([A-Za-z0-9_.-]+)\s*=/;
 
+// A command line can carry the secret itself. Each of these keeps the name,
+// which is worth knowing, and loses the value, so the rest of the command
+// stays readable:
+//   --token abc, --api-key=abc      a flag whose name is secret-shaped
+//   DB_PASSWORD=abc                 an assignment whose name is
+//   scheme://user:abc@host          a password in a URL's userinfo
+//   Authorization: Bearer abc       a header's value
+const SECRET_FLAG = /(--?[A-Za-z][A-Za-z0-9_-]*)(=|\s+)(?!-)(\S+)/g;
+const ASSIGNMENT = /\b([A-Za-z_][A-Za-z0-9_]*)=(\S+)/g;
+const URL_PASSWORD = /([a-z][a-z0-9+.-]*:\/\/[^\s/:@]+):[^\s@/]+@/gi;
+const AUTH_HEADER = /\b((?:proxy-)?authorization\s*:\s*)[^'"\n]+/gi;
+
+function redactInline(text: string): string {
+  return text
+    .replace(AUTH_HEADER, `$1${REDACTED}`)
+    .replace(URL_PASSWORD, `$1:${REDACTED}@`)
+    .replace(SECRET_FLAG, (whole, flag: string, gap: string) => (isSecretName(flag) ? `${flag}${gap}${REDACTED}` : whole))
+    .replace(ASSIGNMENT, (whole, name: string) => (isSecretName(name) ? `${name}=${REDACTED}` : whole));
+}
+
 function cleanText(text: string): string {
-  return SECRET_VALUE_PATH.test(text) ? REDACTED : scrubText(text);
+  return SECRET_VALUE_PATH.test(text) ? REDACTED : scrubText(redactInline(text));
 }
 
 function cleanEvidence(evidence: string): string {
