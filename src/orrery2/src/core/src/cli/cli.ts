@@ -242,6 +242,21 @@ function redText(host: string, rows: RedGroup[]): string {
 
 // One host's changes as lines a person scans: what each unit does, and for
 // one that goes with another, with what and whether it comes back.
+const SEVERITY: readonly string[] = [
+  "stops and is removed",
+  "stops, then starts",
+  "stops with it",
+  "restarts",
+  "restarts with it",
+  "reloads",
+  "is started again, never stopped",
+  "keeps running on the old definition",
+  "is new",
+];
+const bySeverity = (a: Change, b: Change): number =>
+  SEVERITY.indexOf(a.effect) - SEVERITY.indexOf(b.effect)
+  || (a.unit < b.unit ? -1 : a.unit > b.unit ? 1 : 0);
+
 function diffText(rows: Change[]): string {
   const hosts = new Map<string, Change[]>();
   for (const row of rows) {
@@ -256,7 +271,8 @@ function diffText(rows: Change[]): string {
         carried === 0
           ? ""
           : `, ${carried} more ${carried === 1 ? "goes" : "go"} with ${own === 1 ? "it" : "them"}`;
-      const lines = changes.map((row) => {
+      // What goes down first, since that is what a person is looking for.
+      const lines = [...changes].sort(bySeverity).map((row) => {
         if (row.effect === "is new")
           return [
             bare(row.unit),
@@ -447,6 +463,21 @@ async function answer(world: World): Promise<number> {
         `no snapshot of ${flake} at ${printable(args.subject)}. Check that revision out and run: orrery2 snapshot ${flake}\n`,
       );
       return 1;
+    }
+    if (args.host !== undefined) {
+      const hosts = [
+        ...new Set(
+          [...from.facts, ...snapshot.facts]
+            .filter((fact) => fact.predicate === "is" && fact.object === "host")
+            .map((fact) => parseId(fact.subject).name),
+        ),
+      ].sort();
+      if (!hosts.includes(args.host)) {
+        world.err(
+          `no host named ${printable(args.host)} in either snapshot. Hosts: ${hosts.join(", ")}\n`,
+        );
+        return 2;
+      }
     }
     const same = from.rev === snapshot.rev;
     const answer = same

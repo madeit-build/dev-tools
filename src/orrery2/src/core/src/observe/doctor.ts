@@ -37,7 +37,8 @@ export function readSink(text: string, host: string, at: string): Sink {
   let complete = false;
   let unread = 0;
 
-  text.split("\n").forEach((line, index) => {
+  // A file that passed through Windows ends its lines with a carriage return.
+  text.split(/\r?\n/).forEach((line, index) => {
     if (line === "") return;
     if (line === COMPLETE) {
       complete = true;
