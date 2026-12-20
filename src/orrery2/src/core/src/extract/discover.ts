@@ -1,3 +1,4 @@
+import { cleanFlakeRef } from "../facts";
 import { nixEvalOptional } from "./nix";
 
 export type HostKind = "nixos" | "darwin";
@@ -39,8 +40,8 @@ export async function discoverHosts(
 
   if (hosts.length === 0) {
     throw new Error(
-      `no nixosConfigurations or darwinConfigurations in ${flakeRef}; `
-        + `orrery needs at least one host to draw. Run 'nix flake show ${flakeRef}' to see what it exposes.`,
+      `no nixosConfigurations or darwinConfigurations in ${cleanFlakeRef(flakeRef)}; `
+        + "orrery needs at least one host. Run 'nix flake show' on that flake to see what it exposes.",
     );
   }
 

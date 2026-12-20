@@ -45,22 +45,25 @@ export const isSecretName = (name: string): boolean => SECRET_NAME.test(name);
 const SECRET_VALUE_PATH = /\/run\/(?:secrets|credentials)\//;
 const EVIDENCE_KEY = /^([A-Za-z0-9_.-]+)\s*=/;
 
-// A command line can carry the secret itself. Each of these keeps the name,
-// which is worth knowing, and loses the value, so the rest of the command
-// stays readable:
+// A second line of defence, for free text a rule did keep (a description, an
+// inferred fact's evidence). It is pattern matching, so it is not the
+// control: the control is that rules keep no free text they can avoid.
+// Each of these keeps the name and loses the value:
 //   --token abc, --api-key=abc      a flag whose name is secret-shaped
 //   DB_PASSWORD=abc                 an assignment whose name is
 //   scheme://user:abc@host          a password in a URL's userinfo
 //   Authorization: Bearer abc       a header's value
 const SECRET_FLAG = /(--?[A-Za-z][A-Za-z0-9_-]*)(=|\s+)(?!-)(\S+)/g;
 const ASSIGNMENT = /\b([A-Za-z_][A-Za-z0-9_]*)=(\S+)/g;
-const URL_PASSWORD = /([a-z][a-z0-9+.-]*:\/\/[^\s/:@]+):[^\s@/]+@/gi;
+// The whole userinfo goes, name and all: `redis://:pw@host` has no name, and
+// a token-only URL has no colon. git@ is a convention and not a credential.
+const URL_USERINFO = /([a-z][a-z0-9+.-]*:\/\/)(?!git@)[^\s/@'"]+@/gi;
 const AUTH_HEADER = /\b((?:proxy-)?authorization\s*:\s*)[^'"\n]+/gi;
 
 function redactInline(text: string): string {
   return text
     .replace(AUTH_HEADER, `$1${REDACTED}`)
-    .replace(URL_PASSWORD, `$1:${REDACTED}@`)
+    .replace(URL_USERINFO, `$1${REDACTED}@`)
     .replace(SECRET_FLAG, (whole, flag: string, gap: string) => (isSecretName(flag) ? `${flag}${gap}${REDACTED}` : whole))
     .replace(ASSIGNMENT, (whole, name: string) => (isSecretName(name) ? `${name}=${REDACTED}` : whole));
 }
@@ -95,4 +98,16 @@ export function sanitizeFact(fact: Fact): Fact {
     ? cleanId(fact.object)
     : typeof fact.object === "string" ? cleanText(fact.object) : fact.object;
   return { ...fact, subject: cleanId(fact.subject), object, source: cleanSource(fact.source) };
+}
+
+// The flake a person pointed at, as it may be written down. It is whatever
+// they typed, so it can be a path into their home or a URL carrying a token.
+// git@ is the one userinfo that is a convention and not a credential.
+const USERINFO = /(:\/\/)(?!git@)[^\s/@]+@/g;
+const QUERY_PARAMETER = /([?&])([^=&\s]+)=([^&\s]*)/g;
+
+export function cleanFlakeRef(flakeRef: string): string {
+  return scrubText(flakeRef)
+    .replace(USERINFO, `$1${REDACTED}@`)
+    .replace(QUERY_PARAMETER, (whole, lead: string, name: string) => (isSecretName(name) ? `${lead}${name}=${REDACTED}` : whole));
 }

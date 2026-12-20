@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { compareFacts, factKey, hostId, sanitizeFact, scrubText, type Fact } from "../facts";
+import { cleanFlakeRef, compareFacts, factKey, hostId, sanitizeFact, type Fact } from "../facts";
 import { RULES } from "../rules/registry";
 import { discoverHosts, type HostRef } from "./discover";
 import { flakeMetadata, nixEval, NixError, type FlakeMetadata } from "./nix";
@@ -79,5 +79,5 @@ export async function extract(flakeRef: string, deps: Deps = SYSTEM): Promise<Sn
   }));
 
   const once = new Map(facts.map(sanitizeFact).map((fact) => [factKey(fact), fact]));
-  return { rev, dirty, flake: scrubText(flakeRef), at: deps.now().toISOString(), facts: [...once.values()].sort(compareFacts) };
+  return { rev, dirty, flake: cleanFlakeRef(flakeRef), at: deps.now().toISOString(), facts: [...once.values()].sort(compareFacts) };
 }

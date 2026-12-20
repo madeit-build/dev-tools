@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  checkFact, factKey, hostId, moduleId, parseId, sanitizeFact, unitId, REDACTED, type Fact,
+  checkFact, cleanFlakeRef, factKey, hostId, moduleId, parseId, sanitizeFact, unitId, REDACTED, type Fact,
 } from "./index";
 
 const declared = { kind: "declared", rev: "abc" } as const;
@@ -62,13 +62,15 @@ describe("sanitizeFact", () => {
     expect(sanitizeFact(fact(unitId("vik", "a.service"), "exec", "x -/run/credentials/a.service/key")).object).toBe(REDACTED);
   });
 
-  // A command line can carry the secret itself, not a path to it.
-  it("redacts a secret written inline, and keeps the rest of the command readable", () => {
+  // A second line of defence for free text. The first is that rules keep no
+  // free text they can avoid: a unit's arguments never reach a fact at all.
+  it("redacts a secret written inline in text it does keep", () => {
     const clean = (text: string) => sanitizeFact(fact(unitId("vik", "a.service"), "exec", text)).object;
     expect(clean("/bin/app --token abc123 --port 8443")).toBe(`/bin/app --token ${REDACTED} --port 8443`);
     expect(clean("/bin/app --api-key=abc123 -v")).toBe(`/bin/app --api-key=${REDACTED} -v`);
     expect(clean("env DB_PASSWORD=hunter2 MODE=fast /bin/app")).toBe(`env DB_PASSWORD=${REDACTED} MODE=fast /bin/app`);
-    expect(clean("/bin/app --db postgres://app:hunter2@db.internal:5432/app")).toBe(`/bin/app --db postgres://app:${REDACTED}@db.internal:5432/app`);
+    expect(clean("/bin/app --db postgres://app:hunter2@db.internal:5432/app")).toBe(`/bin/app --db postgres://${REDACTED}@db.internal:5432/app`);
+    expect(clean("cache at redis://:hunter2@cache:6379")).toBe(`cache at redis://${REDACTED}@cache:6379`);
     expect(clean("/bin/app --dsn postgres://app@db/app")).toBe(`/bin/app --dsn ${REDACTED}`);
     expect(clean("curl -H 'Authorization: Bearer abc.def.ghi' https://x")).toBe(`curl -H 'Authorization: ${REDACTED}' https://x`);
     for (const said of [clean("/bin/app --token abc123"), clean("env DB_PASSWORD=hunter2 x"), clean("x postgres://app:hunter2@db")]) {
@@ -113,5 +115,19 @@ describe("factKey", () => {
     expect(factKey(a)).toBe(factKey(later));
     expect(factKey(a)).not.toBe(factKey({ ...a, predicate: "requires" }));
     expect(factKey(fact("unit:vik/a.service", "description", "1"))).not.toBe(factKey(fact("unit:vik/a.service", "description", 1)));
+  });
+});
+
+describe("cleanFlakeRef", () => {
+  it("removes a credential from a flake URL, in the userinfo or in the query", () => {
+    expect(cleanFlakeRef("git+https://someone:ghp_abc123@example.test/org/fleet?dir=nix")).toBe(`git+https://${REDACTED}@example.test/org/fleet?dir=nix`);
+    expect(cleanFlakeRef("git+https://ghp_abc123@example.test/org/fleet")).toBe(`git+https://${REDACTED}@example.test/org/fleet`);
+    expect(cleanFlakeRef("https://example.test/fleet.tar.gz?access_token=abc123&dir=nix")).toBe(`https://example.test/fleet.tar.gz?access_token=${REDACTED}&dir=nix`);
+  });
+
+  it("removes a username from a local path and leaves an ordinary ref alone", () => {
+    expect(cleanFlakeRef("/Users/someone/code/fleet/nix")).toBe("~/code/fleet/nix");
+    expect(cleanFlakeRef("github:org/fleet?dir=nix")).toBe("github:org/fleet?dir=nix");
+    expect(cleanFlakeRef("git+ssh://git@example.test/org/fleet")).toBe("git+ssh://git@example.test/org/fleet");
   });
 });

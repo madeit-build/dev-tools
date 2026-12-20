@@ -74,7 +74,22 @@ describe("the units rule", () => {
     expect(has(u("night.service"), "fingerprint", "aaa")).toBe(true);
     expect(has(u("night.timer"), "fingerprint", "ccc")).toBe(true);
     // systemd's reset idiom: a leading empty entry is dropped, not shown.
-    expect(has(u("night.service"), "exec", "/nix/store/j78clnywnai1b6rirmsk9i93vjfrbqca-night/bin/night run")).toBe(true);
+    expect(has(u("night.service"), "exec", "/nix/store/j78clnywnai1b6rirmsk9i93vjfrbqca-night/bin/night")).toBe(true);
+  });
+
+  // Arguments are free-form text, and free-form text cannot be allowlisted.
+  // A secret can sit in one a dozen ways, so none of them is kept.
+  it("keeps the program a unit runs and none of its arguments", () => {
+    const exec = (line: unknown): Fact["object"] | undefined =>
+      unitsRule.derive("vik", { ...RAW, services: { x: service({ exec: line }) } }, "r").find((f) => f.predicate === "exec")?.object;
+    for (const line of [
+      "/bin/app --env=DB_PASSWORD=hunter2", "/bin/app --from-literal=password=hunter2", "/bin/app --token 'hunter2 two'",
+      "/bin/app redis://:hunter2@cache", "/bin/app -H 'X-Api-Key: hunter2'", '/bin/app --password="hunter2"',
+    ]) expect(exec(line)).toBe("/bin/app");
+    expect(exec("-/bin/may-fail --x")).toBe("/bin/may-fail");
+    expect(exec("@+/bin/odd arg0")).toBe("/bin/odd");
+    expect(exec(["/bin/first a", "/bin/second b"])).toBe("/bin/first ; /bin/second");
+    expect(exec("   ")).toBeUndefined();
   });
 
   it("states each thing once, and the same way whatever order the input came in", () => {

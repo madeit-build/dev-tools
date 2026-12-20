@@ -48,13 +48,19 @@ const APPLY = `s: {
   fingerprints = builtins.mapAttrs (n: v: if v.text == null then null else builtins.hashString "sha256" v.text) s.units;
 }`;
 
+// The program each ExecStart line runs, and none of its arguments.
+//
+// Arguments are free-form text, and free-form text cannot be allowlisted: a
+// secret can sit in a flag, an assignment, a URL or a header, quoted or not.
+// The program's name is what a map needs; the rest never reaches a fact.
+//
 // Null when nothing real is left, so a unit with no command gets no exec
-// fact. Several real entries are several ExecStart lines, run in order.
+// fact. systemd lets ExecStart repeat, an empty entry resets what came
+// before it, and a line may lead with the prefixes - @ + ! :.
 export function normalizeExec(exec: unknown): string | null {
-  if (typeof exec === "string") return exec.trim() || null;
-  if (!Array.isArray(exec)) return null;
-  const real = exec.filter((entry): entry is string => typeof entry === "string").map((entry) => entry.trim()).filter(Boolean);
-  return real.length > 0 ? real.join(" ; ") : null;
+  const entries = typeof exec === "string" ? [exec] : Array.isArray(exec) ? exec.filter((entry): entry is string => typeof entry === "string") : [];
+  const programs = entries.map((entry) => entry.trim().replace(/^[-@+!:]+/, "").split(/\s+/)[0] ?? "").filter(Boolean);
+  return programs.length > 0 ? programs.join(" ; ") : null;
 }
 
 function derive(host: string, raw: RawSystemd, rev: string): Fact[] {
