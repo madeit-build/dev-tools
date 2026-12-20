@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   const flake = process.argv[2] ?? process.env.ORRERY_FLAKE;
   if (!flake || flake.startsWith("-")) {
     process.stderr.write(
-      "usage: node dist/main.js <flake>   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n",
+      "usage: orrery2-mcp <flake>   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n",
     );
     process.exitCode = 2;
     return;
