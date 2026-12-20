@@ -49,6 +49,8 @@ export interface Comparison {
   from: { rev: string; at: string };
   rows: Change[];
   notes: string[];
+  // The hosts it looked at. One left out was not found unchanged.
+  compared: string[];
 }
 
 const idOrNull = (value: unknown): boolean => value === null || isId(value);
@@ -57,12 +59,14 @@ const idOrNull = (value: unknown): boolean => value === null || isId(value);
 // to draw a deploy from.
 function comparisonOf(given: unknown): Comparison | null {
   if (given === null || typeof given !== "object") return null;
-  const { from, rows, notes } = given as Record<string, unknown>;
+  const { from, rows, notes, compared } = given as Record<string, unknown>;
   if (
     from === null
     || typeof from !== "object"
     || !Array.isArray(rows)
     || !Array.isArray(notes)
+    || !Array.isArray(compared)
+    || !compared.every((host) => typeof host === "string")
   )
     return null;
   const { rev, at } = from as Record<string, unknown>;
@@ -92,6 +96,7 @@ function comparisonOf(given: unknown): Comparison | null {
     from: { rev, at },
     rows: rows as Change[],
     notes: notes as string[],
+    compared: compared as string[],
   };
 }
 

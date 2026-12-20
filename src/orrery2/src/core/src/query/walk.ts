@@ -3,7 +3,7 @@ import { defined, gap, short, type Answer, type View } from "./view";
 
 // The relations that carry a stop from one unit to another. `wants` and
 // `after` never do: that difference is the reason this tool was rebuilt.
-const CARRIES_A_STOP: ReadonlySet<Predicate> = new Set([
+export const CARRIES_A_STOP: ReadonlySet<Predicate> = new Set([
   "requires",
   "requisite",
   "binds-to",

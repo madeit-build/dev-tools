@@ -103,6 +103,14 @@ An unchanged unit that requires one that stops goes down with it, and `diff`
 says whether anything starts it again. That last part is read from the old
 revision, since the old system is the one running when the stop happens.
 
+- What a changed unit does depends on its kind, as in NixOS's own switch
+  (`switch-to-configuration-ng`, read and not remembered): a service follows
+  its three switches, a target is started again and never stopped, a socket
+  is left alone, and anything else restarts. A new unit starts only when
+  something in the new revision wants it.
+- The first line of every answer says which way the switch goes. "Newest"
+  is the snapshot taken last, which is not always the later commit, so name
+  the target with `--rev` when it matters.
 - A unit changed when its **fingerprint** differs: a hash of the rendered
   unit, taken inside Nix. Store hashes are scrubbed from every other string.
 - It is what is declared, not what is running. A job that is not running at

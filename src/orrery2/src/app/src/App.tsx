@@ -129,7 +129,7 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
             route.lens,
             route.shown,
             route.selected ?? undefined,
-            snapshot.comparison?.rows,
+            snapshot.comparison ?? undefined,
           )
         : fleet,
     [
@@ -302,7 +302,7 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
                   </div>
                   <div>
                     <span className="legend__mark legend__mark--warn" />
-                    reloads or keeps running
+                    reloads, keeps running, or is new
                   </div>
                   <div>
                     <span className="legend__mark legend__mark--guess" />

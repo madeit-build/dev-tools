@@ -45,7 +45,7 @@ function snap(
 }
 const before = view(snap("old", { schema: "1", lonely: "1" }));
 const after = view(snap("new", { schema: "2", lonely: "2" }, ["retired"]));
-const changes = compare(before, after).rows;
+const changes = compare(before, after);
 const NONE: Shown = {
   jobs: false,
   targets: false,
@@ -90,6 +90,7 @@ describe("the deploy lens", () => {
         + map.hidden.reduce((sum, entry) => sum + entry.count, 0),
     ).toBe(6);
     expect(map.notes).toEqual([
+      "this is what is declared, not what is running: a job that is not running at the switch is not interrupted",
       "1 unit stops and is removed, and is not on this map of the new revision: retired.service",
     ]);
   });

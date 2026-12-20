@@ -39,7 +39,7 @@ describe("what a switch does to a unit, in words", () => {
         through: "unit:vik/schema.service",
         comesBack: true,
       }),
-    ).toBe("stops with schema.service, then starts again");
+    ).toBe("stops with schema.service; still wanted, so it starts again");
     expect(
       changeWord({
         effect: "restarts with it",
@@ -48,6 +48,22 @@ describe("what a switch does to a unit, in words", () => {
         comesBack: true,
       }),
     ).toBe("restarts with a.service");
+    expect(
+      changeWord({
+        effect: "is new",
+        changed: true,
+        through: null,
+        comesBack: false,
+      }),
+    ).toBe("is new; nothing starts it at the switch");
+    expect(
+      changeWord({
+        effect: "is new",
+        changed: true,
+        through: null,
+        comesBack: true,
+      }),
+    ).toBe("is new, and starts");
     expect(changeWord(null)).toBe("not touched");
     expect(changeWord(undefined)).toBeNull();
   });
@@ -111,8 +127,26 @@ describe("a comparison in snapshot.json", () => {
         from: { rev: "abc", dirty: false, at: AT },
         rows: [row],
         notes: ["n"],
+        compared: ["vik"],
       }),
-    ).toEqual({ from: { rev: "abc", at: AT }, rows: [row], notes: ["n"] });
+    ).toEqual({
+      from: { rev: "abc", at: AT },
+      rows: [row],
+      notes: ["n"],
+      compared: ["vik"],
+    });
+    // Without the hosts it looked at, "untouched" cannot be told from "not compared".
+    expect(
+      read({ from: { rev: "abc", at: AT }, rows: [row], notes: [] }),
+    ).toBeNull();
+    expect(
+      read({
+        from: { rev: "abc", at: AT },
+        rows: [row],
+        notes: [],
+        compared: [3],
+      }),
+    ).toBeNull();
     expect(read(undefined)).toBeNull();
   });
 
@@ -122,6 +156,7 @@ describe("a comparison in snapshot.json", () => {
         from: { rev: "abc", at: AT },
         rows: [{ ...row, unit: "nope" }],
         notes: [],
+        compared: [],
       }),
     ).toBeNull();
     expect(
@@ -129,14 +164,18 @@ describe("a comparison in snapshot.json", () => {
         from: { rev: "abc", at: AT },
         rows: [{ ...row, effect: "explodes" }],
         notes: [],
+        compared: [],
       }),
     ).toBeNull();
-    expect(read({ from: { rev: 3, at: AT }, rows: [], notes: [] })).toBeNull();
+    expect(
+      read({ from: { rev: 3, at: AT }, rows: [], notes: [], compared: [] }),
+    ).toBeNull();
     expect(
       read({
         from: { rev: "abc", at: AT },
         rows: [{ ...row, through: "nope" }],
         notes: [],
+        compared: [],
       }),
     ).toBeNull();
     expect(read("yes")).toBeNull();

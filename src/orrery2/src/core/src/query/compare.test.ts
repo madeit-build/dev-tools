@@ -101,7 +101,7 @@ describe("what a switch does to a unit that changed", () => {
   it("says a unit is new, or gone, once each, as a rename is", () => {
     expect(said(diff({ old: {} }, { renamed: {} }))).toEqual([
       "vik/old.service: stops and is removed",
-      "vik/renamed.service: starts",
+      "vik/renamed.service: is new",
     ]);
   });
 

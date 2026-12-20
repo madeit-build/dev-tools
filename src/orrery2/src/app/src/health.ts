@@ -45,10 +45,14 @@ export function wordsOn(node: MapNode, tag: string | null): string {
 export function changeWord(change: MapNode["change"]): string | null {
   if (change === undefined) return null;
   if (change === null) return "not touched";
+  if (change.effect === "is new")
+    return change.comesBack
+      ? "is new, and starts"
+      : "is new; nothing starts it at the switch";
   if (change.through === null) return change.effect;
   const other = parseId(change.through).name;
   if (change.effect === "restarts with it") return `restarts with ${other}`;
   return change.comesBack
-    ? `stops with ${other}, then starts again`
+    ? `stops with ${other}; still wanted, so it starts again`
     : `stops with ${other}; nothing starts it again`;
 }

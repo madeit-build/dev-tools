@@ -1,14 +1,15 @@
 import { hostId, parseId, type Fact, type Id, type Predicate } from "../facts";
 import { defined, type Answer, type View } from "./view";
-import { stops } from "./walk";
+import { CARRIES_A_STOP } from "./walk";
 
 export const EFFECTS = [
-  "starts",
+  "is new",
   "stops and is removed",
   "reloads",
   "stops, then starts",
   "restarts",
   "keeps running on the old definition",
+  "is started again, never stopped",
   "stops with it",
   "restarts with it",
 ] as const;
@@ -22,8 +23,15 @@ export interface Change {
   // For a unit that goes with another: the relation, and the unit.
   via: Predicate | null;
   through: Id | null;
-  // For a unit stopped by another: whether the new revision starts it again.
+  // For a new unit, and for one stopped by another: whether something in
+  // the new revision wants it, which is what would start it. Null otherwise.
   comesBack: boolean | null;
+}
+
+// An answer, and which hosts it is an answer about. A host left out was not
+// found unchanged: it was not looked at.
+export interface Comparison extends Answer<Change> {
+  compared: string[];
 }
 
 const fact = (v: View, id: Id, predicate: Predicate): Fact | undefined =>
@@ -50,8 +58,15 @@ const skippedOn = (v: View, host: string): string[] =>
     )
     .map((held) => String(held.object));
 
-// NixOS's switch, read off the new unit's own switches.
+// What NixOS's switch does with a unit whose definition changed, by what
+// kind of unit it is. Read from switch-to-configuration-ng, not remembered.
 function effectOf(after: View, unit: Id): Effect {
+  // A target is started again so it pulls in what is new. It is not stopped.
+  if (unit.endsWith(".target")) return "is started again, never stopped";
+  // The switch does nothing for a changed socket.
+  if (unit.endsWith(".socket")) return "keeps running on the old definition";
+  // Stop-then-start is for services only: nothing else has an ExecStop.
+  if (!unit.endsWith(".service")) return "restarts";
   if (fact(after, unit, "reload-if-changed")?.object === true) return "reloads";
   if (fact(after, unit, "restart-if-changed")?.object === false)
     return "keeps running on the old definition";
@@ -60,12 +75,20 @@ function effectOf(after: View, unit: Id): Effect {
     : "stops, then starts";
 }
 
+// After the switch NixOS starts its active targets again, so a unit that
+// something still wants or requires is pulled back in. A job only a timer
+// starts is not: it was interrupted, and nothing runs it until its next turn.
 const BRINGS_BACK: ReadonlySet<Predicate> = new Set([
   "wants",
   "requires",
   "requisite",
   "binds-to",
 ]);
+const wanted = (after: View, unit: Id): boolean =>
+  defined(after, unit)
+  && (after.pointingAt.get(unit) ?? []).some((held) =>
+    BRINGS_BACK.has(held.predicate),
+  );
 
 function hostChanges(
   before: View,
@@ -78,7 +101,7 @@ function hostChanges(
   const own = new Map<Id, Effect>();
 
   for (const unit of [...new Set([...was, ...is])].sort(byId)) {
-    if (!was.has(unit)) own.set(unit, "starts");
+    if (!was.has(unit)) own.set(unit, "is new");
     else if (!is.has(unit)) own.set(unit, "stops and is removed");
     else {
       // Store hashes are scrubbed from every other string, so a fingerprint
@@ -94,36 +117,51 @@ function hostChanges(
   }
 
   // A stop travels through the old revision's relations: the system that is
-  // running when the stop happens is the old one. Stops first, so a unit
-  // reached by both a stop and a restart is reported as stopped.
+  // running when the stop happens is the old one. All sources step outward
+  // together, so each unit is listed under the nearest one it goes with.
+  // Stops first, so a unit reached by both a stop and a restart is stopped.
   const carried = new Map<Id, Change>();
-  const carry = (sources: Effect[], effect: Effect): void => {
-    for (const [source, sourceEffect] of own) {
-      if (!sources.includes(sourceEffect) || !was.has(source)) continue;
-      const walked = stops(before, source);
-      walked.rows.forEach((row, index) => {
-        const mine = own.get(row.unit);
-        const goesAnyway =
-          mine === "keeps running on the old definition" || mine === "reloads";
-        if (
-          carried.has(row.unit)
-          || !was.has(row.unit)
-          || (mine !== undefined && !goesAnyway)
-        )
-          return;
-        because.push(walked.because[index]!);
-        carried.set(row.unit, {
-          unit: row.unit,
-          changed: mine !== undefined,
-          effect,
-          via: row.via,
-          through: row.through,
-          comesBack:
-            effect === "restarts with it"
-              ? true
-              : comesBack(after, row.unit, mine !== undefined),
-        });
-      });
+  const carry = (
+    sources: Effect[],
+    effect: "stops with it" | "restarts with it",
+  ): void => {
+    let frontier = [...own].filter(([unit, mine]) => sources.includes(mine) && was.has(unit))
+                           .map(([unit]) => unit);
+    const seen = new Set(frontier);
+    while (frontier.length > 0) {
+      const next: Id[] = [];
+      for (const through of frontier) {
+        for (const held of before.pointingAt.get(through) ?? []) {
+          const unit = held.subject;
+          if (
+            !CARRIES_A_STOP.has(held.predicate)
+            || seen.has(unit)
+            || !was.has(unit)
+          )
+            continue;
+          seen.add(unit);
+          const mine = own.get(unit);
+          // A unit with its own stop or restart is already said. One that
+          // would have reloaded or been left alone goes down all the same.
+          const goesAnyway = mine === undefined
+                             || mine === "keeps running on the old definition"
+                             || mine === "reloads"
+                             || mine === "is started again, never stopped";
+          if (carried.has(unit) || !goesAnyway) continue;
+          because.push(held);
+          carried.set(unit, {
+            unit,
+            changed: mine !== undefined,
+            effect,
+            via: held.predicate,
+            through,
+            comesBack:
+              effect === "restarts with it" ? true : wanted(after, unit),
+          });
+          next.push(unit);
+        }
+      }
+      frontier = next.sort(byId);
     }
   };
   carry(["stops and is removed", "stops, then starts"], "stops with it");
@@ -137,7 +175,7 @@ function hostChanges(
       effect,
       via: null,
       through: null,
-      comesBack: null,
+      comesBack: effect === "is new" ? wanted(after, unit) : null,
     }));
   return [
     ...direct,
@@ -145,25 +183,8 @@ function hostChanges(
   ];
 }
 
-// After the switch NixOS starts its targets again, so a unit something still
-// wants or requires comes back. A job only a timer starts does not: it was
-// interrupted, and nothing runs it again until its next turn.
-function comesBack(after: View, unit: Id, changed: boolean): boolean {
-  if (!defined(after, unit)) return false;
-  return (
-    changed
-    || (after.pointingAt.get(unit) ?? []).some((held) =>
-      BRINGS_BACK.has(held.predicate),
-    )
-  );
-}
-
 // What switching from one revision to another would do, unit by unit.
-export function compare(
-  before: View,
-  after: View,
-  host?: string,
-): Answer<Change> {
+export function compare(before: View, after: View, host?: string): Comparison {
   const old = hostsOf(before);
   const now = hostsOf(after);
   if (host !== undefined && !old.has(host) && !now.has(host)) {
@@ -171,6 +192,7 @@ export function compare(
       rows: [],
       because: [],
       notes: [`no host named ${host} in either revision`],
+      compared: [],
     };
   }
   const asked = [...new Set([...old, ...now])].filter((name) => host === undefined || name === host)
@@ -203,5 +225,5 @@ export function compare(
         : "this is what is declared, not what is running: a job that is not running at the switch is not interrupted",
     );
   }
-  return { rows, because: [...new Set(because)], notes };
+  return { rows, because: [...new Set(because)], notes, compared };
 }

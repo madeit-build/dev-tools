@@ -1,5 +1,5 @@
 import { hostId, parseId, type Fact, type Id, type Predicate } from "../facts";
-import type { Change } from "./compare";
+import type { Change, Comparison } from "./compare";
 import { healthOf, type Status } from "./health";
 import type { View } from "./view";
 
@@ -163,7 +163,7 @@ function host(
   lens: Lens,
   shown: Shown,
   pinned?: Id,
-  changes?: Change[],
+  comparison?: Pick<Comparison, "rows" | "notes" | "compared">,
 ): FleetMap {
   const here = hostId(name);
   const all = new Set(
@@ -203,8 +203,12 @@ function host(
   // unit it touches is drawn, since those are what the lens is for.
   const change = new Map<Id, NonNullable<MapNode["change"]>>();
   const removed: string[] = [];
-  if (lens === "deploy") {
-    for (const row of changes ?? []) {
+  // A host the comparison did not look at has no "untouched" to show.
+  const compared = lens === "deploy"
+                   && comparison !== undefined
+                   && comparison.compared.includes(name);
+  if (compared) {
+    for (const row of comparison?.rows ?? []) {
       if (parseId(row.unit).host !== name) continue;
       if (!all.has(row.unit)) {
         removed.push(parseId(row.unit).name);
@@ -323,7 +327,7 @@ function host(
       defined: isDefined,
       detail: detail === null ? null : String(detail),
       ...(lens === "health" ? { health: health.get(id) ?? null } : {}),
-      ...(lens === "deploy" ? { change: change.get(id) ?? null } : {}),
+      ...(compared ? { change: change.get(id) ?? null } : {}),
     };
   });
 
@@ -377,12 +381,20 @@ function host(
 
   if (lens === "deploy") {
     const gone = removed.sort();
+    // The comparison's own words come along: its caveat, and for a host it
+    // did not compare, why not.
+    const about = (comparison?.notes ?? []).filter((note) =>
+      compared
+        ? !/ (is not compared|is only in the) /.test(note)
+        : note.startsWith(`${name} `),
+    );
     const said =
-      changes === undefined
+      comparison === undefined
         ? ["no comparison is loaded; export with --against <rev>"]
         : gone.length === 0
-          ? []
+          ? about
           : [
+              ...about,
               `${gone.length} ${gone.length === 1 ? "unit stops and is removed, and is" : "units stop and are removed, and are"} not on this map of the new revision: ${gone.join(", ")}`,
             ];
     return {
@@ -448,10 +460,10 @@ export function mapOf(
   lens: Lens,
   shown: Shown,
   pinned?: Id,
-  // For the deploy lens: the rows `compare` gave for the switch being drawn.
-  changes?: Change[],
+  // For the deploy lens: what `compare` said about the switch being drawn.
+  comparison?: Pick<Comparison, "rows" | "notes" | "compared">,
 ): FleetMap {
   return place.kind === "fleet"
     ? fleet(v)
-    : host(v, place.host, lens, shown, pinned, changes);
+    : host(v, place.host, lens, shown, pinned, comparison);
 }

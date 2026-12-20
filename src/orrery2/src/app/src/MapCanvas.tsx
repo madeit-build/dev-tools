@@ -35,11 +35,17 @@ const TAG: Record<Role, string | null> = {
 const tagged = (node: MapNode, role: Role | null): string =>
   wordsOn(node, role ? TAG[role] : null);
 
+// What does not interrupt anything: a reload, a unit left on its old
+// definition, a target started again, a unit that is only new.
+const GENTLE: ReadonlySet<string> = new Set([
+  "reloads",
+  "keeps running on the old definition",
+  "is started again, never stopped",
+  "is new",
+]);
 function weight(change: MapNode["change"]): "none" | "stops" | "stays" {
   if (!change) return "none";
-  return change.effect === "reloads" || change.effect === "keeps running on the old definition"
-                                     ? "stays"
-                                     : "stops";
+  return GENTLE.has(change.effect) ? "stays" : "stops";
 }
 
 function UnitNode({ data }: NodeProps): JSX.Element {

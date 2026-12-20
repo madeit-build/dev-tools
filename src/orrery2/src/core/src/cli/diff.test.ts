@@ -98,12 +98,13 @@ describe("diff", () => {
     const got = await ran(["diff", "aaaaaaa"]);
     expect(got.code).toBe(0);
     expect(got.out).toBe(
-      "vik: 1 unit changes, 2 more go with it\n"
+      "switching from aaaaaaa to bbbbbbb\n\n"
+        + "vik: 1 unit changes, 2 more go with it\n"
         + "  schema.service     stops, then starts\n"
         + "  caretaker.service  stops with it (requires schema.service), and nothing starts it again\n"
-        + "  drain.service      stops with it (requires schema.service), then starts again\n"
+        + "  drain.service      stops with it (requires schema.service); something still wants it, so it starts again\n"
         + "\nthis is what is declared, not what is running: a job that is not running at the switch is not interrupted\n"
-        + "from snapshot aaaaaaa to snapshot bbbbbbb, 10 minutes old\n",
+        + "snapshots: aaaaaaa taken 10 minutes ago, bbbbbbb taken 10 minutes ago\n",
     );
     expect(got.asked).toEqual([undefined, "aaaaaaa"]);
   });
@@ -116,7 +117,7 @@ describe("diff", () => {
     expect(got.out).toContain(
       "nothing declared on vik differs between these revisions\n",
     );
-    expect(got.out).toContain("from snapshot aaaaaaa to snapshot ccccccc");
+    expect(got.out).toContain("switching from aaaaaaa to ccccccc\n");
   });
 
   it("gives the same answer as JSON", async () => {
@@ -138,7 +139,7 @@ describe("diff", () => {
   it("says when both names are the same snapshot", async () => {
     const got = await ran(["diff", "bbbbbbb"], { bbbbbbb: NEW, "": NEW });
     expect(got.out).toContain(
-      "bbbbbbb is the snapshot being compared to, so there is nothing to compare\n",
+      "bbbbbbb is the snapshot being compared to, so there is nothing to compare. Name the revision to switch to with --rev.\n",
     );
   });
 });
@@ -162,6 +163,7 @@ describe("export --against", () => {
     });
     expect(file.comparison.rows).toHaveLength(3);
     expect(file.comparison.notes).toHaveLength(1);
+    expect(file.comparison.compared).toEqual(["vik"]);
     expect(got.out).toContain("compared against aaaaaaa: 3 units affected");
   });
 
@@ -183,5 +185,39 @@ describe("export --against", () => {
     expect(
       "comparison" in JSON.parse(got.written["/site/snapshot.json"]!),
     ).toBe(false);
+  });
+});
+
+describe("diff, on a unit that is new", () => {
+  it("says whether anything starts it", async () => {
+    const withNew = snap("ddddddd4444", "1", "requires");
+    const src = { kind: "declared", rev: "ddddddd4444" } as const;
+    for (const name of ["wanted", "loose"]) {
+      withNew.facts.push(
+        { subject: u(name), predicate: "is", object: "service", source: src },
+        {
+          subject: u(name),
+          predicate: "on",
+          object: hostId("vik"),
+          source: src,
+        },
+      );
+    }
+    withNew.facts.push({
+      subject: unitId("vik", "multi-user.target"),
+      predicate: "wants",
+      object: u("wanted"),
+      source: src,
+    });
+    const got = await ran(["diff", "aaaaaaa", "--rev", "ddddddd"], {
+      aaaaaaa: OLD,
+      ddddddd: withNew,
+    });
+    expect(got.out).toContain(
+      "  loose.service   is new; nothing starts it at the switch\n",
+    );
+    expect(got.out).toContain(
+      "  wanted.service  is new; something wants it, so it starts\n",
+    );
   });
 });

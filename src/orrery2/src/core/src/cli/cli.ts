@@ -64,7 +64,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
        orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
        orrery2 note <thing> <words...> --notes <file>
-       orrery2 diff <rev> [--rev <rev>] [--host <host>]
+       orrery2 diff <rev> [--rev <rev>] [--host <host>] [--flake <ref>]
 
   stops   what goes down with a unit, through requires, binds-to and part-of
   needs   what a unit goes down with: the units it requires, is bound to or is part of
@@ -252,12 +252,19 @@ function diffText(rows: Change[]): string {
           ? ""
           : `, ${carried} more ${carried === 1 ? "goes" : "go"} with ${own === 1 ? "it" : "them"}`;
       const lines = changes.map((row) => {
+        if (row.effect === "is new")
+          return [
+            bare(row.unit),
+            row.comesBack
+              ? "is new; something wants it, so it starts"
+              : "is new; nothing starts it at the switch",
+          ];
         if (row.through === null) return [bare(row.unit), row.effect];
         const after =
           row.effect === "restarts with it"
             ? ""
             : row.comesBack
-              ? ", then starts again"
+              ? "; something still wants it, so it starts again"
               : ", and nothing starts it again";
         return [
           bare(row.unit),
@@ -431,7 +438,7 @@ export async function run(world: World): Promise<number> {
           rows: [],
           because: [],
           notes: [
-            `${shortRev(from)} is the snapshot being compared to, so there is nothing to compare`,
+            `${shortRev(from)} is the snapshot being compared to, so there is nothing to compare. Name the revision to switch to with --rev.`,
           ],
         }
       : compare(view(from.facts), view(snapshot.facts), args.host);
@@ -441,13 +448,19 @@ export async function run(world: World): Promise<number> {
       );
       return 0;
     }
+    // First, so the direction cannot be missed: "newest" is the snapshot
+    // taken last, which is not always the later commit.
+    if (!same)
+      world.out(
+        `switching from ${shortRev(from)} to ${shortRev(snapshot)}\n\n`,
+      );
     const text = diffText(answer.rows);
     world.out(text === "" ? "" : `${text}\n`);
     for (const note of answer.notes) world.out(`${printable(note)}\n`);
     if (args.because)
       world.out(`because:\n${answer.because.map(sourced).join("")}`);
     world.out(
-      `from snapshot ${shortRev(from)} to snapshot ${shortRev(snapshot)}, ${age(snapshot, world.now())}\n`,
+      `snapshots: ${shortRev(from)} taken ${since(from.at, world.now())} ago, ${shortRev(snapshot)} taken ${since(snapshot.at, world.now())} ago\n`,
     );
     return 0;
   }
@@ -493,6 +506,7 @@ export async function run(world: World): Promise<number> {
         from: { rev: from.rev, dirty: from.dirty, at: from.at },
         rows: answer.rows,
         notes: answer.notes,
+        compared: answer.compared,
       };
       compared = `, compared against ${shortRev(from)}: ${count(answer.rows.length, "unit")} affected`;
     }

@@ -19,12 +19,21 @@ interface Header {
 // URL is not, and loses the two parameters that pick a moment in it.
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 function identity(flakeRef: string): string {
-  if (!SCHEME.test(flakeRef)) return resolve(flakeRef);
-  const [base = "", query = ""] = flakeRef.split("?");
-  const kept = query.split("&")
-                    .filter((pair) => pair !== "" && !/^(rev|ref)=/.test(pair))
-                    .sort();
-  return kept.length === 0 ? base : `${base}?${kept.join("&")}`;
+  const [whole = ""] = flakeRef.split("#");
+  if (!SCHEME.test(whole)) return resolve(whole);
+  const [base = "", query = ""] = whole.split("?");
+  const pairs = query.split("&").filter((pair) => pair !== "");
+  // A flake on this machine is one flake whether it is named by path, by
+  // `path:`, or as a directory of a local git repository.
+  if (base.startsWith("path:")) return resolve(base.slice("path:".length));
+  if (base.startsWith("git+file://")) {
+    const dir =
+      pairs.find((pair) => pair.startsWith("dir="))?.slice("dir=".length) ?? "";
+    return resolve(base.slice("git+file://".length), dir);
+  }
+  const kept = pairs.filter((pair) => !/^(rev|ref)=/.test(pair)).sort();
+  const trimmed = base.replace(/\/+$/, "");
+  return kept.length === 0 ? trimmed : `${trimmed}?${kept.join("&")}`;
 }
 
 // A snapshot is a projection of an evaluated system config, so it is treated
