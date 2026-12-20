@@ -10,6 +10,28 @@ A home for the developer tools built under **[Made I.T.](https://github.com/Made
 | [`git-hooks`](./src/git-hooks)                   | Git hooks that catch the mistakes agents make quietly. Currently a `pre-push` guard that refuses to push a branch whose PR is already merged, the failure mode where an agent keeps committing to a merged branch and strands the work off main.                                                 |
 | [`progress`](./src/progress)                     | A sourceable bash progress reporter. Narrates a script's known phases and live-tails its opaque long-poles (`nixos-rebuild`, `docker pull`) as an animated checklist on a TTY, degrading to plain append-only lines off one. One file, no deps, bash 3.2 compatible.                             |
 
+## As a Claude Code plugin
+
+CI builds a plugin from this repository on every merge to `main` and pushes
+it to the `plugin-release` branch. It puts the tools named in
+`plugin/tools.txt` on the agent's PATH, each with the dependencies it runs
+on, so no machine builds or links them by hand.
+
+The marketplace that lists it lives in `agent-utilities`:
+
+```
+claude plugin marketplace add madeit-build/agent-utilities
+claude plugin install dev-tools@madeit
+```
+
+Adding a tool is adding a line to `plugin/tools.txt`. To build and try the
+plugin without a release:
+
+```
+plugin/build.sh /tmp/dev-tools-plugin
+plugin/smoke.sh /tmp/dev-tools-plugin
+```
+
 ## Layout
 
 ```

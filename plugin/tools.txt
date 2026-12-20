@@ -1,0 +1,6 @@
+# One line for each program the plugin puts on the agent's PATH:
+#   <command> <workspace package> <entry point, inside the package>
+# Adding a tool is adding a line. The build and the smoke test read this.
+hang             @made-i-t/hang-cli      dist/main.js
+madeit-log       @madeit-build/log       dist/cli.js
+madeit-workspace @madeit-build/workspace dist/cli.js

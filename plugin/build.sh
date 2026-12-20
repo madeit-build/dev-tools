@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Builds the Claude Code plugin into a directory, ready to install or publish.
+#
+#   plugin/build.sh <output directory>
+#
+# An installed plugin is a copy of this directory and nothing else: no
+# workspace around it, no install step. So each tool is deployed with the
+# dependencies it runs on, and bin/ holds a launcher for each.
+set -euo pipefail
+
+out="${1:?usage: plugin/build.sh <output directory>}"
+repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+
+# Refused unless empty: this deletes nothing it did not make.
+mkdir -p "$out"
+if [ -n "$(ls -A "$out")" ]; then
+  echo "refusing to build into $out: it is not empty" >&2
+  exit 1
+fi
+out="$(cd -- "$out" && pwd -P)"
+
+cp -R "$repo/plugin/.claude-plugin" "$out/"
+mkdir -p "$out/bin" "$out/tools"
+
+tools=0
+while read -r command package entry; do
+  case "$command" in '' | '#'*) continue ;; esac
+  echo "== $command, from $package"
+  (cd "$repo" && pnpm turbo run build --filter="$package")
+  # --legacy: the workspace links its packages and does not inject them.
+  (cd "$repo" && pnpm --filter "$package" deploy --prod --legacy "$out/tools/$command")
+  # What runs, and not what it was built from.
+  rm -rf "$out/tools/$command/src" "$out/tools/$command"/tsconfig*.json
+  if [ ! -f "$out/tools/$command/$entry" ]; then
+    echo "$command: $entry is not in the deployed package" >&2
+    exit 1
+  fi
+  printf '#!/bin/sh\nexec node "${0%%/*}/../tools/%s/%s" "$@"\n' "$command" "$entry" > "$out/bin/$command"
+  chmod +x "$out/bin/$command"
+  tools=$((tools + 1))
+done < "$repo/plugin/tools.txt"
+
+# A loop over an empty list is a plugin that ships nothing and says it built.
+if [ "$tools" -eq 0 ]; then
+  echo "plugin/tools.txt names no tool" >&2
+  exit 1
+fi
+echo "built the plugin in $out, with $tools tools"
