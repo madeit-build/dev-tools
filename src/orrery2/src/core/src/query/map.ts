@@ -312,7 +312,15 @@ function host(
   // Leaving out what stands alone only helps beside what is connected. On a
   // host where nothing is, a Mac's launchd jobs for one, it would leave an
   // empty map.
-  const alone = joined.size === 0;
+  // Read from the facts, never from what is drawn, so no switch or selection
+  // changes it: turning jobs on must not make a drawn unit vanish.
+  const connected = (id: Id): boolean =>
+    [...(v.about.get(id) ?? []), ...(v.pointingAt.get(id) ?? [])].some(
+      (fact) => (STRENGTH[fact.predicate] ?? "order") !== "order",
+    );
+  const alone = ![...all].some(
+    (id) => !isTimer(id) && !isJob(id) && !isScaffold(id) && connected(id),
+  );
   const drawn = new Set<Id>([
     ...joined,
     ...(shown.quiet || alone ? quiet : []),

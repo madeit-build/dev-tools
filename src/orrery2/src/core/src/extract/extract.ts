@@ -106,7 +106,11 @@ export async function extract(
       }
       await Promise.all(
         rules.map(async (rule) => {
-          const attrPath = `${ROOTS[host.kind]}."${host.name}".${rule.reads.root}.${rule.reads.attr}`;
+          const attrPath = [
+            `${ROOTS[host.kind]}."${host.name}"`,
+            rule.reads.root,
+            ...(rule.reads.attr ? [rule.reads.attr] : []),
+          ].join(".");
           try {
             const derived = rule.derive(
               host.name,

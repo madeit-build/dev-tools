@@ -6,6 +6,7 @@ import type { Fact } from "../facts";
 // dumping a whole service fails with "cannot coerce a list to a string".
 export interface Projection {
   root: "config" | "options";
+  // Empty for the root itself, when a rule reads across several attributes.
   attr: string;
   apply: string;
 }

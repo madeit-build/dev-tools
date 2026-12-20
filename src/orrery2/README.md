@@ -128,7 +128,12 @@ agent is `colima.agent`, and either can be named without the suffix.
 
 - A job launchd keeps alive is `running`. Any other is a job that runs once,
   and its `schedule` says what starts it: `every 900s, 3 watched paths`.
-- `exec` is the program and nothing after it. The arguments never leave Nix.
+- `exec` is the first word of the command and nothing after it, so a job
+  wrapped in a shell reads as the shell. Arguments, watched paths and
+  keep-alive conditions never leave Nix.
+- Two jobs of one name stay apart: the first keeps the name, the next is
+  `name@user`.
+- A Mac without home-manager is complete without it.
 - launchd jobs name no dependencies, so a Mac's map has no lines. A host
   where nothing is connected draws its standalone units instead of hiding
   them.

@@ -1,17 +1,14 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
-import { checkFact, hostId, unitId, type Fact } from "../facts";
-import {
-  homeAgentsRule,
-  launchdRule,
-  type RawJob,
-  type RawLaunchd,
-} from "./launchd";
+import { checkFact, compareFacts, hostId, unitId, type Fact } from "../facts";
+import { launchdRule, type RawDarwin, type RawJob } from "./launchd";
 import { RULES } from "./registry";
 
 const job = (over: Partial<RawJob> = {}): RawJob => ({
   enable: true,
   program: "/bin/tool",
-  keepAlive: null,
+  keepAlive: false,
   runAtLoad: null,
   interval: null,
   calendar: false,
@@ -24,56 +21,72 @@ const job = (over: Partial<RawJob> = {}): RawJob => ({
 const said = (facts: Fact[], subject: string, predicate: string): unknown[] =>
   facts.filter((fact) => fact.subject === subject && fact.predicate === predicate)
        .map((fact) => fact.object);
+const unit = (name: string): string => unitId("mac", name);
+const derive = (raw: Partial<RawDarwin>): Fact[] =>
+  launchdRule.derive(
+    "mac",
+    { daemons: {}, agents: {}, user: {}, home: null, ...raw },
+    "r1",
+  );
 
-const LAUNCHD: RawLaunchd = {
-  daemons: { "nix-daemon": job({ keepAlive: true, program: "/bin/sh" }) },
-  agents: {},
-  user: { tray: job({ runAtLoad: true }) },
-};
-
-describe("the launchd rule", () => {
-  const facts = launchdRule.derive("martinez", LAUNCHD, "r1");
-  const daemon = unitId("martinez", "nix-daemon.daemon");
-  const agent = unitId("martinez", "tray.agent");
+describe("a Mac's own launchd jobs", () => {
+  const facts = derive({
+    daemons: { "nix-daemon": job({ keepAlive: true, program: "/bin/sh" }) },
+    agents: { menu: job({ fingerprint: "system" }) },
+    user: { tray: job({ runAtLoad: true }) },
+  });
 
   it("makes a daemon a unit on its host", () => {
+    const daemon = unit("nix-daemon.daemon");
     expect(said(facts, daemon, "is")).toEqual(["daemon"]);
-    expect(said(facts, daemon, "on")).toEqual([hostId("martinez")]);
+    expect(said(facts, daemon, "on")).toEqual([hostId("mac")]);
     expect(said(facts, daemon, "exec")).toEqual(["/bin/sh"]);
     expect(said(facts, daemon, "fingerprint")).toEqual(["f1"]);
   });
 
   it("calls a kept-alive job running and any other a oneshot", () => {
-    expect(said(facts, daemon, "lifecycle")).toEqual(["running"]);
-    expect(said(facts, agent, "lifecycle")).toEqual(["oneshot"]);
+    expect(said(facts, unit("nix-daemon.daemon"), "lifecycle")).toEqual([
+      "running",
+    ]);
+    expect(said(facts, unit("tray.agent"), "lifecycle")).toEqual(["oneshot"]);
   });
 
-  it("makes a user agent an agent", () => {
-    expect(said(facts, agent, "is")).toEqual(["agent"]);
-    expect(said(facts, agent, "schedule")).toEqual(["at load"]);
+  it("says what starts a job, and nothing for one only kept alive", () => {
+    expect(said(facts, unit("tray.agent"), "schedule")).toEqual(["at load"]);
+    expect(said(facts, unit("nix-daemon.daemon"), "schedule")).toEqual([]);
   });
 
-  it("gives only facts the vocabulary allows, in a stable order", () => {
+  it("reads system agents as well as user agents", () => {
+    expect(said(facts, unit("menu.agent"), "is")).toEqual(["agent"]);
+  });
+
+  it("gives only facts the vocabulary allows, sorted", () => {
     for (const fact of facts) expect(() => checkFact(fact)).not.toThrow();
-    expect(launchdRule.derive("martinez", LAUNCHD, "r1")).toEqual(facts);
+    expect(facts).toEqual([...facts].sort(compareFacts));
+    expect(facts.length).toBeGreaterThan(10);
+  });
+
+  it("needs no home-manager, and calls its absence no gap", () => {
+    expect(said(facts, unit("nix-daemon.daemon"), "is")).toEqual(["daemon"]);
+    expect(facts.filter((fact) => fact.predicate === "skipped")).toEqual([]);
   });
 });
 
-describe("the home agents rule", () => {
-  const raw = {
-    matt: {
-      publish: job({ interval: 900, watchPaths: 3 }),
-      colima: job({ keepAlive: { SuccessfulExit: false }, runAtLoad: true }),
-      secrets: job({ keepAlive: false, runAtLoad: true }),
-      nightly: job({ calendar: true }),
-      idle: job(),
-      bare: job({ program: null }),
-      off: job({ enable: false }),
+describe("home-manager's agents", () => {
+  const facts = derive({
+    home: {
+      matt: {
+        publish: job({ interval: 900, watchPaths: 3 }),
+        colima: job({ keepAlive: true, runAtLoad: true }),
+        nightly: job({ calendar: true }),
+        idle: job(),
+        bare: job({ program: null }),
+        off: job({ enable: false }),
+      },
+      sam: { publish: job() },
     },
-    sam: { publish: job() },
-  };
-  const facts = homeAgentsRule.derive("martinez", raw, "r1");
-  const agent = (name: string): string => unitId("martinez", `${name}.agent`);
+  });
+  const agent = (name: string): string => unit(`${name}.agent`);
 
   it("says who an agent runs as", () => {
     expect(said(facts, agent("publish"), "runs-as")).toEqual(["matt"]);
@@ -87,11 +100,7 @@ describe("the home agents rule", () => {
       "on a calendar",
     ]);
     expect(said(facts, agent("idle"), "schedule")).toEqual(["on demand"]);
-  });
-
-  it("reads a keep-alive condition set as kept alive, and false as not", () => {
-    expect(said(facts, agent("colima"), "lifecycle")).toEqual(["running"]);
-    expect(said(facts, agent("secrets"), "lifecycle")).toEqual(["oneshot"]);
+    expect(said(facts, agent("colima"), "schedule")).toEqual(["at load"]);
   });
 
   it("keeps an agent with no program, without an exec fact", () => {
@@ -108,26 +117,126 @@ describe("the home agents rule", () => {
     expect(said(facts, agent("publish@sam"), "runs-as")).toEqual(["sam"]);
     expect(said(facts, agent("publish"), "runs-as")).toEqual(["matt"]);
   });
+});
 
-  it("gives only facts the vocabulary allows", () => {
-    for (const fact of facts) expect(() => checkFact(fact)).not.toThrow();
+describe("two jobs of one name", () => {
+  const one = (facts: Fact[], id: string): void => {
+    expect(said(facts, id, "is")).toHaveLength(1);
+    expect(said(facts, id, "fingerprint")).toHaveLength(1);
+  };
+
+  it("keeps a system agent and a user agent apart", () => {
+    const facts = derive({
+      agents: { x: job({ fingerprint: "system" }) },
+      user: { x: job({ fingerprint: "user" }) },
+    });
+    expect(said(facts, unit("x.agent"), "fingerprint")).toEqual(["system"]);
+    expect(said(facts, unit("x@user.agent"), "fingerprint")).toEqual(["user"]);
+  });
+
+  it("keeps a user agent and a home-manager agent apart", () => {
+    const facts = derive({
+      user: { x: job({ fingerprint: "user" }) },
+      home: { matt: { x: job({ fingerprint: "home" }) } },
+    });
+    expect(said(facts, unit("x.agent"), "fingerprint")).toEqual(["user"]);
+    expect(said(facts, unit("x@matt.agent"), "fingerprint")).toEqual(["home"]);
+  });
+
+  it("finds a free name when the renamed one is taken too", () => {
+    const facts = derive({
+      home: {
+        matt: { publish: job(), "publish@sam": job() },
+        sam: { publish: job({ fingerprint: "sams" }) },
+      },
+    });
+    one(facts, unit("publish.agent"));
+    one(facts, unit("publish@sam.agent"));
+    expect(said(facts, unit("publish@sam-2.agent"), "fingerprint")).toEqual([
+      "sams",
+    ]);
   });
 });
 
 describe("the registry", () => {
-  it("has rules for a Mac", () => {
+  it("has one rule for a Mac", () => {
     expect(
       RULES.filter((rule) => rule.platform === "darwin").map(
         (rule) => rule.name,
       ),
-    ).toEqual(["launchd", "home-agents"]);
+    ).toEqual(["launchd"]);
   });
+});
 
-  it("asks Nix for a program and never for its arguments", () => {
-    for (const rule of [launchdRule, homeAgentsRule]) {
-      // Read once, into a local, and only its head is returned.
-      expect(rule.reads.apply.split("ProgramArguments")).toHaveLength(2);
-      expect(rule.reads.apply).toContain("builtins.head arguments");
-    }
-  });
+const available = await promisify(execFile)("nix", ["--version"]).then(
+  () => true,
+  () => false,
+);
+
+// The projection itself, run by Nix on a config somebody wrote down: the
+// only proof of what leaves the evaluation.
+describe.runIf(available)("the projection, evaluated", () => {
+  const CONFIG = `{
+    launchd.daemons.d.serviceConfig = {
+      ProgramArguments = [ "/bin/sh" "-c" "tool --token hunter2" ];
+      KeepAlive = { PathState = { "/Users/someone/private" = true; }; };
+      RunAtLoad = null; StartInterval = null; StartCalendarInterval = null;
+      WatchPaths = null; UserName = null; Program = null;
+    };
+    launchd.agents = { };
+    launchd.user.agents = { };
+    home-manager.users.matt.launchd = {
+      enable = true;
+      agents.a = { enable = true; config = {
+        Program = "/bin/prog"; ProgramArguments = [ "ignored" "--secret" ];
+        KeepAlive = false; StartCalendarInterval = [ ]; WatchPaths = [ "/a" "/b" ];
+      }; };
+    };
+    home-manager.users.sam.launchd = {
+      enable = false;
+      agents.b = { enable = true; config = { ProgramArguments = [ "/bin/b" ]; }; };
+    };
+  }`;
+  const evaluate = async (config: string): Promise<RawDarwin> => {
+    const { stdout } = await promisify(execFile)("nix", [
+      "eval",
+      "--json",
+      "--expr",
+      `(${launchdRule.reads.apply}) ${config}`,
+    ]);
+    return JSON.parse(stdout) as RawDarwin;
+  };
+
+  it("returns a program and never an argument or a keep-alive condition", async () => {
+    const text = JSON.stringify(await evaluate(CONFIG));
+    expect(text).toContain("/bin/sh");
+    expect(text).not.toContain("hunter2");
+    expect(text).not.toContain("--secret");
+    expect(text).not.toContain("private");
+  }, 120_000);
+
+  it("reads each field as the rule takes it", async () => {
+    const raw = await evaluate(CONFIG);
+    expect(raw.daemons.d).toMatchObject({
+      program: "/bin/sh",
+      keepAlive: true,
+      calendar: false,
+      watchPaths: 0,
+    });
+    expect(raw.home?.matt?.a).toMatchObject({
+      enable: true,
+      program: "/bin/prog",
+      keepAlive: false,
+      calendar: false,
+      watchPaths: 2,
+    });
+    expect(raw.home?.sam?.b?.enable).toBe(false);
+  }, 120_000);
+
+  it("gives null for home when the config has no home-manager", async () => {
+    const raw = await evaluate(
+      "{ launchd = { daemons = { }; agents = { }; user.agents = { }; }; }",
+    );
+    expect(raw.home).toBeNull();
+  }, 120_000);
 });

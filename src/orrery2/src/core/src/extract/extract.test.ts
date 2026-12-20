@@ -51,9 +51,8 @@ function deps(over: Partial<Deps> = {}): Deps & { asked: string[] } {
       asked.push(attr);
       if (attr.includes('"box"') && attr.endsWith("config.systemd"))
         throw new NixError("eval-error", "boom", attr, "error: secret detail");
-      if (attr.endsWith("config.launchd"))
-        return { daemons: {}, agents: {}, user: {} };
-      if (attr.endsWith("config.home-manager.users")) return { someone: {} };
+      if (attr.startsWith("darwinConfigurations"))
+        return { daemons: {}, agents: {}, user: {}, home: null };
       return attr.endsWith("options.systemd") ? PROVENANCE : SYSTEMD;
     },
     now: () => new Date("2026-12-20T02:00:00Z"),
@@ -67,8 +66,7 @@ describe("extract", () => {
     const d = deps();
     await extract("/Users/someone/code/fleet/nix", d);
     expect(d.asked.sort()).toEqual([
-      'darwinConfigurations."martinez".config.home-manager.users',
-      'darwinConfigurations."martinez".config.launchd',
+      'darwinConfigurations."martinez".config',
       'nixosConfigurations."box".config.systemd',
       'nixosConfigurations."box".options.systemd',
       'nixosConfigurations."vik".config.systemd',

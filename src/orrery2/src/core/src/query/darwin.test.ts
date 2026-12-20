@@ -32,7 +32,12 @@ function snap(rev: string, print: string, platform: string | null): Fact[] {
     ...unit("publish", "oneshot"),
   ];
 }
-const QUIET: Shown = { jobs: false, targets: false, quiet: false };
+const QUIET: Shown = {
+  jobs: false,
+  targets: false,
+  ordering: false,
+  quiet: false,
+};
 
 describe("comparing a Mac", () => {
   it("does not compare it, and says orrery does not know launchd's switch", () => {

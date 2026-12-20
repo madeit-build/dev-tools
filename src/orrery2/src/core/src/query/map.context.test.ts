@@ -94,8 +94,7 @@ describe("what a drawn unit hard-requires", () => {
       ]),
       ...service("job.service", "oneshot"),
     ];
-    // web stands alone, and a host with nothing connected draws what it has.
-    expect(at(soft).nodes.map((node) => node.label)).toEqual(["web.service"]);
+    expect(at(soft).nodes).toEqual([]);
   });
 });
 

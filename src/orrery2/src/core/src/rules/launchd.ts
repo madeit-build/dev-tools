@@ -9,15 +9,14 @@ import {
 } from "../facts";
 import type { Rule } from "./rule";
 
-// What a map needs from one launchd job. The program is the first argument
-// and nothing after it, chosen inside Nix: arguments are free-form text and
-// never leave the evaluation.
+// What a map needs from one launchd job, each field decided inside Nix. The
+// program is the first argument and nothing after it, and a keep-alive
+// condition set is only "kept alive": arguments, watched paths and condition
+// keys are free-form text and never leave the evaluation.
 export interface RawJob {
   enable: boolean;
   program: string | null;
-  // A bool, null, or launchd's set of conditions. Any set means launchd
-  // starts the job again when it exits.
-  keepAlive: boolean | Record<string, unknown> | null;
+  keepAlive: boolean;
   runAtLoad: boolean | null;
   interval: number | null;
   calendar: boolean;
@@ -26,42 +25,44 @@ export interface RawJob {
   fingerprint: string | null;
 }
 
-export interface RawLaunchd {
+export interface RawDarwin {
   daemons: Record<string, RawJob>;
   agents: Record<string, RawJob>;
   user: Record<string, RawJob>;
+  // By user, then by agent. Null when the config has no home-manager, which
+  // is a Mac set up another way and not a gap.
+  home: Record<string, Record<string, RawJob>> | null;
 }
 
-// Every launchd option exists with the value null when unset, so `or` alone
-// never fires: each read checks for null as well.
-const JOB = `job = enable: c: let
-    nn = x: d: if x == null then d else x;
-    arguments = nn (c.ProgramArguments or null) [];
+// One evaluation for everything launchd on a host, so two jobs of one name
+// are seen together. Every launchd option exists with the value null when
+// unset, so `or` alone never fires: each read checks for null as well.
+const APPLY = `c: let
+  nn = x: d: if x == null then d else x;
+  job = enable: j: let
+    arguments = nn (j.ProgramArguments or null) [];
+    keep = j.KeepAlive or null;
   in {
     inherit enable;
-    program = if (c.Program or null) != null then c.Program
+    program = if (j.Program or null) != null then j.Program
       else if arguments == [] then null else builtins.head arguments;
-    keepAlive = c.KeepAlive or null;
-    runAtLoad = c.RunAtLoad or null;
-    interval = c.StartInterval or null;
-    calendar = (c.StartCalendarInterval or null) != null;
-    watchPaths = builtins.length (nn (c.WatchPaths or null) []);
-    user = c.UserName or null;
-    fingerprint = builtins.hashString "sha256" (builtins.toJSON c);
-  };`;
-
-const LAUNCHD_APPLY = `l: let
-  ${JOB}
+    keepAlive = keep == true || builtins.isAttrs keep;
+    runAtLoad = j.RunAtLoad or null;
+    interval = j.StartInterval or null;
+    calendar = !(builtins.elem (j.StartCalendarInterval or null) [ null [ ] ]);
+    watchPaths = builtins.length (nn (j.WatchPaths or null) []);
+    user = j.UserName or null;
+    fingerprint = builtins.hashString "sha256" (builtins.toJSON j);
+  };
   jobs = builtins.mapAttrs (n: v: job true v.serviceConfig);
-in { daemons = jobs l.daemons; agents = jobs l.agents; user = jobs l.user.agents; }`;
-
-const HOME_APPLY = `users: let
-  ${JOB}
-in builtins.mapAttrs (name: user:
-  builtins.mapAttrs (n: v: job v.enable v.config) user.launchd.agents) users`;
-
-const keptAlive = (keepAlive: RawJob["keepAlive"]): boolean =>
-  keepAlive === true || (typeof keepAlive === "object" && keepAlive !== null);
+in {
+  daemons = jobs c.launchd.daemons;
+  agents = jobs c.launchd.agents;
+  user = jobs c.launchd.user.agents;
+  home = if !(c ? home-manager) then null else builtins.mapAttrs (name: user:
+    builtins.mapAttrs (n: v: job ((user.launchd.enable or true) && v.enable) v.config)
+      user.launchd.agents) c.home-manager.users;
+}`;
 
 function startedBy(job: RawJob): string {
   const starts = [
@@ -96,9 +97,8 @@ function describe(
   if (job.program) say("exec", job.program);
   // launchd has no oneshot type. A job it keeps alive is a running thing;
   // any other is started by something, does its work and exits.
-  say("lifecycle", keptAlive(job.keepAlive) ? "running" : "oneshot");
-  if (!keptAlive(job.keepAlive) || job.runAtLoad)
-    say("schedule", startedBy(job));
+  say("lifecycle", job.keepAlive ? "running" : "oneshot");
+  if (!job.keepAlive || job.runAtLoad) say("schedule", startedBy(job));
   if (runsAs) say("runs-as", runsAs);
   if (job.fingerprint) say("fingerprint", job.fingerprint);
   return facts;
@@ -107,45 +107,55 @@ function describe(
 const named = <T>(jobs: Record<string, T>): [string, T][] =>
   Object.entries(jobs).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
-function deriveLaunchd(host: string, raw: RawLaunchd, rev: string): Fact[] {
+type Agent = [name: string, whose: string, job: RawJob, runsAs: string | null];
+
+function derive(host: string, raw: RawDarwin, rev: string): Fact[] {
+  const agents: Agent[] = [
+    ...named(raw.agents).map(([name, job]): Agent => [
+      name,
+      "system",
+      job,
+      job.user,
+    ]),
+    ...named(raw.user).map(([name, job]): Agent => [
+      name,
+      "user",
+      job,
+      job.user,
+    ]),
+    ...named(raw.home ?? {}).flatMap(([user, jobs]) =>
+      named(jobs).map(([name, job]): Agent => [name, user, job, user]),
+    ),
+  ];
+  // The first to declare a name keeps it bare. A later one is named after
+  // whose it is, and numbered when that is somebody's name as well. Every
+  // declared name is taken before any is made up: ids must not collide.
+  const taken = new Set(agents.map(([name]) => name));
+  const kept = new Set<string>();
+  const unique = (name: string, whose: string): string => {
+    if (!kept.has(name)) {
+      kept.add(name);
+      return name;
+    }
+    let made = `${name}@${whose}`;
+    for (let n = 2; taken.has(made); n += 1) made = `${name}@${whose}-${n}`;
+    taken.add(made);
+    return made;
+  };
+
   return [
     ...named(raw.daemons).flatMap(([name, job]) =>
       describe(host, rev, name, "daemon", job, job.user),
     ),
-    ...named({ ...raw.agents, ...raw.user }).flatMap(([name, job]) =>
-      describe(host, rev, name, "agent", job, job.user),
+    ...agents.flatMap(([name, whose, job, runsAs]) =>
+      describe(host, rev, unique(name, whose), "agent", job, runsAs),
     ),
   ].sort(compareFacts);
 }
 
-function deriveHome(
-  host: string,
-  raw: Record<string, Record<string, RawJob>>,
-  rev: string,
-): Fact[] {
-  const taken = new Set<string>();
-  const facts: Fact[] = [];
-  for (const [user, jobs] of named(raw)) {
-    for (const [name, job] of named(jobs)) {
-      // The first user to declare a name keeps it bare; ids must not collide.
-      const unique = taken.has(name) ? `${name}@${user}` : name;
-      taken.add(name);
-      facts.push(...describe(host, rev, unique, "agent", job, user));
-    }
-  }
-  return facts.sort(compareFacts);
-}
-
-export const launchdRule: Rule<RawLaunchd> = {
+export const launchdRule: Rule<RawDarwin> = {
   name: "launchd",
   platform: "darwin",
-  reads: { root: "config", attr: "launchd", apply: LAUNCHD_APPLY },
-  derive: deriveLaunchd,
-};
-
-export const homeAgentsRule: Rule<Record<string, Record<string, RawJob>>> = {
-  name: "home-agents",
-  platform: "darwin",
-  reads: { root: "config", attr: "home-manager.users", apply: HOME_APPLY },
-  derive: deriveHome,
+  reads: { root: "config", attr: "", apply: APPLY },
+  derive,
 };

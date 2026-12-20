@@ -80,7 +80,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
   and --notes a notes file. ORRERY_HEALTH (host=file,host=file) and ORRERY_NOTES
   do the same. orrery runs nothing on a host and writes nowhere you did not name.
 
-  <thing> is a unit as host/name (".service" may be left off), or a host.`;
+  <thing> is a unit as host/name (".service", ".agent" or ".daemon" may be left off), or a host.`;
 
 const VALUED = ["flake", "rev", "out", "notes", "host", "against"] as const;
 const SWITCHES = ["json", "because", "fresh"] as const;
