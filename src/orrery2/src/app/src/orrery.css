@@ -499,3 +499,19 @@ pre {
     border-top: 1px solid var(--console-surface1);
   }
 }
+
+.left-out {
+  margin: 16px 0 0;
+  padding: 0 14px;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--console-subtext0);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.left-out b {
+  color: var(--console-subtext1);
+  font-weight: 600;
+}

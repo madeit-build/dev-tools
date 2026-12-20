@@ -124,7 +124,7 @@ describe("the fleet", () => {
     expect(box?.detail).toBe("incomplete: units: eval-error");
     expect(
       mapOf(skipped, { kind: "host", host: "box" }, "runtime", NONE).notes,
-    ).toEqual(["units: eval-error"]);
+    ).toEqual(["incomplete: units: eval-error"]);
   });
 });
 
@@ -174,12 +174,23 @@ describe("a host, by default", () => {
 
   it("counts everything it left out, by reason, each with the switch that brings it back", () => {
     expect(at(NONE).hidden).toEqual([
-      { reason: "jobs that run once and exit", count: 2, toggle: "jobs" },
-      { reason: "targets and sockets", count: 1, toggle: "targets" },
+      {
+        reason: "jobs that run once, and timers",
+        count: 3,
+        toggle: "jobs",
+        counts: "defined",
+      },
+      {
+        reason: "targets and sockets",
+        count: 1,
+        toggle: "targets",
+        counts: "defined",
+      },
       {
         reason: "units nothing here depends on and that depend on nothing here",
         count: 1,
         toggle: "quiet",
+        counts: "defined",
       },
     ]);
   });

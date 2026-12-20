@@ -132,6 +132,7 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
         : fleet,
     [v, fleet, route.place, route.lens, route.shown, route.selected],
   );
+  const named = map.hidden.filter((entry) => entry.counts === "undefined");
   const roles = useMemo(
     () => rolesAround(v, route.selected),
     [v, route.selected],
@@ -235,6 +236,18 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
                 </label>
               );
             })}
+            {/* The switches above already count what the flake defines. This is
+                what it only names, which no switch label mentions. */}
+            {named.length > 0 ? (
+              <ul className="left-out" aria-label="Named here and not drawn">
+                {named.map((entry) => (
+                  <li key={entry.reason}>
+                    <b>{entry.count}</b> {entry.reason}, under targets and
+                    sockets
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <div className="legend" aria-label="What the lines mean">
               <div>
                 <span className="legend__line legend__line--hard" />
@@ -290,7 +303,9 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
           <>
             {map.notes.length > 0 ? (
               <div className="canvas__note">
-                This host is incomplete: {map.notes.join("; ")}
+                {map.notes.map((note) => (
+                  <div key={note}>{note}</div>
+                ))}
               </div>
             ) : null}
             {map.nodes.length === 0 ? (

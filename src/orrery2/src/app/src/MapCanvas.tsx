@@ -31,6 +31,14 @@ const TAG: Record<Role, string | null> = {
 
 // A word and a shape, never colour alone: an undefined unit is hatched and
 // says so, a module is boxed differently from a unit.
+// A role's word does not get to hide that a unit is undefined: the hatching
+// alone would then be the only thing saying so.
+function tagged(node: MapNode, role: Role | null): string {
+  const tag = role ? TAG[role] : null;
+  if (tag === null) return node.detail ?? node.kind;
+  return node.defined ? tag : `${tag}; not defined in this flake`;
+}
+
 function UnitNode({ data }: NodeProps): JSX.Element {
   const { node, role, aside } = data as UnitData;
   const classes = [
@@ -48,9 +56,7 @@ function UnitNode({ data }: NodeProps): JSX.Element {
     >
       <Handle type="target" position={Position.Left} className="unit__handle" />
       <div className="unit__label">{node.label}</div>
-      <div className="unit__detail">
-        {(role && TAG[role]) ?? node.detail ?? node.kind}
-      </div>
+      <div className="unit__detail">{tagged(node, role)}</div>
       <Handle
         type="source"
         position={Position.Right}

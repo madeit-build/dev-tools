@@ -77,7 +77,12 @@ describe("what a drawn unit hard-requires", () => {
       "stray.service",
     );
     expect(drawn.hidden).toEqual([
-      { reason: "jobs that run once and exit", count: 1, toggle: "jobs" },
+      {
+        reason: "jobs that run once, and timers",
+        count: 1,
+        toggle: "jobs",
+        counts: "defined",
+      },
     ]);
   });
 

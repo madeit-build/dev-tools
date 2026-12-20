@@ -43,6 +43,9 @@ export interface Hidden {
   reason: string;
   count: number;
   toggle: keyof Shown | null;
+  // Whether these are units the flake defines, each of which is either drawn
+  // or counted here exactly once, or units it only names.
+  counts: "defined" | "undefined";
 }
 
 export interface FleetMap {
@@ -123,64 +126,82 @@ function host(
                                   .map((fact) => fact.subject),
   );
   const kind = (id: Id): string => String(valueOf(v, id, "is") ?? "unit");
+  const isTimer = (id: Id): boolean => kind(id) === "timer";
   const isJob = (id: Id): boolean =>
     kind(id) === "service" && valueOf(v, id, "lifecycle") === "oneshot";
   const isScaffold = (id: Id): boolean =>
     kind(id) === "target" || kind(id) === "socket";
+  const pin = pinned !== undefined && all.has(pinned) ? pinned : undefined;
 
-  // By kind first. A timer has no life of its own on a map: it is drawn
-  // beside whatever it starts, and hidden with it.
-  const passes = (id: Id): boolean =>
-    (shown.jobs || !isJob(id)) && (shown.targets || !isScaffold(id));
-  const started = (timer: Id): Id | undefined =>
-    valueOf(v, timer, "starts") as Id | undefined;
+  // By kind first, timers aside.
   const candidates = new Set(
-    [...all].filter((id) => {
-      if (kind(id) !== "timer") return passes(id);
-      const target = started(id);
-      return target !== undefined && all.has(target) && passes(target);
-    }),
+    [...all].filter(
+      (id) => !isTimer(id)
+              && (shown.jobs || !isJob(id))
+              && (shown.targets || !isScaffold(id)),
+    ),
   );
   // What is selected is always drawn, whatever the switches say: a selection
   // that is not on the map is disorienting.
-  const pin = pinned !== undefined && all.has(pinned) ? pinned : undefined;
   if (pin !== undefined) candidates.add(pin);
 
   // Then by need. Whatever a drawn unit hard-requires is drawn too, whatever
   // its kind and all the way down: a running service that requires a one-shot
   // schema job is exactly the chain that explains a stop, and hiding the job
   // would hide the explanation.
-  const queue = [...candidates];
-  for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
-    for (const fact of v.about.get(at) ?? []) {
-      const needed = fact.object as Id;
-      if (
-        HARD.has(fact.predicate)
-        && all.has(needed)
-        && !candidates.has(needed)
-      ) {
-        candidates.add(needed);
-        queue.push(needed);
+  const close = (): void => {
+    const queue = [...candidates];
+    for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
+      for (const fact of v.about.get(at) ?? []) {
+        const needed = fact.object as Id;
+        if (
+          HARD.has(fact.predicate)
+          && all.has(needed)
+          && !candidates.has(needed)
+        ) {
+          candidates.add(needed);
+          queue.push(needed);
+        }
       }
     }
-  }
+  };
+  close();
 
-  // A unit another names and the flake does not define is drawn, marked.
-  // systemd's own targets and mounts are scaffolding, and follow that switch.
-  const undefinedHere = (id: Id): boolean =>
-    parseId(id).host === name
-    && !all.has(id)
-    && (shown.targets || parseId(id).name.endsWith(".service"));
+  // A timer is drawn beside what it starts. One that starts nothing the flake
+  // defines has nothing to stand beside, so it follows the jobs switch.
+  for (const timer of all) {
+    if (!isTimer(timer)) continue;
+    const target = valueOf(v, timer, "starts") as Id | undefined;
+    const beside = target !== undefined && all.has(target);
+    if (beside ? candidates.has(target) : shown.jobs) candidates.add(timer);
+  }
+  close();
 
   const edges: MapEdge[] = [];
+  // Named by a drawn unit and left out: a mount or target the flake does not
+  // define, and a unit on another host. Each is counted or said.
+  const scaffoldLeftOut = new Set<Id>();
+  const elsewhere: string[] = [];
   for (const from of candidates) {
     for (const fact of v.about.get(from) ?? []) {
       const strength = STRENGTH[fact.predicate];
       if (strength === undefined || (strength === "order" && !shown.ordering))
         continue;
       const to = fact.object as Id;
-      if (candidates.has(to) || (strength !== "order" && undefinedHere(to))) {
+      if (candidates.has(to)) {
         edges.push({ from, to, predicate: fact.predicate, strength });
+        continue;
+      }
+      if (strength === "order" || all.has(to)) continue;
+      const target = parseId(to);
+      if (target.host !== name) {
+        elsewhere.push(
+          `${parseId(from).name} ${fact.predicate} ${target.host}/${target.name}`,
+        );
+      } else if (shown.targets || target.name.endsWith(".service")) {
+        edges.push({ from, to, predicate: fact.predicate, strength });
+      } else {
+        scaffoldLeftOut.add(to);
       }
     }
   }
@@ -191,7 +212,9 @@ function host(
     if (edge.strength === "order") continue;
     joined.add(edge.from).add(edge.to);
   }
-  const quiet = [...candidates].filter((id) => !joined.has(id) && id !== pin);
+  const quiet = new Set(
+    [...candidates].filter((id) => !joined.has(id) && id !== pin),
+  );
   const drawn = new Set<Id>([
     ...joined,
     ...(shown.quiet ? quiet : []),
@@ -204,8 +227,7 @@ function host(
   const nodes: MapNode[] = [...drawn].map((id) => {
     const isDefined = all.has(id);
     const detail = isDefined
-      ? (valueOf(v, id, kind(id) === "timer" ? "schedule" : "description")
-        ?? null)
+      ? (valueOf(v, id, isTimer(id) ? "schedule" : "description") ?? null)
       : "not defined in this flake; systemd or a package provides it";
     return {
       id,
@@ -216,35 +238,56 @@ function host(
     };
   });
 
-  // Counted from what was really left out, so a job drawn because something
-  // requires it is not also counted as hidden.
-  const left = (is: (id: Id) => boolean): number =>
-    [...all].filter((id) => is(id) && !drawn.has(id)).length;
+  // Every unit the flake defines here is drawn, or counted once under the
+  // reason it was left out. That is the whole of "nothing dropped silently".
+  const left = { jobs: 0, targets: 0, quiet: 0 };
+  for (const id of all) {
+    if (drawn.has(id)) continue;
+    if (quiet.has(id)) left.quiet += 1;
+    else if (isScaffold(id)) left.targets += 1;
+    else left.jobs += 1;
+  }
   const hidden: Hidden[] = [
     {
-      reason: "jobs that run once and exit",
-      count: shown.jobs ? 0 : left(isJob),
+      reason: "jobs that run once, and timers",
+      count: left.jobs,
       toggle: "jobs" as const,
+      counts: "defined" as const,
     },
     {
       reason: "targets and sockets",
-      count: shown.targets ? 0 : left(isScaffold),
+      count: left.targets,
       toggle: "targets" as const,
+      counts: "defined" as const,
+    },
+    {
+      reason: "mounts and targets that systemd or a package provides",
+      count: scaffoldLeftOut.size,
+      toggle: "targets" as const,
+      counts: "undefined" as const,
     },
     {
       reason: "units nothing here depends on and that depend on nothing here",
-      count: shown.quiet ? 0 : quiet.length,
+      count: left.quiet,
       toggle: "quiet" as const,
+      counts: "defined" as const,
     },
   ].filter((entry) => entry.count > 0);
 
+  const far = [...new Set(elsewhere)].sort();
+  const notes = [
+    ...skippedOn(v, name).map((skip) => `incomplete: ${skip}`),
+    ...(far.length === 0
+      ? []
+      : [
+          far.length === 1
+            ? `1 relation points at a unit on another host and is not drawn: ${far[0]}`
+            : `${far.length} relations point at units on other hosts and are not drawn: ${far.join("; ")}`,
+        ]),
+  ];
+
   if (lens === "runtime")
-    return {
-      nodes: nodes.sort(byId),
-      edges: sorted(kept),
-      hidden,
-      notes: skippedOn(v, name),
-    };
+    return { nodes: nodes.sort(byId), edges: sorted(kept), hidden, notes };
 
   // Declaration: the same units, and what code put each one there.
   const declared: MapEdge[] = [];
@@ -274,7 +317,7 @@ function host(
     nodes: [...nodes, ...modules.values()].sort(byId),
     edges: sorted(declared),
     hidden,
-    notes: skippedOn(v, name),
+    notes,
   };
 }
 

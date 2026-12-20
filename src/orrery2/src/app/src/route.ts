@@ -1,4 +1,4 @@
-import type { Id } from "@orrery/facts";
+import { isId, type Id } from "@orrery/facts";
 import type { Lens, Place, Shown } from "@orrery/query";
 
 // Everything about what is on screen. It lives in the URL, so any view is a
@@ -12,6 +12,20 @@ export interface Route {
 
 const SWITCHES = ["jobs", "targets", "ordering", "quiet"] as const;
 
+// A stray % is not a valid escape. The text as given beats an exception: the
+// app then says there is no host by that name.
+function decoded(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+function selection(asked: string | null): Id | null {
+  return asked !== null && isId(asked) ? asked : null;
+}
+
 export function parseHash(hash: string): Route {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   const [pathPart = "", queryPart = ""] = raw.split("?");
@@ -22,11 +36,13 @@ export function parseHash(hash: string): Route {
     place:
       host === undefined
         ? { kind: "fleet" }
-        : { kind: "host", host: decodeURIComponent(host) },
+        : { kind: "host", host: decoded(host) },
     // An unknown lens or switch falls back. A bad link should show
     // something, not a blank page.
     lens: params.get("lens") === "declaration" ? "declaration" : "runtime",
-    selected: params.get("sel"),
+    // Only something that can be an id. Everything downstream parses it, and
+    // a mistyped link must not be the thing that blanks the page.
+    selected: selection(params.get("sel")),
     shown: Object.fromEntries(
       SWITCHES.map((name) => [name, asked.has(name)]),
     ) as unknown as Shown,

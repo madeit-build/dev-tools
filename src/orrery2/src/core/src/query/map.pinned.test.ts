@@ -86,6 +86,7 @@ describe("a pinned unit", () => {
         reason: "units nothing here depends on and that depend on nothing here",
         count: 1,
         toggle: "quiet",
+        counts: "defined",
       },
     ]);
   });
