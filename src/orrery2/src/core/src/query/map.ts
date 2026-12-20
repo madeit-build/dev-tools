@@ -1,4 +1,5 @@
 import { hostId, parseId, type Fact, type Id, type Predicate } from "../facts";
+import { healthOf, type Status } from "./health";
 import type { View } from "./view";
 
 // The picture, decided here and not in the app: which things are drawn at one
@@ -6,7 +7,7 @@ import type { View } from "./view";
 // out and why. A second door that draws a map asks the same question and
 // gets the same answer.
 
-export type Lens = "runtime" | "declaration";
+export type Lens = "runtime" | "declaration" | "health";
 export type Place = { kind: "fleet" } | { kind: "host"; host: string };
 
 // What is drawn beyond the default. Each is off until asked for, because a
@@ -26,6 +27,10 @@ export interface MapNode {
   defined: boolean;
   detail: string | null;
   count?: number;
+  // Under the health lens only. Null is "no check is about this", which is
+  // not the same as fine. The worst of its checks, whether any link from
+  // check to unit is a guess, and the oldest moment it rests on.
+  health?: { status: Status; inferred: boolean; at: string; checks: number } | null;
 }
 
 // hard carries a stop, soft does not, order is sequence only, declared joins
@@ -83,7 +88,8 @@ const byId = (a: { id: Id }, b: { id: Id }): number =>
 function fleet(v: View): FleetMap {
   const units = new Map<string, number>();
   for (const fact of v.facts) {
-    if (fact.predicate !== "on") continue;
+    // A check is on a host too, and is not a unit.
+    if (fact.predicate !== "on" || parseId(fact.subject).kind !== "unit") continue;
     const host = parseId(fact.object as Id).name;
     units.set(host, (units.get(host) ?? 0) + 1);
   }
@@ -106,6 +112,26 @@ function fleet(v: View): FleetMap {
   return { nodes, edges: [], hidden: [], notes: [] };
 }
 
+// What the health lens has to say that no unit on the map can.
+function healthNotes(v: View, host: string): string[] {
+  const checks = (v.pointingAt.get(hostId(host)) ?? [])
+    .filter((fact) => fact.predicate === "on" && parseId(fact.subject).kind === "check")
+    .map((fact) => fact.subject);
+  if (checks.length === 0)
+    return [`no doctor run for ${host} is loaded, so nothing here has a health; export with --health ${host}=<sink file>`];
+  const loose = checks.filter((check) => {
+    const facts = v.about.get(check) ?? [];
+    const status = facts.find((fact) => fact.predicate === "health")?.object;
+    return status !== undefined && status !== "ok" && !facts.some((fact) => fact.predicate === "checks");
+  }).length;
+  if (loose === 0) return [];
+  return [
+    loose === 1
+      ? `1 failing or warning check is about no unit orrery could match; why-red ${host} lists it`
+      : `${loose} failing or warning checks are about no unit orrery could match; why-red ${host} lists them`,
+  ];
+}
+
 const HARD: ReadonlySet<Predicate> = new Set([
   "requires",
   "requisite",
@@ -122,8 +148,9 @@ function host(
 ): FleetMap {
   const here = hostId(name);
   const all = new Set(
-    (v.pointingAt.get(here) ?? []).filter((fact) => fact.predicate === "on")
-                                  .map((fact) => fact.subject),
+    (v.pointingAt.get(here) ?? [])
+      .filter((fact) => fact.predicate === "on" && parseId(fact.subject).kind === "unit")
+      .map((fact) => fact.subject),
   );
   const kind = (id: Id): string => String(valueOf(v, id, "is") ?? "unit");
   const isTimer = (id: Id): boolean => kind(id) === "timer";
@@ -132,6 +159,23 @@ function host(
   const isScaffold = (id: Id): boolean =>
     kind(id) === "target" || kind(id) === "socket";
   const pin = pinned !== undefined && all.has(pinned) ? pinned : undefined;
+  // Drawn whatever the switches say: what is selected, and under the health
+  // lens anything failing or warning, which is what the lens is for.
+  const held = new Set<Id>(pin === undefined ? [] : [pin]);
+  const health = new Map<Id, NonNullable<MapNode["health"]>>();
+  if (lens === "health") {
+    for (const unit of all) {
+      const { status, checks } = healthOf(v, unit);
+      if (status === null) continue;
+      health.set(unit, {
+        status,
+        inferred: checks.some((row) => row.inferred),
+        at: checks.map((row) => row.at).sort()[0] ?? "",
+        checks: checks.length,
+      });
+      if (status !== "ok") held.add(unit);
+    }
+  }
 
   // By kind first, timers aside.
   const candidates = new Set(
@@ -143,7 +187,7 @@ function host(
   );
   // What is selected is always drawn, whatever the switches say: a selection
   // that is not on the map is disorienting.
-  if (pin !== undefined) candidates.add(pin);
+  for (const unit of held) candidates.add(unit);
 
   // Then by need. Whatever a drawn unit hard-requires is drawn too, whatever
   // its kind and all the way down: a running service that requires a one-shot
@@ -213,12 +257,12 @@ function host(
     joined.add(edge.from).add(edge.to);
   }
   const quiet = new Set(
-    [...candidates].filter((id) => !joined.has(id) && id !== pin),
+    [...candidates].filter((id) => !joined.has(id) && !held.has(id)),
   );
   const drawn = new Set<Id>([
     ...joined,
     ...(shown.quiet ? quiet : []),
-    ...(pin === undefined ? [] : [pin]),
+    ...held,
   ]);
   const kept = edges.filter(
     (edge) => drawn.has(edge.from) && drawn.has(edge.to),
@@ -235,6 +279,7 @@ function host(
       kind: isDefined ? kind(id) : "unit",
       defined: isDefined,
       detail: detail === null ? null : String(detail),
+      ...(lens === "health" ? { health: health.get(id) ?? null } : {}),
     };
   });
 
@@ -286,6 +331,13 @@ function host(
         ]),
   ];
 
+  if (lens === "health")
+    return {
+      nodes: nodes.sort(byId),
+      edges: sorted(kept),
+      hidden,
+      notes: [...notes, ...healthNotes(v, name)],
+    };
   if (lens === "runtime")
     return { nodes: nodes.sort(byId), edges: sorted(kept), hidden, notes };
 
