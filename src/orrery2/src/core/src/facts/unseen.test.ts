@@ -9,17 +9,39 @@ const split = (text: string, at: number): string =>
 
 describe("unseen characters and the redactor", () => {
   it.each([
-    "TOKEN=hunter2",
-    "run with API_KEY=abc123 set",
-    "/run/secrets/app_key",
     "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-app/bin/app",
     "/Users/someone/code/fleet",
   ])(
-    "cleans %s the same with a zero width inside it, wherever it sits",
+    "scrubs %s the same with a zero width inside it, wherever it sits",
     (text) => {
       const plain = cleanText(text);
       for (let at = 1; at < text.length; at += 1)
         expect(cleanText(split(text, at))).toBe(plain);
+    },
+  );
+
+  it.each([
+    ["TOKEN=hunter2", "hunter2"],
+    ["run with API_KEY=abc123 set", "abc123"],
+    ["/run/secrets/app_key", "app_key"],
+    ["tool --token hunter2", "hunter2"],
+  ])(
+    "redacts all of %s when a zero width sits anywhere in it",
+    (text, secret) => {
+      for (let at = 1; at < text.length; at += 1) {
+        const cleaned = cleanText(split(text, at));
+        expect(cleaned).not.toContain(secret);
+        expect(cleaned.replace(/\s/g, "")).not.toContain(secret);
+      }
+    },
+  );
+
+  it.each(["\u2028", "\u2029", "\ufeff", "\u200b", "\u00ad"])(
+    "redacts a flag's value when %j stands where the space was",
+    (between) => {
+      expect(cleanText(`tool --token${between}hunter2`)).not.toContain(
+        "hunter2",
+      );
     },
   );
 

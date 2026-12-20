@@ -61,6 +61,17 @@ const about =
 
 export const TOOLS: Tool[] = [
   {
+    name: "hosts",
+    title: "The hosts in the fleet",
+    description:
+      "Every host with its platform, how many units it defines, and anything orrery could not read on it. Start here: the other tools take a host or a unit as host/name.",
+    input: { rev: word(REV).optional() },
+    argv: (input) => [
+      "hosts",
+      ...(input.rev ? ["--rev", String(input.rev)] : []),
+    ],
+  },
+  {
     name: "stops",
     title: "What stops with a unit",
     description:

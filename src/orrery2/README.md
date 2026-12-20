@@ -12,6 +12,7 @@ statement about the fleet is a **fact with a source**. It takes the name
 ```
 orrery2 doctor   <flake>     check the things most likely to be wrong
 orrery2 snapshot <flake>     evaluate, and keep the facts for that revision
+orrery2 hosts                every host, its platform and how much it defines
 orrery2 stops <unit>         what goes down with it
 orrery2 needs <unit>         what it cannot run without
 orrery2 where <thing>        the module that declares it
@@ -163,8 +164,8 @@ client starts it as `node src/orrery2/src/mcp/dist/main.js <flake>` (or with
 `ORRERY_FLAKE` set), and it answers from the snapshots `orrery2 snapshot`
 already took.
 
-- Seven tools, all read-only: `stops`, `needs`, `where`, `show`, `why_red`,
-  `dark` and `diff`. Each is the command of the same name, and answers in
+- Eight tools, all read-only: `hosts`, `stops`, `needs`, `where`, `show`,
+  `why_red`, `dark` and `diff`. `hosts` is where an agent starts. Each is the command of the same name, and answers in
   the same words.
 - **Who is asking:** the person who started the process. It is stdio only,
   so there is no network listener and nobody else to authenticate.

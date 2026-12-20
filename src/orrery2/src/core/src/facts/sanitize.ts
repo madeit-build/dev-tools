@@ -98,14 +98,24 @@ export const printable = (text: string): string =>
 // a person.
 export function cleanText(given: string): string {
   const text = seen(given);
-  return SECRET_VALUE_PATH.test(text)
+  if (text === given) return redacted(text);
+  // An unseen character may have stood for a space or for nothing, and each
+  // reading can hide a secret the other shows: "--token" glued to its value,
+  // or a name cut in two. If either reading holds one, none of it is kept.
+  const spaced = redacted(given.replace(UNSEEN, " "));
+  const joined = redacted(text);
+  return spaced.includes(REDACTED) || joined.includes(REDACTED)
     ? REDACTED
-    : printable(scrubText(redactInline(text)));
+    : joined;
 }
 
-function cleanEvidence(given: string): string {
-  const evidence = seen(given);
-  const key = EVIDENCE_KEY.exec(evidence);
+const redacted = (text: string): string =>
+  SECRET_VALUE_PATH.test(text)
+    ? REDACTED
+    : printable(scrubText(redactInline(text)));
+
+function cleanEvidence(evidence: string): string {
+  const key = EVIDENCE_KEY.exec(seen(evidence));
   if (key && isSecretName(key[1]!)) return REDACTED;
   return cleanText(evidence);
 }

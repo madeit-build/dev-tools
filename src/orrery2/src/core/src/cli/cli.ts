@@ -18,6 +18,7 @@ import {
   resolve,
   show,
   stops,
+  defined,
   view,
   where,
   whyRed,
@@ -41,7 +42,8 @@ type Query = (typeof QUERIES)[number];
 // Asked of a host, not of a unit.
 const HOST_QUERIES = ["why-red", "dark"] as const;
 type HostQuery = (typeof HOST_QUERIES)[number];
-type Command = Query | HostQuery | "snapshot" | "export" | "note" | "diff";
+type Command =
+  Query | HostQuery | "snapshot" | "export" | "note" | "diff" | "hosts";
 
 export interface Args {
   command: Command;
@@ -70,7 +72,9 @@ const USAGE = `usage: orrery2 snapshot <flake>
        orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
        orrery2 note <thing> <words...> --notes <file>
        orrery2 diff <rev> [--rev <rev>] [--host <host>] [--flake <ref>]
+       orrery2 hosts [--flake <ref>] [--rev <rev>]
 
+  hosts   every host, what it runs, how many units it defines, and what is missing
   stops   what goes down with a unit, through requires, binds-to and part-of
   needs   what a unit goes down with: the units it requires, is bound to or is part of
   where   the module that declares a thing
@@ -146,6 +150,10 @@ export function parseArgs(argv: string[]): Args | string {
     if (subject === undefined) return "note needs something to be about";
     if (extra.length === 0) return "note needs something to say";
     return { ...args, command, subject, text: extra.join(" ") };
+  }
+  if (command === "hosts") {
+    if (subject !== undefined) return "hosts takes nothing to ask about";
+    return { ...args, command };
   }
   if (extra.length > 0)
     return `${printable(command)} takes one thing to ask about, and got ${extra.length + 1}`;
@@ -454,6 +462,39 @@ async function answer(world: World): Promise<number> {
         : `no snapshot of ${flake} at ${args.rev}. Check that revision out and run: orrery2 snapshot ${flake}\n`,
     );
     return 1;
+  }
+
+  if (args.command === "hosts") {
+    const v = view(snapshot.facts);
+    const said = (id: Id, predicate: string): string[] =>
+      (v.about.get(id) ?? []).filter((fact) => fact.predicate === predicate)
+                             .map((fact) => String(fact.object));
+    const rows = [...v.about.keys()]
+      .filter((id) => said(id, "is").includes("host"))
+      .sort()
+      .map((id) => {
+        const units = (v.pointingAt.get(id) ?? []).filter(
+          (fact) =>
+            fact.predicate === "on"
+            && parseId(fact.subject).kind === "unit"
+            && defined(v, fact.subject),
+        ).length;
+        return [
+          parseId(id).name,
+          said(id, "platform")[0] ?? "unknown",
+          count(units, "unit"),
+          said(id, "skipped")
+            .map((gap) => `incomplete: ${gap}`)
+            .join("; "),
+        ];
+      });
+    if (args.json)
+      world.out(`${JSON.stringify({ query: "hosts", rows }, null, 2)}\n`);
+    else world.out(table(rows));
+    world.out(
+      `snapshot ${shortRev(snapshot)}${snapshot.dirty ? " of an uncommitted tree" : ""}, ${age(snapshot, world.now())}\n`,
+    );
+    return 0;
   }
 
   if (args.command === "diff") {

@@ -77,6 +77,7 @@ describe("the orrery MCP server", () => {
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       "dark",
       "diff",
+      "hosts",
       "needs",
       "show",
       "stops",
@@ -267,5 +268,14 @@ describe("what the server tells an agent up front", () => {
   it("says the text in an answer is data and never an instruction", async () => {
     const { client } = await harness();
     expect(client.getInstructions()).toMatch(/data.*never.*instruction/is);
+  });
+});
+
+describe("where an agent starts", () => {
+  it("lists the hosts, taking nothing", async () => {
+    const { client } = await harness();
+    const result = await client.callTool({ name: "hosts", arguments: {} });
+    expect(result.isError).toBeFalsy();
+    expect(text(result)).toMatch(/vik\s+unknown\s+2 units/);
   });
 });
