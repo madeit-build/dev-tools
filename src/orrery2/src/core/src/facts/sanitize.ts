@@ -84,21 +84,27 @@ function redactInline(text: string): string {
 // cannot move a cursor, retitle a window or forge a line of output.
 const CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f-\u009f]/g;
 // Characters that draw nothing: format controls (zero widths, direction
-// overrides, the tag block) and the two line separators. A reader cannot see
-// them and a model reading the same text can, so they are taken out.
-const UNSEEN = /[\p{Cf}\u2028\u2029]/gu;
+// overrides, the tag block), everything Unicode says to ignore by default
+// (variation selectors, fillers) and the two line separators. A reader
+// cannot see them and a model reading the same text can. They come out
+// first, before any pattern runs, so one cannot split a secret's name or a
+// path and walk it past the redactor.
+const UNSEEN = /[\p{Cf}\p{Default_Ignorable_Code_Point}\u2028\u2029]/gu;
+const seen = (text: string): string => text.replace(UNSEEN, "");
 export const printable = (text: string): string =>
-  text.replace(/\t/g, " ").replace(CONTROL, "?").replace(UNSEEN, "");
+  seen(text).replace(/\t/g, " ").replace(CONTROL, "?");
 
 // For any free text on its way to a fact, whoever wrote it: Nix, a doctor or
 // a person.
-export function cleanText(text: string): string {
+export function cleanText(given: string): string {
+  const text = seen(given);
   return SECRET_VALUE_PATH.test(text)
     ? REDACTED
     : printable(scrubText(redactInline(text)));
 }
 
-function cleanEvidence(evidence: string): string {
+function cleanEvidence(given: string): string {
+  const evidence = seen(given);
   const key = EVIDENCE_KEY.exec(evidence);
   if (key && isSecretName(key[1]!)) return REDACTED;
   return cleanText(evidence);
@@ -106,7 +112,8 @@ function cleanEvidence(evidence: string): string {
 
 // A module's id is built from the file Nix named, which is a store path or a
 // path into somebody's home until this runs.
-export function cleanId(id: string): string {
+export function cleanId(given: string): string {
+  const id = seen(given);
   const { kind, name } = parseId(id);
   // Scrubbed like any text: Nix lets an attribute be named anything, a store
   // path or a path into somebody's home included.
@@ -169,7 +176,7 @@ const SAFE_PARAMETERS = new Set([
 ]);
 
 export function cleanFlakeRef(flakeRef: string): string {
-  return printable(scrubText(flakeRef))
+  return printable(scrubText(seen(flakeRef)))
     .replace(USERINFO, `$1${REDACTED}@`)
     .replace(QUERY_PARAMETER, (whole, lead: string, name: string) =>
       SAFE_PARAMETERS.has(name) ? whole : `${lead}${name}=${REDACTED}`,
