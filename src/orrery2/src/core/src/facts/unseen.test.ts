@@ -77,6 +77,8 @@ describe("two unseen characters at once", () => {
     "tool --to\u200bken\u2028hunter2",
     "tool --to\u2028ken\u200bhunter2",
     "PASS\u200bWORD\ufeff=\u200bhunter2",
+    "tool --db\u200b_pw\u2028hunter2",
+    "tool --db_\u200bpw\u200bhunter2",
     "redis://us\u200ber:hun\u2060ter2@host",
     "Authori\u200bzation:\u2028Bearer hunter2",
   ])("keeps nothing of %j", (text) => {

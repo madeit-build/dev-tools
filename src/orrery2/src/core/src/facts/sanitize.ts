@@ -67,6 +67,12 @@ const ASSIGNMENT = /\b([A-Za-z_][A-Za-z0-9_]*)=(\S+)/g;
 const URL_USERINFO = /([a-z][a-z0-9+.-]*:\/\/)(?!git@)[^\s/@'"]+@/gi;
 const AUTH_HEADER = /\b((?:proxy-)?authorization\s*:\s*)[^'"\n]+/gi;
 
+// The name pattern with its word boundaries taken out: once characters have
+// been removed, where a word ends is exactly what cannot be trusted.
+const SECRET_NAME_ANYWHERE = new RegExp(
+  SECRET_NAME.source.replace(/\\b/g, ""),
+  "i",
+);
 const URL_USERINFO_ANYWHERE = /:\/\/[^\s/]*@/;
 
 function redactInline(text: string): string {
@@ -107,7 +113,13 @@ export function cleanText(given: string): string {
   // Two of them can beat both readings, one cutting a name and one standing
   // for the space. So this fails closed: hidden characters beside anything
   // secret-shaped, a name or a URL's userinfo, and nothing is kept.
-  if (isSecretName(text) || URL_USERINFO_ANYWHERE.test(text)) return REDACTED;
+  if (
+    [text, given.replace(UNSEEN, " ")].some(
+      (reading) => SECRET_NAME_ANYWHERE.test(reading)
+                   || URL_USERINFO_ANYWHERE.test(reading),
+    )
+  )
+    return REDACTED;
   const spaced = redacted(given.replace(UNSEEN, " "));
   const joined = redacted(text);
   return spaced.includes(REDACTED) || joined.includes(REDACTED)
