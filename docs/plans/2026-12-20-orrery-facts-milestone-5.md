@@ -69,10 +69,20 @@ second: `config.launchd` holds two daemons (nix's own), and
 
 ## Part B: an MCP server
 
-Decided when Part A is in: which of the CLI's questions become tools, and
-which package serves them (the official TypeScript SDK is the candidate).
-Identity, authn and authz get named there: a stdio server runs as the person
-who started it and reads only snapshots that person can already read.
+A new package, `src/orrery2/src/mcp`, so the core keeps no runtime
+dependencies. It uses `@modelcontextprotocol/sdk`, the protocol's official
+TypeScript SDK, at the version the repository already locks, and `zod` for
+tool inputs. We own none of the protocol.
+
+- Each tool is one command of the CLI, run with a world whose output is a
+  buffer. One implementation of every answer, two ways in.
+- Tools: `stops`, `needs`, `where`, `show`, `why_red`, `dark`, `diff`. No
+  `snapshot`, `export` or `note`: those evaluate a flake or write a file.
+- **Identity:** the person who started the process. **Authn:** none to do;
+  stdio has no other caller. **Authz:** read-only, one flake fixed at start,
+  and no input can become a flag (no leading dash, no whitespace).
+- One structured log line per call: tool, exit code, duration.
+- Tests speak the real protocol over the SDK's in-memory transport.
 
 ## Part C: typenix and a second flake
 

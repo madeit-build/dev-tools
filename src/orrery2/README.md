@@ -141,6 +141,26 @@ agent is `colima.agent`, and either can be named without the suffix.
   NixOS's switch, and nobody has read launchd's yet.
 - Which file declares an agent is not recorded yet.
 
+## For an agent: the MCP server
+
+`src/mcp` serves the same questions over MCP on stdio, so an agent can ask
+about the fleet without a shell or the Nix code. An MCP client starts it as
+`orrery2-mcp <flake>`, and it answers from the snapshots `orrery2 snapshot`
+already took.
+
+- Seven tools, all read-only: `stops`, `needs`, `where`, `show`, `why_red`,
+  `dark` and `diff`. Each is the command of the same name, and answers in
+  the same words.
+- **Who is asking:** the person who started the process. It is stdio only,
+  so there is no network listener and nobody else to authenticate.
+- **What it may do:** read the snapshots of the one flake it was started
+  with, and the doctor and notes files named in `ORRERY_HEALTH` and
+  `ORRERY_NOTES` at start. A tool cannot name another flake or file, take a
+  snapshot, or write anything. An input that starts with a dash or holds a
+  space is refused before the command sees it.
+- It logs one line per call to stderr: the tool, the exit code and how long
+  it took. Never what was asked about.
+
 ## What a fact is
 
 ```
@@ -192,7 +212,7 @@ units that keep running.
 ## Not yet
 
 Vhosts and ports, where a Mac's agents are declared, what a switch does
-to a Mac, an MCP server, and drafting a note in the map.
+to a Mac, and drafting a note in the map.
 See the design's milestones.
 
 ## Dependencies
