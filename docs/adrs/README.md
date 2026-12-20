@@ -19,3 +19,4 @@ State the measurement, not the intuition.
 | [Telemetry: the SDK encodes, we post](2026-12-16-telemetry-the-sdk-encodes-and-we-post.md)                                    | Accepted |
 | [Arbiter: the refusal is ours, and fetch carries the request](2026-12-17-arbiter-the-refusal-is-ours-and-fetch-carries-it.md) | Accepted |
 | [Log: the text scrub's rules are ours](2026-12-18-log-the-text-scrub-rules-are-ours.md)                                       | Accepted |
+| [MCP servers: the plugin registers them, the machine fills the options](2026-12-20-mcp-servers-the-plugin-registers-them.md)  | Accepted |

@@ -162,8 +162,9 @@ agent is `colima.agent`, and either can be named without the suffix.
 about the fleet without a shell or the Nix code. After a build, an MCP
 client starts it as `node src/orrery2/src/mcp/dist/main.js <flake>` (or with
 `ORRERY_FLAKE` set). The dev-tools plugin ships it as `orrery2-mcp`, beside
-`orrery2`, and it answers from the snapshots `orrery2 snapshot`
-already took.
+`orrery2`, and registers it with Claude Code: the flake is the plugin's
+"Fleet flake" option. It answers from the snapshots `orrery2 snapshot`
+already took, and with no flake set each tool says which option to fill.
 
 - Eight tools, all read-only: `hosts`, `stops`, `needs`, `where`, `show`,
   `why_red`, `dark` and `diff`. `hosts` is where an agent starts. Each is the command of the same name, and answers in

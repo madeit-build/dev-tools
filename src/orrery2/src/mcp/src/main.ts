@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { SYSTEM } from "@made-i-t/orrery2/dist/cli/cli";
-import { createServer } from "./server";
+import { configuredFlake, createServer } from "./server";
 
 // stdout is the protocol's wire, so every log line goes to stderr.
 const log = (event: string, fields: Record<string, unknown>): void => {
@@ -9,19 +9,30 @@ const log = (event: string, fields: Record<string, unknown>): void => {
 };
 
 async function main(): Promise<void> {
-  const flake = process.argv[2] ?? process.env.ORRERY_FLAKE;
-  if (!flake || flake.startsWith("-")) {
+  const argument = process.argv[2];
+  if (argument?.startsWith("-")) {
     process.stderr.write(
-      "usage: orrery2-mcp <flake>   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n",
+      "usage: orrery2-mcp [flake]   (or set ORRERY_FLAKE)\n\n  Answers questions about the snapshots of one flake, over MCP on stdio.\n  Take a snapshot first: orrery2 snapshot <flake>\n  ORRERY_HEALTH and ORRERY_NOTES lay a doctor run and notes over it.\n  With no flake it still starts, and each tool says which setting to fill.\n",
     );
     process.exitCode = 2;
     return;
   }
-  const newest = await SYSTEM.load(flake);
-  log("server.started", {
-    snapshot: newest ? newest.rev : null,
-    hint: newest ? undefined : "no snapshot yet; run: orrery2 snapshot <flake>",
-  });
+  const flake = configuredFlake(argument, process.env);
+  if (flake === null) {
+    log("server.started", {
+      flake: false,
+      hint: "no flake set; give one as the argument or in ORRERY_FLAKE",
+    });
+  } else {
+    const newest = await SYSTEM.load(flake);
+    log("server.started", {
+      flake: true,
+      snapshot: newest ? newest.rev : null,
+      hint: newest
+        ? undefined
+        : "no snapshot yet; run: orrery2 snapshot <flake>",
+    });
+  }
   await createServer({ flake, world: SYSTEM, log }).connect(
     new StdioServerTransport(),
   );
