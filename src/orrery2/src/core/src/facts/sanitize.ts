@@ -67,6 +67,8 @@ const ASSIGNMENT = /\b([A-Za-z_][A-Za-z0-9_]*)=(\S+)/g;
 const URL_USERINFO = /([a-z][a-z0-9+.-]*:\/\/)(?!git@)[^\s/@'"]+@/gi;
 const AUTH_HEADER = /\b((?:proxy-)?authorization\s*:\s*)[^'"\n]+/gi;
 
+const URL_USERINFO_ANYWHERE = /:\/\/[^\s/]*@/;
+
 function redactInline(text: string): string {
   return text
     .replace(AUTH_HEADER, `$1${REDACTED}`)
@@ -102,6 +104,10 @@ export function cleanText(given: string): string {
   // An unseen character may have stood for a space or for nothing, and each
   // reading can hide a secret the other shows: "--token" glued to its value,
   // or a name cut in two. If either reading holds one, none of it is kept.
+  // Two of them can beat both readings, one cutting a name and one standing
+  // for the space. So this fails closed: hidden characters beside anything
+  // secret-shaped, a name or a URL's userinfo, and nothing is kept.
+  if (isSecretName(text) || URL_USERINFO_ANYWHERE.test(text)) return REDACTED;
   const spaced = redacted(given.replace(UNSEEN, " "));
   const joined = redacted(text);
   return spaced.includes(REDACTED) || joined.includes(REDACTED)

@@ -72,6 +72,22 @@ describe("unseen characters and the redactor", () => {
   });
 });
 
+describe("two unseen characters at once", () => {
+  it.each([
+    "tool --to\u200bken\u2028hunter2",
+    "tool --to\u2028ken\u200bhunter2",
+    "PASS\u200bWORD\ufeff=\u200bhunter2",
+    "redis://us\u200ber:hun\u2060ter2@host",
+    "Authori\u200bzation:\u2028Bearer hunter2",
+  ])("keeps nothing of %j", (text) => {
+    expect(cleanText(text)).toBe("<redacted>");
+  });
+
+  it("still keeps ordinary words that carry an emoji", () => {
+    expect(cleanText("the web site \u2764\ufe0f")).toBe("the web site \u2764");
+  });
+});
+
 describe("what counts as unseen", () => {
   it.each([
     ["a variation selector", "\ufe0f"],
