@@ -87,6 +87,20 @@ notes file you name and to nowhere else.
 - The map's **health lens** always draws what is failing or warning. No
   check about a unit reads as unknown, not as fine.
 
+### A health file anyone can write
+
+No doctor of ours is needed. A health file is lines of three tab-separated
+fields, a section, what was checked, and `ok`, `warn` or `fail`, ending with
+the line that says the run finished:
+
+```
+web<TAB>the site answers<TAB>ok
+web<TAB>caddy has a certificate<TAB>fail
+__complete__<TAB>__complete__<TAB>ok
+```
+
+A file without that last line is read as a run that did not finish.
+
 ## Comparing two revisions
 
 ```
@@ -160,6 +174,19 @@ already took.
   space is refused before the command sees it.
 - It logs one line per call to stderr: the tool, the exit code and how long
   it took. Never what was asked about.
+
+## Somebody else's flake
+
+Nothing in orrery knows our fleet. It finds hosts under
+`nixosConfigurations` and `darwinConfigurations`, reads systemd and launchd
+through the module system, and takes health from the file format above.
+
+- A NixOS host needs nothing extra. A Mac is read with or without
+  home-manager.
+- The ask box suggests a question from the fleet that is loaded.
+- Not handled yet: a flake whose hosts sit under another output, hosts
+  built by a deploy tool's own attribute set, and containers or VMs declared
+  inside a host.
 
 ## What a fact is
 

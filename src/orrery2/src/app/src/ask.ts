@@ -49,3 +49,23 @@ export function ask(v: View, text: string): Asked {
     answer: QUERIES[query](v, found[0]!),
   };
 }
+
+const CARRIES = new Set(["requires", "requisite", "binds-to", "part-of"]);
+
+// A question worth asking of whatever fleet is loaded: what stops with the
+// unit the most others cannot run without.
+export function example(v: View): string {
+  let best: { id: Id; leaning: number } | null = null;
+  for (const id of [...v.about.keys()].sort()) {
+    if (parseId(id).kind !== "unit") continue;
+    if (!(v.about.get(id) ?? []).some((fact) => fact.predicate === "is"))
+      continue;
+    const leaning = (v.pointingAt.get(id) ?? []).filter((fact) =>
+      CARRIES.has(fact.predicate),
+    ).length;
+    if (best === null || leaning > best.leaning) best = { id, leaning };
+  }
+  if (best === null) return "stops <host>/<unit>";
+  const { host, name } = parseId(best.id);
+  return `stops ${host}/${name.replace(/\.service$/, "")}`;
+}

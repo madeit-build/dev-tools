@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type JSX } from "react";
 import { parseId, type Id } from "@orrery/facts";
 import { mapOf, view, type Shown } from "@orrery/query";
-import { ask } from "./ask";
+import { ask, example } from "./ask";
 import { Inspector } from "./Inspector";
 import { MapCanvas } from "./MapCanvas";
 import { notesFor, revWord, seenAgo } from "./health";
@@ -88,6 +88,7 @@ export function App(): JSX.Element {
 function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
   const { snapshot, route } = props;
   const v = useMemo(() => view(snapshot.facts), [snapshot]);
+  const suggestion = useMemo(() => example(v), [v]);
   const fleet = useMemo(
     () => mapOf(v, { kind: "fleet" }, "runtime", NOTHING_EXTRA),
     [v],
@@ -190,7 +191,7 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
             id="ask"
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
-            placeholder="stops vik/hippocampus-schema"
+            placeholder={suggestion}
             spellCheck={false}
           />
         </form>
