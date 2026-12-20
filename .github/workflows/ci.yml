@@ -39,8 +39,14 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # --continue, so one failing package does not hide the others.
-      - name: build, test and lint
-        run: pnpm turbo run build test lint --continue
+      - name: build and lint
+        run: pnpm turbo run build lint --continue
+
+      # One package at a time. Some tests hold a regex to a wall-clock budget
+      # to catch runaway backtracking, and forty tasks sharing a small runner
+      # tripled their times and failed them for no fault of their own.
+      - name: test
+        run: pnpm turbo run test --continue --concurrency=1
 
       # Only what the pull request touched. The tree holds files from before
       # the formatter was settled, and reformatting them all would republish
