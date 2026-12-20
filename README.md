@@ -24,6 +24,16 @@ claude plugin marketplace add madeit-build/agent-utilities
 claude plugin install dev-tools@madeit
 ```
 
+The plugin also registers the MCP servers it ships, in `plugin/.mcp.json`.
+Orrery's answers about one flake, which each machine names once:
+
+```sh
+claude plugin install dev-tools@madeit --config orrery_flake=<checkout of the fleet's flake>
+```
+
+or `/plugin configure dev-tools@madeit` in a session. Left empty, the server
+still starts and its tools say which option to fill.
+
 Adding a tool is adding a line to `plugin/tools.txt`. To build and try the
 plugin without a release:
 

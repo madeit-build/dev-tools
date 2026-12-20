@@ -1,6 +1,13 @@
 {
   "name": "dev-tools",
-  "description": "Made I.T. developer tools on the agent's PATH: hang, madeit-log and madeit-workspace.",
+  "description": "Made I.T. developer tools for the agent: commands on its PATH and the orrery MCP server.",
   "author": { "name": "Made I.T." },
-  "repository": "https://github.com/madeit-build/dev-tools"
+  "repository": "https://github.com/madeit-build/dev-tools",
+  "userConfig": {
+    "orrery_flake": {
+      "type": "directory",
+      "title": "Fleet flake",
+      "description": "The checkout of the fleet's Nix flake that orrery answers about on this machine. Leave it empty on a machine that has none."
+    }
+  }
 }

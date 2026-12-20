@@ -40,6 +40,8 @@ else
   failed=1
 fi
 
+node "$repo/plugin/mcp-smoke.mjs" "$plugin" || failed=1
+
 if [ "$ran" -eq 0 ]; then
   echo "FAIL: no tool was checked"
   exit 1

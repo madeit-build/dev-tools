@@ -20,6 +20,7 @@ fi
 out="$(cd -- "$out" && pwd -P)"
 
 cp -R "$repo/plugin/.claude-plugin" "$out/"
+cp "$repo/plugin/.mcp.json" "$out/"
 mkdir -p "$out/bin" "$out/tools"
 
 tools=0

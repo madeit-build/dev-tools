@@ -5,7 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { run, type World } from "@made-i-t/orrery2/dist/cli/cli";
 import { describe, expect, it } from "vitest";
 import { AmbiguousRevision } from "@made-i-t/orrery2/dist/store/store";
-import { createServer, readOnly } from "./server";
+import { configuredFlake, createServer, readOnly } from "./server";
 
 const source = { kind: "declared", rev: "abc1234" } as const;
 const unit = (name: string) => `unit:vik/${name}.service`;
@@ -30,7 +30,10 @@ interface Harness {
   logged: Record<string, unknown>[];
   world: Omit<World, "argv">;
 }
-async function harness(load?: World["load"]): Promise<Harness> {
+async function harness(
+  load?: World["load"],
+  flake: string | null = "/fleet",
+): Promise<Harness> {
   const asked: string[] = [];
   const logged: Record<string, unknown>[] = [];
   const refuse = (what: string) => async (): Promise<never> => {
@@ -57,7 +60,7 @@ async function harness(load?: World["load"]): Promise<Harness> {
     user: () => "someone",
   };
   const server = createServer({
-    flake: "/fleet",
+    flake,
     world,
     log: (event, fields) => logged.push({ event, ...fields }),
   });
@@ -277,5 +280,45 @@ describe("where an agent starts", () => {
     const result = await client.callTool({ name: "hosts", arguments: {} });
     expect(result.isError).toBeFalsy();
     expect(text(result)).toMatch(/vik\s+unknown\s+2 units/);
+  });
+});
+
+describe("the flake a server is started with", () => {
+  it("is the argument, and the environment's when there is none", () => {
+    expect(configuredFlake("/fleet", { ORRERY_FLAKE: "/other" })).toBe(
+      "/fleet",
+    );
+    expect(configuredFlake(undefined, { ORRERY_FLAKE: "/other" })).toBe(
+      "/other",
+    );
+  });
+
+  it("is none when nothing was set, or a setting was left unfilled", () => {
+    expect(configuredFlake(undefined, {})).toBeNull();
+    expect(configuredFlake(undefined, { ORRERY_FLAKE: "  " })).toBeNull();
+    expect(
+      configuredFlake(undefined, { ORRERY_FLAKE: "${user_config.x}" }),
+    ).toBeNull();
+    expect(configuredFlake("", { ORRERY_FLAKE: "/other" })).toBe("/other");
+  });
+});
+
+describe("a server with no flake", () => {
+  it("says which setting to fill, and reads nothing", async () => {
+    const { client, asked, logged } = await harness(undefined, null);
+    const { tools } = await client.listTools();
+    expect(tools).toHaveLength(8);
+    const result = await client.callTool({ name: "hosts", arguments: {} });
+    expect(result.isError).toBe(true);
+    expect(text(result)).toContain("Fleet flake");
+    expect(text(result)).toContain("ORRERY_FLAKE");
+    expect(asked).toEqual([]);
+    expect(logged).toContainEqual(
+      expect.objectContaining({
+        event: "tool.called",
+        tool: "hosts",
+        code: 78,
+      }),
+    );
   });
 });
