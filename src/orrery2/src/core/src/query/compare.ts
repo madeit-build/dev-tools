@@ -51,6 +51,12 @@ const unitsOn = (v: View, host: string): Id[] =>
         && defined(v, held.subject),
     )
     .map((held) => held.subject);
+// A snapshot from before platforms were recorded says nothing, and every
+// host it could hold units for was NixOS.
+const nixos = (v: View, host: string): boolean =>
+  (v.about.get(hostId(host)) ?? []).every(
+    (held) => held.predicate !== "platform" || held.object === "nixos",
+  );
 const skippedOn = (v: View, host: string): string[] =>
   (v.about.get(hostId(host)) ?? [])
     .filter(
@@ -210,6 +216,12 @@ export function compare(before: View, after: View, host?: string): Comparison {
       const skipped = [
         ...new Set([...skippedOn(before, name), ...skippedOn(after, name)]),
       ];
+      if (!nixos(before, name) || !nixos(after, name)) {
+        notes.push(
+          `${name} is not compared: orrery knows what NixOS's switch does, not launchd's`,
+        );
+        continue;
+      }
       if (skipped.length > 0) {
         notes.push(`${name} is not compared: ${skipped.join("; ")}`);
         continue;

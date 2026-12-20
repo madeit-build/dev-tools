@@ -270,7 +270,12 @@ describe("the provenance rule", () => {
 
 describe("the registry", () => {
   it("holds every rule once, each naming what it reads", () => {
-    expect(RULES.map((rule) => rule.name)).toEqual(["units", "provenance"]);
+    expect(RULES.map((rule) => rule.name)).toEqual([
+      "units",
+      "provenance",
+      "launchd",
+      "home-agents",
+    ]);
     for (const rule of RULES)
       expect(rule.reads.apply.length > 0 && rule.reads.attr.length > 0).toBe(
         true,

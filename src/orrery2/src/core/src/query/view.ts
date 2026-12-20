@@ -44,6 +44,9 @@ export const short = (id: Id): string => parseId(id).name;
 // What a person typed, as ids: a full id, "host/name", or a bare name. A
 // service may be named without its suffix. Several ids come back when the
 // name is on several hosts, and the caller decides what to do about that.
+// Kinds a person names without the suffix: the ones that run a program.
+const BARE = ["service", "agent", "daemon"];
+
 export function resolve(v: View, typed: string): Id[] {
   const known = new Set<Id>([...v.about.keys(), ...v.pointingAt.keys()]);
   if (known.has(typed)) return [typed];
@@ -62,7 +65,10 @@ export function resolve(v: View, typed: string): Id[] {
       const parsed = parseId(id);
       if (parsed.host === null) return false;
       if (host !== null && parsed.host !== host) return false;
-      return parsed.name === name || parsed.name === `${name}.service`;
+      return (
+        parsed.name === name
+        || BARE.some((suffix) => parsed.name === `${name}.${suffix}`)
+      );
     })
     .sort();
 }

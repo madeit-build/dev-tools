@@ -10,6 +10,9 @@ export const PREDICATES = {
   // What a subject is: host, service, timer, target, socket, module.
   is: attribute,
   on: relation,
+  // What a host runs: nixos or darwin. A view needs it to know whose
+  // switch rules apply.
+  platform: attribute,
 
   // systemd, by strength. Only the first four carry a stop from one unit to
   // another; `wants` and `after` never do.

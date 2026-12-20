@@ -157,6 +157,9 @@ const HARD: ReadonlySet<Predicate> = new Set([
   "part-of",
 ]);
 
+// Kinds that run a program: systemd services, and launchd's two.
+const RUNS: ReadonlySet<string> = new Set(["service", "agent", "daemon"]);
+
 function host(
   v: View,
   name: string,
@@ -177,7 +180,7 @@ function host(
   const kind = (id: Id): string => String(valueOf(v, id, "is") ?? "unit");
   const isTimer = (id: Id): boolean => kind(id) === "timer";
   const isJob = (id: Id): boolean =>
-    kind(id) === "service" && valueOf(v, id, "lifecycle") === "oneshot";
+    RUNS.has(kind(id)) && valueOf(v, id, "lifecycle") === "oneshot";
   const isScaffold = (id: Id): boolean =>
     kind(id) === "target" || kind(id) === "socket";
   const pin = pinned !== undefined && all.has(pinned) ? pinned : undefined;
@@ -306,9 +309,13 @@ function host(
   const quiet = new Set(
     [...candidates].filter((id) => !joined.has(id) && !held.has(id)),
   );
+  // Leaving out what stands alone only helps beside what is connected. On a
+  // host where nothing is, a Mac's launchd jobs for one, it would leave an
+  // empty map.
+  const alone = joined.size === 0;
   const drawn = new Set<Id>([
     ...joined,
-    ...(shown.quiet ? quiet : []),
+    ...(shown.quiet || alone ? quiet : []),
     ...held,
   ]);
   const kept = edges.filter(
@@ -318,7 +325,8 @@ function host(
   const nodes: MapNode[] = [...drawn].map((id) => {
     const isDefined = all.has(id);
     const detail = isDefined
-      ? (valueOf(v, id, isTimer(id) ? "schedule" : "description") ?? null)
+      ? ((isTimer(id) ? null : valueOf(v, id, "description")) ?? valueOf(v, id, "schedule")
+                                                              ?? null)
       : "not defined in this flake; systemd or a package provides it";
     return {
       id,

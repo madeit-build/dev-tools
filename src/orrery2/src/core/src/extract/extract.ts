@@ -88,6 +88,12 @@ export async function extract(
     hosts.map(async (host) => {
       const id = hostId(host.name);
       facts.push({ subject: id, predicate: "is", object: "host", source });
+      facts.push({
+        subject: id,
+        predicate: "platform",
+        object: host.kind,
+        source,
+      });
       const rules = RULES.filter((rule) => rule.platform === host.kind);
       if (rules.length === 0) {
         facts.push({

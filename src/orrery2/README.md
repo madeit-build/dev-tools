@@ -120,6 +120,22 @@ revision, since the old system is the one running when the stop happens.
 - `export --against` puts the comparison in the map's file, for the
   **deploy lens**: every unit the switch touches is drawn with what it does.
 
+## A Mac
+
+A darwin host's units are its launchd jobs: nix-darwin's daemons and agents,
+and each home-manager user's agents. A daemon is `nix-daemon.daemon`, an
+agent is `colima.agent`, and either can be named without the suffix.
+
+- A job launchd keeps alive is `running`. Any other is a job that runs once,
+  and its `schedule` says what starts it: `every 900s, 3 watched paths`.
+- `exec` is the program and nothing after it. The arguments never leave Nix.
+- launchd jobs name no dependencies, so a Mac's map has no lines. A host
+  where nothing is connected draws its standalone units instead of hiding
+  them.
+- A Mac is never compared. The effects `diff` reports were read from
+  NixOS's switch, and nobody has read launchd's yet.
+- Which file declares an agent is not recorded yet.
+
 ## What a fact is
 
 ```
@@ -159,6 +175,9 @@ credentials in kept text are redacted, and control characters are replaced.
 Five hosts, four NixOS and one darwin: 5,548 facts about 722 things, in about
 4 seconds with a warm evaluation cache. One evaluation per rule per host.
 
+On 2026-12-20, with the darwin rules: 5,633 facts about 731 things. The Mac
+has nine units, two daemons and seven agents, where it had none.
+
 The acceptance check is a real incident. On 2026-12-19 a deploy stopped
 `hippocampus-schema` and took a job down 36 minutes into its run. At the
 commit before the fix, `stops vik/hippocampus-schema` lists that job,
@@ -167,7 +186,8 @@ units that keep running.
 
 ## Not yet
 
-Darwin rules, vhosts and ports, and drafting a note in the map.
+Vhosts and ports, where a Mac's agents are declared, what a switch does
+to a Mac, an MCP server, and drafting a note in the map.
 See the design's milestones.
 
 ## Dependencies

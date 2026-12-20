@@ -51,6 +51,9 @@ function deps(over: Partial<Deps> = {}): Deps & { asked: string[] } {
       asked.push(attr);
       if (attr.includes('"box"') && attr.endsWith("config.systemd"))
         throw new NixError("eval-error", "boom", attr, "error: secret detail");
+      if (attr.endsWith("config.launchd"))
+        return { daemons: {}, agents: {}, user: {} };
+      if (attr.endsWith("config.home-manager.users")) return { someone: {} };
       return attr.endsWith("options.systemd") ? PROVENANCE : SYSTEMD;
     },
     now: () => new Date("2026-12-20T02:00:00Z"),
@@ -60,14 +63,28 @@ function deps(over: Partial<Deps> = {}): Deps & { asked: string[] } {
 }
 
 describe("extract", () => {
-  it("asks each rule's projection of each NixOS host, by the rule's own root and attribute", async () => {
+  it("asks each rule's projection of each host it is for, by the rule's own root and attribute", async () => {
     const d = deps();
     await extract("/Users/someone/code/fleet/nix", d);
     expect(d.asked.sort()).toEqual([
+      'darwinConfigurations."martinez".config.home-manager.users',
+      'darwinConfigurations."martinez".config.launchd',
       'nixosConfigurations."box".config.systemd',
       'nixosConfigurations."box".options.systemd',
       'nixosConfigurations."vik".config.systemd',
       'nixosConfigurations."vik".options.systemd',
+    ]);
+  });
+
+  it("says what platform each host is", async () => {
+    const snapshot = await extract(".", deps());
+    expect(
+      snapshot.facts.filter((f) => f.predicate === "platform")
+                    .map((f) => [f.subject, f.object]),
+    ).toEqual([
+      [hostId("box"), "nixos"],
+      [hostId("martinez"), "darwin"],
+      [hostId("vik"), "nixos"],
     ]);
   });
 
@@ -111,12 +128,6 @@ describe("extract", () => {
         subject: hostId("box"),
         predicate: "skipped",
         object: "units: eval-error",
-        source: { kind: "declared", rev: "abc123" },
-      },
-      {
-        subject: hostId("martinez"),
-        predicate: "skipped",
-        object: "no rules for darwin yet",
         source: { kind: "declared", rev: "abc123" },
       },
     ]);
