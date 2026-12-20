@@ -32,11 +32,11 @@ while read -r command _package _entry; do
   fi
 done < "$repo/plugin/tools.txt"
 
-dead=$(find "$plugin" -type l ! -exec test -e {} \; -print | wc -l | tr -d ' ')
-if [ "$dead" -eq 0 ]; then
-  echo "ok:   no link points at something that was not shipped"
+if leaving=$(node "$repo/plugin/links.mjs" "$plugin"); then
+  echo "ok:   every link stays inside the plugin"
 else
-  echo "FAIL: $dead links point at something that was not shipped"
+  echo "FAIL: links that leave the plugin, or point at nothing:"
+  printf '%s\n' "$leaving" | head -8 | sed 's/^/      | /'
   failed=1
 fi
 
