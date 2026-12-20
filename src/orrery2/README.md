@@ -161,7 +161,8 @@ agent is `colima.agent`, and either can be named without the suffix.
 `src/mcp` serves the same questions over MCP on stdio, so an agent can ask
 about the fleet without a shell or the Nix code. After a build, an MCP
 client starts it as `node src/orrery2/src/mcp/dist/main.js <flake>` (or with
-`ORRERY_FLAKE` set), and it answers from the snapshots `orrery2 snapshot`
+`ORRERY_FLAKE` set). The dev-tools plugin ships it as `orrery2-mcp`, beside
+`orrery2`, and it answers from the snapshots `orrery2 snapshot`
 already took.
 
 - Eight tools, all read-only: `hosts`, `stops`, `needs`, `where`, `show`,

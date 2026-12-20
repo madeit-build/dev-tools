@@ -4,3 +4,5 @@
 hang             @made-i-t/hang-cli      dist/main.js
 madeit-log       @madeit-build/log       dist/cli.js
 madeit-workspace @madeit-build/workspace dist/cli.js
+orrery2          @made-i-t/orrery2       dist/cli/cli.js
+orrery2-mcp      @made-i-t/orrery2-mcp   dist/main.js
