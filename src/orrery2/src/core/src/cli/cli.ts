@@ -1,3 +1,5 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import {
   cleanFlakeRef,
   isId,
@@ -23,19 +25,21 @@ import { quietOnClosedPipe } from "./pipe";
 
 const QUERIES = ["stops", "needs", "where", "show"] as const;
 type Query = (typeof QUERIES)[number];
-type Command = Query | "snapshot";
+type Command = Query | "snapshot" | "export";
 
 export interface Args {
   command: Command;
   subject: string;
   flake: string;
   rev: string | undefined;
+  out: string | undefined;
   json: boolean;
   because: boolean;
   fresh: boolean;
 }
 
 const USAGE = `usage: orrery2 snapshot <flake>
+       orrery2 export <flake> --out <directory>
        orrery2 doctor <flake>
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
 
@@ -46,7 +50,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
 
   <thing> is a unit as host/name (".service" may be left off), or a host.`;
 
-const VALUED = ["flake", "rev"] as const;
+const VALUED = ["flake", "rev", "out"] as const;
 const SWITCHES = ["json", "because", "fresh"] as const;
 
 // The parsed command line, or what is wrong with it.
@@ -56,6 +60,7 @@ export function parseArgs(argv: string[]): Args | string {
     subject: "",
     flake: ".",
     rev: undefined,
+    out: undefined,
     json: false,
     because: false,
     fresh: false,
@@ -95,6 +100,10 @@ export function parseArgs(argv: string[]): Args | string {
     return `${printable(command)} takes one thing to ask about, and got ${extra.length + 1}`;
   if (command === "snapshot")
     return { ...args, command, flake: subject ?? args.flake };
+  if (command === "export") {
+    if (args.out === undefined) return "export needs --out <directory>";
+    return { ...args, command, flake: subject ?? args.flake };
+  }
   if (!(QUERIES as readonly string[]).includes(command))
     return `unknown command ${printable(command)}`;
   if (subject === undefined) return `${command} needs something to ask about`;
@@ -110,6 +119,7 @@ export interface World {
   extract(flake: string): Promise<Snapshot>;
   load(flake: string, rev?: string): Promise<Snapshot | null>;
   save(flake: string, snapshot: Snapshot): Promise<string>;
+  write(path: string, text: string): Promise<void>;
 }
 
 const shortRev = (snapshot: Snapshot): string =>
@@ -244,6 +254,17 @@ export async function run(world: World): Promise<number> {
     return 1;
   }
 
+  if (args.command === "export") {
+    // One file for the map to read. It holds what a snapshot holds, so it is
+    // as secrets-adjacent as one and belongs nowhere that is committed.
+    const path = `${args.out!.replace(/\/+$/, "")}/snapshot.json`;
+    await world.write(path, JSON.stringify(snapshot));
+    world.out(
+      `wrote ${path}: snapshot ${shortRev(snapshot)}, ${snapshot.facts.length} facts, ${age(snapshot, world.now())}\n`,
+    );
+    return 0;
+  }
+
   const v = view(snapshot.facts);
   const found = resolve(v, args.subject);
   if (found.length === 0) {
@@ -296,6 +317,10 @@ export const SYSTEM: Omit<World, "argv"> = {
     }),
   save: (flake, snapshot) =>
     saveSnapshot(stateDir(process.env, flake), snapshot),
+  write: async (path, text) => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text, { mode: 0o600 });
+  },
 };
 
 if (require.main === module) {

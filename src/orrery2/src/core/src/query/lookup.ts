@@ -42,14 +42,14 @@ export function where(v: View, thing: Id): Answer<Declaration> {
   return { rows, because, notes };
 }
 
-export interface Shown {
+export interface ShownFact {
   direction: "out" | "in";
   predicate: Predicate;
   object: Id | Value;
   source: Source["kind"];
 }
 
-const order = (a: Shown, b: Shown): number =>
+const order = (a: ShownFact, b: ShownFact): number =>
   a.predicate < b.predicate
     ? -1
     : a.predicate > b.predicate
@@ -59,12 +59,12 @@ const order = (a: Shown, b: Shown): number =>
         : 1;
 
 // Every fact about a thing: what it says of itself, then what others say of it.
-export function show(v: View, thing: Id): Answer<Shown> {
+export function show(v: View, thing: Id): Answer<ShownFact> {
   const out = v.about.get(thing) ?? [];
   const incoming = v.pointingAt.get(thing) ?? [];
   const row =
-    (direction: Shown["direction"]) =>
-    (fact: Fact): Shown => ({
+    (direction: ShownFact["direction"]) =>
+    (fact: Fact): ShownFact => ({
       direction,
       predicate: fact.predicate,
       object: direction === "out" ? fact.object : fact.subject,
