@@ -2,15 +2,17 @@ import { hostId, parseId, type Fact, type Id, type Predicate } from "../facts";
 import { defined, type Answer, type View } from "./view";
 import { stops } from "./walk";
 
-export type Effect =
-  | "starts"
-  | "stops and is removed"
-  | "reloads"
-  | "stops, then starts"
-  | "restarts"
-  | "keeps running on the old definition"
-  | "stops with it"
-  | "restarts with it";
+export const EFFECTS = [
+  "starts",
+  "stops and is removed",
+  "reloads",
+  "stops, then starts",
+  "restarts",
+  "keeps running on the old definition",
+  "stops with it",
+  "restarts with it",
+] as const;
+export type Effect = (typeof EFFECTS)[number];
 
 export interface Change {
   unit: Id;

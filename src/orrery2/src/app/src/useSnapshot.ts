@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { checkFact, type Fact } from "@orrery/facts";
+import { checkFact, isId, type Fact } from "@orrery/facts";
+import { EFFECTS, type Change } from "@orrery/query";
 
 // What was laid over the declared facts when the file was written, and how
 // old each is.
@@ -42,6 +43,58 @@ function layersOf(given: unknown): Layer[] {
   });
 }
 
+// What switching from another revision to this one would do, as `orrery2
+// export --against` wrote it.
+export interface Comparison {
+  from: { rev: string; at: string };
+  rows: Change[];
+  notes: string[];
+}
+
+const idOrNull = (value: unknown): boolean => value === null || isId(value);
+
+// All of it or none: a comparison with one row we cannot trust is not one
+// to draw a deploy from.
+function comparisonOf(given: unknown): Comparison | null {
+  if (given === null || typeof given !== "object") return null;
+  const { from, rows, notes } = given as Record<string, unknown>;
+  if (
+    from === null
+    || typeof from !== "object"
+    || !Array.isArray(rows)
+    || !Array.isArray(notes)
+  )
+    return null;
+  const { rev, at } = from as Record<string, unknown>;
+  if (
+    typeof rev !== "string"
+    || typeof at !== "string"
+    || Number.isNaN(Date.parse(at))
+  )
+    return null;
+  const sound = rows.every((row: unknown) => {
+    if (row === null || typeof row !== "object") return false;
+    const { unit, changed, effect, via, through, comesBack } = row as Record<
+      string,
+      unknown
+    >;
+    return (
+      isId(unit)
+      && typeof changed === "boolean"
+      && (EFFECTS as readonly unknown[]).includes(effect)
+      && (via === null || typeof via === "string")
+      && idOrNull(through)
+      && (comesBack === null || typeof comesBack === "boolean")
+    );
+  });
+  if (!sound || !notes.every((note) => typeof note === "string")) return null;
+  return {
+    from: { rev, at },
+    rows: rows as Change[],
+    notes: notes as string[],
+  };
+}
+
 export interface Snapshot {
   rev: string;
   dirty: boolean;
@@ -49,6 +102,7 @@ export interface Snapshot {
   at: string;
   facts: Fact[];
   layers: Layer[];
+  comparison: Comparison | null;
 }
 
 export type Loaded =
@@ -90,7 +144,11 @@ export function readSnapshot(text: string): Loaded {
   }
   return {
     state: "ready",
-    snapshot: { ...(parsed as Snapshot), layers: layersOf(parsed.layers) },
+    snapshot: {
+      ...(parsed as Snapshot),
+      layers: layersOf(parsed.layers),
+      comparison: comparisonOf(parsed.comparison),
+    },
   };
 }
 

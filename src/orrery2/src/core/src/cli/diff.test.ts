@@ -55,6 +55,7 @@ async function ran(
   const out: string[] = [],
     err: string[] = [];
   const asked: (string | undefined)[] = [];
+  const written: Record<string, string> = {};
   const w: World = {
     argv,
     env: {},
@@ -63,7 +64,9 @@ async function ran(
     now: () => new Date("2026-12-20T01:10:00.000Z"),
     extract: async () => NEW,
     save: async () => "/s",
-    write: async () => {},
+    write: async (path, text) => {
+      written[path] = text;
+    },
     user: () => "matt",
     load: async (_flake, rev) => {
       asked.push(rev);
@@ -73,7 +76,7 @@ async function ran(
     append: async () => {},
   };
   const code = await run(w);
-  return { code, out: out.join(""), err: err.join(""), asked };
+  return { code, out: out.join(""), err: err.join(""), asked, written };
 }
 
 describe("arguments", () => {
@@ -137,5 +140,48 @@ describe("diff", () => {
     expect(got.out).toContain(
       "bbbbbbb is the snapshot being compared to, so there is nothing to compare\n",
     );
+  });
+});
+
+describe("export --against", () => {
+  it("puts the comparison in the file for the map's deploy lens", async () => {
+    const got = await ran([
+      "export",
+      ".",
+      "--out",
+      "/site",
+      "--against",
+      "aaaaaaa",
+    ]);
+    expect(got.code).toBe(0);
+    const file = JSON.parse(got.written["/site/snapshot.json"]!);
+    expect(file.comparison.from).toEqual({
+      rev: "aaaaaaa1111",
+      dirty: false,
+      at: "2026-12-20T01:00:00.000Z",
+    });
+    expect(file.comparison.rows).toHaveLength(3);
+    expect(file.comparison.notes).toHaveLength(1);
+    expect(got.out).toContain("compared against aaaaaaa: 3 units affected");
+  });
+
+  it("writes nothing when the snapshot to compare against is not there", async () => {
+    const got = await ran([
+      "export",
+      ".",
+      "--out",
+      "/site",
+      "--against",
+      "fffffff",
+    ]);
+    expect([got.code, got.written]).toEqual([1, {}]);
+    expect(got.err).toContain("no snapshot of . at fffffff");
+  });
+
+  it("leaves the comparison out when none is asked for", async () => {
+    const got = await ran(["export", ".", "--out", "/site"]);
+    expect(
+      "comparison" in JSON.parse(got.written["/site/snapshot.json"]!),
+    ).toBe(false);
   });
 });

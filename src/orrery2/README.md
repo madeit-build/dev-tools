@@ -87,6 +87,31 @@ notes file you name and to nowhere else.
 - The map's **health lens** always draws what is failing or warning. No
   check about a unit reads as unknown, not as fine.
 
+## Comparing two revisions
+
+```
+orrery2 snapshot 'git+file:///path/to/repo?dir=nix&rev=<old>'
+orrery2 diff <old> [--rev <new>] [--host vik]
+orrery2 export <flake> --out <dir> --against <old>
+```
+
+`diff` says what switching a host from the snapshot at `<old>` to the newest
+one (or the one `--rev` names) would do, following NixOS's own switch: a
+changed unit reloads, restarts, stops and starts, or keeps running on its old
+definition, by its `reloadIfChanged`, `restartIfChanged` and `stopIfChanged`.
+An unchanged unit that requires one that stops goes down with it, and `diff`
+says whether anything starts it again. That last part is read from the old
+revision, since the old system is the one running when the stop happens.
+
+- A unit changed when its **fingerprint** differs: a hash of the rendered
+  unit, taken inside Nix. Store hashes are scrubbed from every other string.
+- It is what is declared, not what is running. A job that is not running at
+  the switch is not interrupted, and every answer says so.
+- Snapshots of one flake sit together whatever revision or branch was asked
+  for, and answer to the first few characters of a revision.
+- `export --against` puts the comparison in the map's file, for the
+  **deploy lens**: every unit the switch touches is drawn with what it does.
+
 ## What a fact is
 
 ```
@@ -134,8 +159,7 @@ units that keep running.
 
 ## Not yet
 
-Comparing two revisions, darwin rules, vhosts and ports, and drafting a
-note in the map.
+Darwin rules, vhosts and ports, and drafting a note in the map.
 See the design's milestones.
 
 ## Dependencies

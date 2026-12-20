@@ -1,4 +1,5 @@
 import { hostId, parseId, type Fact, type Id, type Predicate } from "../facts";
+import type { Change } from "./compare";
 import { healthOf, type Status } from "./health";
 import type { View } from "./view";
 
@@ -7,7 +8,7 @@ import type { View } from "./view";
 // out and why. A second door that draws a map asks the same question and
 // gets the same answer.
 
-export type Lens = "runtime" | "declaration" | "health";
+export type Lens = "runtime" | "declaration" | "health" | "deploy";
 export type Place = { kind: "fleet" } | { kind: "host"; host: string };
 
 // What is drawn beyond the default. Each is off until asked for, because a
@@ -30,6 +31,8 @@ export interface MapNode {
   // Under the health lens only. Null is "no check is about this", which is
   // not the same as fine. The worst of its checks, whether any link from
   // check to unit is a guess, and the oldest moment it rests on.
+  // Under the deploy lens only. Null is "the switch does not touch this".
+  change?: Pick<Change, "effect" | "changed" | "through" | "comesBack"> | null;
   health?: {
     status: Status;
     inferred: boolean;
@@ -160,6 +163,7 @@ function host(
   lens: Lens,
   shown: Shown,
   pinned?: Id,
+  changes?: Change[],
 ): FleetMap {
   const here = hostId(name);
   const all = new Set(
@@ -192,6 +196,27 @@ function host(
         checks: checks.length,
       });
       if (status !== "ok") held.add(unit);
+    }
+  }
+
+  // Under the deploy lens: what a switch would do to each unit, and every
+  // unit it touches is drawn, since those are what the lens is for.
+  const change = new Map<Id, NonNullable<MapNode["change"]>>();
+  const removed: string[] = [];
+  if (lens === "deploy") {
+    for (const row of changes ?? []) {
+      if (parseId(row.unit).host !== name) continue;
+      if (!all.has(row.unit)) {
+        removed.push(parseId(row.unit).name);
+        continue;
+      }
+      change.set(row.unit, {
+        effect: row.effect,
+        changed: row.changed,
+        through: row.through,
+        comesBack: row.comesBack,
+      });
+      held.add(row.unit);
     }
   }
 
@@ -298,6 +323,7 @@ function host(
       defined: isDefined,
       detail: detail === null ? null : String(detail),
       ...(lens === "health" ? { health: health.get(id) ?? null } : {}),
+      ...(lens === "deploy" ? { change: change.get(id) ?? null } : {}),
     };
   });
 
@@ -349,6 +375,23 @@ function host(
         ]),
   ];
 
+  if (lens === "deploy") {
+    const gone = removed.sort();
+    const said =
+      changes === undefined
+        ? ["no comparison is loaded; export with --against <rev>"]
+        : gone.length === 0
+          ? []
+          : [
+              `${gone.length} ${gone.length === 1 ? "unit stops and is removed, and is" : "units stop and are removed, and are"} not on this map of the new revision: ${gone.join(", ")}`,
+            ];
+    return {
+      nodes: nodes.sort(byId),
+      edges: sorted(kept),
+      hidden,
+      notes: [...notes, ...said],
+    };
+  }
   if (lens === "health")
     return {
       nodes: nodes.sort(byId),
@@ -405,8 +448,10 @@ export function mapOf(
   lens: Lens,
   shown: Shown,
   pinned?: Id,
+  // For the deploy lens: the rows `compare` gave for the switch being drawn.
+  changes?: Change[],
 ): FleetMap {
   return place.kind === "fleet"
     ? fleet(v)
-    : host(v, place.host, lens, shown, pinned);
+    : host(v, place.host, lens, shown, pinned, changes);
 }

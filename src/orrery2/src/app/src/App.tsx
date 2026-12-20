@@ -129,9 +129,18 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
             route.lens,
             route.shown,
             route.selected ?? undefined,
+            snapshot.comparison?.rows,
           )
         : fleet,
-    [v, fleet, route.place, route.lens, route.shown, route.selected],
+    [
+      v,
+      fleet,
+      route.place,
+      route.lens,
+      route.shown,
+      route.selected,
+      snapshot.comparison,
+    ],
   );
   const named = map.hidden.filter((entry) => entry.counts === "undefined");
   const seen = snapshot.layers.find(
@@ -162,15 +171,17 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
         </nav>
         {hostName ? (
           <div className="lens" role="group" aria-label="Lens">
-            {(["runtime", "declaration", "health"] as const).map((lens) => (
-              <button
-                key={lens}
-                aria-pressed={route.lens === lens}
-                onClick={() => go({ ...route, lens })}
-              >
-                {lens}
-              </button>
-            ))}
+            {(["runtime", "declaration", "health", "deploy"] as const).map(
+              (lens) => (
+                <button
+                  key={lens}
+                  aria-pressed={route.lens === lens}
+                  onClick={() => go({ ...route, lens })}
+                >
+                  {lens}
+                </button>
+              ),
+            )}
           </div>
         ) : null}
         <form className="ask" onSubmit={onAsk}>
@@ -183,17 +194,20 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
             spellCheck={false}
           />
         </form>
+        {/* Two lines at most: the bar has room for no more. */}
         <div className="stamp">
           declared at{" "}
           {snapshot.dirty ? "an uncommitted tree" : snapshot.rev.slice(0, 7)}
-          <br />
+          {" · "}
           {age(snapshot.at)}
-          {seen ? (
-            <>
-              <br />
-              {seenAgo(seen)}
-            </>
-          ) : null}
+          <br />
+          {[
+            route.lens === "deploy" && snapshot.comparison
+              ? `a switch from ${snapshot.comparison.from.rev.slice(0, 7)}`
+              : null,
+            seen ? seenAgo(seen) : null,
+          ].filter(Boolean)
+           .join(" · ")}
         </div>
       </header>
       {refused ? (
@@ -280,6 +294,22 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
                 <span className="legend__key legend__key--needed" />
                 the selection needs it
               </div>
+              {route.lens === "deploy" ? (
+                <>
+                  <div>
+                    <span className="legend__mark legend__mark--fail" />
+                    stops, restarts or is taken down
+                  </div>
+                  <div>
+                    <span className="legend__mark legend__mark--warn" />
+                    reloads or keeps running
+                  </div>
+                  <div>
+                    <span className="legend__mark legend__mark--guess" />
+                    goes with another, itself unchanged
+                  </div>
+                </>
+              ) : null}
               {route.lens === "health" ? (
                 <>
                   <div>

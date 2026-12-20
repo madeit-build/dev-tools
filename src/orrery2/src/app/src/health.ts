@@ -1,3 +1,4 @@
+import { parseId } from "@orrery/facts";
 import type { MapNode } from "@orrery/query";
 import type { Layer } from "./useSnapshot";
 
@@ -33,8 +34,21 @@ export function seenAgo(
 // its health, or that it is undefined: colour and hatching alone would then
 // be the only things saying so.
 export function wordsOn(node: MapNode, tag: string | null): string {
-  const health = healthWord(node.health);
+  const health = healthWord(node.health) ?? changeWord(node.change);
   if (tag === null) return health ?? node.detail ?? node.kind;
   if (!node.defined) return `${tag}; not defined in this flake`;
   return health === null ? tag : `${tag} · ${health}`;
+}
+
+// What a switch would do to a unit, as words. Null is "the switch does not
+// touch this", which under the deploy lens is worth saying.
+export function changeWord(change: MapNode["change"]): string | null {
+  if (change === undefined) return null;
+  if (change === null) return "not touched";
+  if (change.through === null) return change.effect;
+  const other = parseId(change.through).name;
+  if (change.effect === "restarts with it") return `restarts with ${other}`;
+  return change.comesBack
+    ? `stops with ${other}, then starts again`
+    : `stops with ${other}; nothing starts it again`;
 }

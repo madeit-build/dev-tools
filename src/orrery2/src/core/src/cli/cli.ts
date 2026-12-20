@@ -45,6 +45,8 @@ export interface Args {
   rev: string | undefined;
   // For diff: the one host to compare.
   host: string | undefined;
+  // For export: the revision the map's deploy lens compares against.
+  against: string | undefined;
   out: string | undefined;
   // One "host=file" for each doctor sink to lay over the snapshot.
   health: string[];
@@ -57,7 +59,7 @@ export interface Args {
 }
 
 const USAGE = `usage: orrery2 snapshot <flake>
-       orrery2 export <flake> --out <directory>
+       orrery2 export <flake> --out <directory> [--against <rev>] [--health ...] [--notes ...]
        orrery2 doctor <flake>
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
        orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
@@ -80,7 +82,7 @@ const USAGE = `usage: orrery2 snapshot <flake>
 
   <thing> is a unit as host/name (".service" may be left off), or a host.`;
 
-const VALUED = ["flake", "rev", "out", "notes", "host"] as const;
+const VALUED = ["flake", "rev", "out", "notes", "host", "against"] as const;
 const SWITCHES = ["json", "because", "fresh"] as const;
 
 // The parsed command line, or what is wrong with it.
@@ -91,6 +93,7 @@ export function parseArgs(argv: string[]): Args | string {
     flake: ".",
     rev: undefined,
     host: undefined,
+    against: undefined,
     out: undefined,
     health: [],
     notes: undefined,
@@ -472,12 +475,38 @@ export async function run(world: World): Promise<number> {
     // One file for the map to read. It holds what a snapshot holds, so it is
     // as secrets-adjacent as one and belongs nowhere that is committed.
     const path = `${args.out!.replace(/\/+$/, "")}/snapshot.json`;
+    // For the map's deploy lens: what switching from that revision to this
+    // one would do. Read before anything is written, so a missing snapshot
+    // leaves the last good file alone.
+    let comparison: object | undefined;
+    let compared = "";
+    if (args.against !== undefined) {
+      const from = await world.load(args.flake, args.against);
+      if (from === null) {
+        world.err(
+          `no snapshot of ${flake} at ${printable(args.against)}. Check that revision out and run: orrery2 snapshot ${flake}\n`,
+        );
+        return 1;
+      }
+      const answer = compare(view(from.facts), view(snapshot.facts));
+      comparison = {
+        from: { rev: from.rev, dirty: from.dirty, at: from.at },
+        rows: answer.rows,
+        notes: answer.notes,
+      };
+      compared = `, compared against ${shortRev(from)}: ${count(answer.rows.length, "unit")} affected`;
+    }
     await world.write(
       path,
-      JSON.stringify({ ...snapshot, facts, layers: layered.layers }),
+      JSON.stringify({
+        ...snapshot,
+        facts,
+        layers: layered.layers,
+        ...(comparison === undefined ? {} : { comparison }),
+      }),
     );
     world.out(
-      `wrote ${path}: snapshot ${shortRev(snapshot)}, ${snapshot.facts.length} facts, ${age(snapshot, world.now())}\n`,
+      `wrote ${path}: snapshot ${shortRev(snapshot)}, ${snapshot.facts.length} facts, ${age(snapshot, world.now())}${compared}\n`,
     );
     return 0;
   }

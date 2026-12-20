@@ -35,6 +35,13 @@ const TAG: Record<Role, string | null> = {
 const tagged = (node: MapNode, role: Role | null): string =>
   wordsOn(node, role ? TAG[role] : null);
 
+function weight(change: MapNode["change"]): "none" | "stops" | "stays" {
+  if (!change) return "none";
+  return change.effect === "reloads" || change.effect === "keeps running on the old definition"
+                                     ? "stays"
+                                     : "stops";
+}
+
 function UnitNode({ data }: NodeProps): JSX.Element {
   const { node, role, aside } = data as UnitData;
   const classes = [
@@ -49,6 +56,10 @@ function UnitNode({ data }: NodeProps): JSX.Element {
       ? ""
       : `unit--health-${node.health?.status ?? "unknown"}`,
     node.health?.inferred ? "unit--health-guess" : "",
+    // Under the deploy lens: what the switch does to it, in three weights.
+    // The words on the unit say exactly what.
+    node.change === undefined ? "" : `unit--deploy-${weight(node.change)}`,
+    node.change && !node.change.changed ? "unit--deploy-carried" : "",
   ];
   return (
     <div

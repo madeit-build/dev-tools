@@ -23,7 +23,9 @@ function decoded(segment: string): string {
 }
 
 function lensOf(asked: string | null): Lens {
-  return asked === "declaration" || asked === "health" ? asked : "runtime";
+  return asked === "declaration" || asked === "health" || asked === "deploy"
+    ? asked
+    : "runtime";
 }
 
 function selection(asked: string | null): Id | null {

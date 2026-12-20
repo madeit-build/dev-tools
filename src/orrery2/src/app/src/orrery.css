@@ -583,3 +583,28 @@ pre {
 .inspector__hint code {
   word-break: break-all;
 }
+
+/* The deploy lens. Three weights, and the unit says the exact effect. */
+.unit--deploy-stops {
+  border-color: var(--console-red);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--deploy-stops .unit__detail {
+  color: var(--console-red);
+}
+.unit--deploy-stays {
+  border-color: var(--console-yellow);
+  border-left-width: 4px;
+  padding-left: 7px;
+}
+.unit--deploy-stays .unit__detail {
+  color: var(--console-yellow);
+}
+.unit--deploy-none {
+  opacity: 0.5;
+}
+.unit--deploy-carried {
+  border-style: dashed;
+  border-left-style: solid;
+}
