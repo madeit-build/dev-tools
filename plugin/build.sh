@@ -56,6 +56,10 @@ while read -r command package entry; do
   # directory it was built in, which is nowhere on the machine it is
   # installed to, and bin/ above is the only way in.
   find "$out/tools/$command/node_modules" -name .bin -type d -prune -exec rm -rf {} +
+  # pnpm leaves a link for every package in the workspace, and most point at
+  # packages this tool does not ship. Claude Code drops a link it cannot
+  # follow and warns on every install, so the dead ones go here.
+  find "$out/tools/$command" -type l ! -exec test -e {} \; -delete
   if [ ! -f "$out/tools/$command/$entry" ]; then
     echo "$command: $entry is not in the deployed package" >&2
     exit 1

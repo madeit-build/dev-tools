@@ -32,6 +32,14 @@ while read -r command _package _entry; do
   fi
 done < "$repo/plugin/tools.txt"
 
+dead=$(find "$plugin" -type l ! -exec test -e {} \; -print | wc -l | tr -d ' ')
+if [ "$dead" -eq 0 ]; then
+  echo "ok:   no link points at something that was not shipped"
+else
+  echo "FAIL: $dead links point at something that was not shipped"
+  failed=1
+fi
+
 if [ "$ran" -eq 0 ]; then
   echo "FAIL: no tool was checked"
   exit 1
