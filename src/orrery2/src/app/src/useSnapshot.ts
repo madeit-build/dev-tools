@@ -108,6 +108,9 @@ export interface Snapshot {
   facts: Fact[];
   layers: Layer[];
   comparison: Comparison | null;
+  // Set when the file holds a comparison that did not pass. That is not the
+  // same as holding none, and the page says which.
+  comparisonProblem: string | null;
 }
 
 export type Loaded =
@@ -153,6 +156,10 @@ export function readSnapshot(text: string): Loaded {
       ...(parsed as Snapshot),
       layers: layersOf(parsed.layers),
       comparison: comparisonOf(parsed.comparison),
+      comparisonProblem:
+        parsed.comparison != null && comparisonOf(parsed.comparison) === null
+          ? "this file holds a comparison that could not be read; export it again with --against <rev>"
+          : null,
     },
   };
 }

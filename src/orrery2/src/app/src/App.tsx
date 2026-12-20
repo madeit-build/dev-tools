@@ -4,7 +4,7 @@ import { mapOf, view, type Shown } from "@orrery/query";
 import { ask } from "./ask";
 import { Inspector } from "./Inspector";
 import { MapCanvas } from "./MapCanvas";
-import { seenAgo } from "./health";
+import { notesFor, revWord, seenAgo } from "./health";
 import { rolesAround } from "./roles";
 import { parseHash, toHash, type Route } from "./route";
 import { type Layer, useSnapshot, type Snapshot } from "./useSnapshot";
@@ -197,13 +197,13 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
         {/* Two lines at most: the bar has room for no more. */}
         <div className="stamp">
           declared at{" "}
-          {snapshot.dirty ? "an uncommitted tree" : snapshot.rev.slice(0, 7)}
+          {snapshot.dirty ? "an uncommitted tree" : revWord(snapshot.rev)}
           {" · "}
           {age(snapshot.at)}
           <br />
           {[
             route.lens === "deploy" && snapshot.comparison
-              ? `a switch from ${snapshot.comparison.from.rev.slice(0, 7)}`
+              ? `a switch from ${revWord(snapshot.comparison.from.rev)}`
               : null,
             seen ? seenAgo(seen) : null,
           ].filter(Boolean)
@@ -364,7 +364,11 @@ function Fleet(props: { snapshot: Snapshot; route: Route }): JSX.Element {
           <>
             {map.notes.length > 0 ? (
               <div className="canvas__note">
-                {map.notes.map((note) => (
+                {notesFor(
+                  map.notes,
+                  route.lens,
+                  snapshot.comparisonProblem,
+                ).map((note) => (
                   <div key={note}>{note}</div>
                 ))}
               </div>

@@ -13,7 +13,7 @@ import { useEffect, useState, type JSX } from "react";
 import type { Id } from "@orrery/facts";
 import type { FleetMap, MapNode, Strength } from "@orrery/query";
 import { layoutMap, NODE_HEIGHT, NODE_WIDTH } from "./layout";
-import { wordsOn } from "./health";
+import { unitUnderKey, wordsOn } from "./health";
 import type { Role } from "./roles";
 
 interface UnitData extends Record<string, unknown> {
@@ -166,20 +166,32 @@ export function MapCanvas(props: {
   }, [map, roles]);
 
   return (
-    <ReactFlow
-      nodes={nodes}
-      edges={edges}
-      nodeTypes={NODE_TYPES}
-      fitView
-      minZoom={0.15}
-      nodesDraggable={false}
-      nodesConnectable={false}
-      proOptions={{ hideAttribution: false }}
-      onNodeClick={(_event, node) => onSelect(node.id)}
-      onPaneClick={() => onSelect(null)}
+    // React Flow lets Tab reach a unit; this lets Enter or Space pick it, so
+    // the inspector is not behind a mouse.
+    <div
+      className="canvas__keys"
+      onKeyDown={(event) => {
+        const unit = unitUnderKey(event.key, event.target as HTMLElement);
+        if (unit === null) return;
+        event.preventDefault();
+        onSelect(unit);
+      }}
     >
-      <Background color="var(--console-surface1)" gap={36} />
-      <Controls showInteractive={false} />
-    </ReactFlow>
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={NODE_TYPES}
+        fitView
+        minZoom={0.15}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        proOptions={{ hideAttribution: false }}
+        onNodeClick={(_event, node) => onSelect(node.id)}
+        onPaneClick={() => onSelect(null)}
+      >
+        <Background color="var(--console-surface1)" gap={36} />
+        <Controls showInteractive={false} />
+      </ReactFlow>
+    </div>
   );
 }

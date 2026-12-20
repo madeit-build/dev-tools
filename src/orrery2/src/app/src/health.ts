@@ -56,3 +56,35 @@ export function changeWord(change: MapNode["change"]): string | null {
     ? `stops with ${other}; still wanted, so it starts again`
     : `stops with ${other}; nothing starts it again`;
 }
+
+// A revision as a person reads it. An uncommitted tree is named by a hash of
+// its contents, which means nothing to anybody.
+export const revWord = (rev: string): string =>
+  rev.startsWith("dirty-") ? "an uncommitted tree" : rev.slice(0, 7);
+
+// Under the deploy lens, a comparison that did not read is said as that, and
+// not as one that was never exported.
+export function notesFor(
+  notes: string[],
+  lens: string,
+  comparisonProblem: string | null,
+): string[] {
+  if (lens !== "deploy" || comparisonProblem === null) return notes;
+  return notes.map((note) =>
+    note.startsWith("no comparison is loaded") ? comparisonProblem : note,
+  );
+}
+
+// The unit a key press is on, when the key is one that picks. React Flow
+// focuses a unit's wrapper, which carries the unit's id.
+export function unitUnderKey(
+  key: string,
+  target: {
+    closest(
+      selector: string,
+    ): { getAttribute(name: string): string | null } | null;
+  } | null,
+): string | null {
+  if (key !== "Enter" && key !== " ") return null;
+  return target?.closest(".react-flow__node")?.getAttribute("data-id") ?? null;
+}
