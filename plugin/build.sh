@@ -29,6 +29,20 @@ while read -r command package entry; do
   (cd "$repo" && pnpm turbo run build --filter="$package")
   # --legacy: the workspace links its packages and does not inject them.
   (cd "$repo" && pnpm --filter "$package" deploy --prod --legacy "$out/tools/$command")
+  # Every dependency shipped must be one the repository's lockfile names, at
+  # that version: the lockfile is what was reviewed, and a release carries
+  # nothing that was not.
+  for shipped in "$out/tools/$command/node_modules/.pnpm"/*/; do
+    name="$(basename "$shipped")"
+    case "$name" in node_modules | *@file+*) continue ;; esac
+    # "@scope+name@1.2.3_peer@4" is "@scope/name@1.2.3" in the lockfile.
+    key="${name%%_*}"
+    case "$key" in @*) key="${key/+//}" ;; esac
+    if ! grep -qE "^  '?${key//./\\.}'?:" "$repo/pnpm-lock.yaml"; then
+      echo "$command ships $key, which pnpm-lock.yaml does not name" >&2
+      exit 1
+    fi
+  done
   # What runs, and not what it was built from.
   rm -rf "$out/tools/$command/src" "$out/tools/$command"/tsconfig*.json
   if [ ! -f "$out/tools/$command/$entry" ]; then

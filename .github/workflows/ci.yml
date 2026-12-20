@@ -89,6 +89,8 @@ jobs:
   # works; the release job below is what publishes.
   plugin:
     runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -103,8 +105,14 @@ jobs:
         run: bash plugin/smoke.sh "$RUNNER_TEMP/plugin"
       # As a tar: an uploaded artifact loses its executable bits and its
       # symlinks, and each tool's dependencies are reached through both.
+      # The digest travels as a job output, which only this job can set, so a
+      # later job can prove the tar it downloaded is the one built here.
       - name: pack
-        run: tar -C "$RUNNER_TEMP/plugin" -cf "$RUNNER_TEMP/plugin.tar" .
+        id: pack
+        run: |
+          set -euo pipefail
+          tar -C "$RUNNER_TEMP/plugin" -cf "$RUNNER_TEMP/plugin.tar" .
+          echo "sha256=$(sha256sum "$RUNNER_TEMP/plugin.tar" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: plugin
@@ -126,11 +134,17 @@ jobs:
         with:
           name: plugin
           path: ${{ runner.temp }}
-      - run: |
+      - env:
+          SHA256: ${{ needs.plugin.outputs.sha256 }}
+        run: |
           set -euo pipefail
+          echo "$SHA256  $RUNNER_TEMP/plugin.tar" | sha256sum --check --strict -
           mkdir "$RUNNER_TEMP/plugin"
           tar -C "$RUNNER_TEMP/plugin" -xf "$RUNNER_TEMP/plugin.tar"
+          # Its install script fetches the program itself. Named and run on
+          # its own, so no other package's script runs with it.
           npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.353
+          node "$(npm root --global)/@anthropic-ai/claude-code/install.cjs"
           claude plugin validate "$RUNNER_TEMP/plugin"
 
   # Every merge to main: what the plugin job built goes to the
@@ -154,8 +168,11 @@ jobs:
           name: plugin
           path: ${{ runner.temp }}
       - name: publish
+        env:
+          SHA256: ${{ needs.plugin.outputs.sha256 }}
         run: |
           set -euo pipefail
+          echo "$SHA256  $RUNNER_TEMP/plugin.tar" | sha256sum --check --strict -
           mkdir "$RUNNER_TEMP/plugin"
           tar -C "$RUNNER_TEMP/plugin" -xf "$RUNNER_TEMP/plugin.tar"
           bash plugin/publish.sh "$RUNNER_TEMP/plugin" "$GITHUB_SHA"
