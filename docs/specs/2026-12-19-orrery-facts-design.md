@@ -84,17 +84,17 @@ The owner chose B by handing over the architecture; this section records why.
 
 ```ts
 type Fact = {
-  subject: Id;          // "unit:vik/side-quest-caretaker"
+  subject: Id; // "unit:vik/side-quest-caretaker"
   predicate: Predicate; // "wants"
-  object: Id | Value;   // "unit:vik/side-quests-schema"
+  object: Id | Value; // "unit:vik/side-quests-schema"
   source: Source;
 };
 
 type Source =
   | { kind: "declared"; rev: string; at: string; where?: Location } // Nix said so
   | { kind: "inferred"; rev: string; rule: string; evidence: string } // read from free text
-  | { kind: "observed"; by: string; at: string }                    // a doctor row, a journal
-  | { kind: "noted";    by: string; at: string };                   // a person wrote it
+  | { kind: "observed"; by: string; at: string } // a doctor row, a journal
+  | { kind: "noted"; by: string; at: string }; // a person wrote it
 ```
 
 Everything else is derived:
@@ -127,23 +127,23 @@ becoming a junk drawer, and it is the seam where typenix fits (see below).
 
 First vocabulary, enough for the first milestones:
 
-| Predicate | From | Meaning |
-|---|---|---|
-| `is` | every rule | the subject's kind: host, unit, timer, vhost, port, datastore, module, identity |
-| `on` | units | which host |
-| `requires`, `wants`, `binds-to`, `part-of` | systemd | dependency, by strength |
-| `after` | systemd | ordering only |
-| `started-by` | timers, sockets | what triggers a unit |
-| `schedule` | timers | `OnCalendar` text |
-| `runs-as`, `exec`, `lifecycle`, `description` | systemd | unit metadata |
-| `restart-if-changed`, `stop-if-changed`, `reload-if-changed` | systemd | what a deploy does to a changed unit |
-| `fingerprint` | systemd | a hash of the unit as rendered, computed inside Nix |
-| `declared-in` | definitionsWithLocations | the module file. Nix gives the file, not the line |
-| `proxies-to`, `listens-on` | caddy, ports | as today |
-| `skipped` | every rule | why a candidate has no node |
-| `health` | doctor (observed) | ok, warn or fail. Its subject is the check, `check:<host>/<section>/<label>` |
-| `checks` | flake (declared) or name match (inferred) | which unit a check is about |
-| `note` | a person (noted) | free text |
+| Predicate                                                    | From                                      | Meaning                                                                         |
+| ------------------------------------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `is`                                                         | every rule                                | the subject's kind: host, unit, timer, vhost, port, datastore, module, identity |
+| `on`                                                         | units                                     | which host                                                                      |
+| `requires`, `wants`, `binds-to`, `part-of`                   | systemd                                   | dependency, by strength                                                         |
+| `after`                                                      | systemd                                   | ordering only                                                                   |
+| `started-by`                                                 | timers, sockets                           | what triggers a unit                                                            |
+| `schedule`                                                   | timers                                    | `OnCalendar` text                                                               |
+| `runs-as`, `exec`, `lifecycle`, `description`                | systemd                                   | unit metadata                                                                   |
+| `restart-if-changed`, `stop-if-changed`, `reload-if-changed` | systemd                                   | what a deploy does to a changed unit                                            |
+| `fingerprint`                                                | systemd                                   | a hash of the unit as rendered, computed inside Nix                             |
+| `declared-in`                                                | definitionsWithLocations                  | the module file. Nix gives the file, not the line                               |
+| `proxies-to`, `listens-on`                                   | caddy, ports                              | as today                                                                        |
+| `skipped`                                                    | every rule                                | why a candidate has no node                                                     |
+| `health`                                                     | doctor (observed)                         | ok, warn or fail. Its subject is the check, `check:<host>/<section>/<label>`    |
+| `checks`                                                     | flake (declared) or name match (inferred) | which unit a check is about                                                     |
+| `note`                                                       | a person (noted)                          | free text                                                                       |
 
 ### Every unit is a subject. Drawing is a view's decision.
 
@@ -188,8 +188,8 @@ old one retires), following the repository's shared-package anatomy:
    type Rule<Raw> = {
      name: string;
      platform: "nixos" | "darwin";
-     reads: Projection<Raw>;                  // an attribute path and a narrow Nix `apply`
-     derive(host: string, raw: Raw): Fact[];  // pure
+     reads: Projection<Raw>; // an attribute path and a narrow Nix `apply`
+     derive(host: string, raw: Raw): Fact[]; // pure
    };
    ```
 
@@ -197,6 +197,7 @@ old one retires), following the repository's shared-package anatomy:
    that needs another's output (a vhost needs the port index) declares
    `after: [...]` and is handed a lookup over the facts so far. It still
    returns facts and nothing else.
+
 3. **extract**: runs the projections with `nix eval`, hands each result to its
    rule, sanitizes, and writes a snapshot. A rule that fails becomes `skipped`
    facts and the run continues.
@@ -216,15 +217,15 @@ old one retires), following the repository's shared-package anatomy:
 
 ### Queries in the first milestones
 
-| Query | Answers |
-|---|---|
-| `stops <unit>` | what goes down with it, transitively, through `requires`, `binds-to`, `part-of` |
-| `needs <unit>` | the same walk the other way |
-| `where <thing>` | module file and line, and what else that module declares |
-| `show <thing>` | every fact about it, grouped by source |
-| `diff <rev>` | the tree as it stands against `<rev>` (`--from` picks another base): fingerprints that differ, rolled up to units that would restart, reload or stop |
-| `why-red <host>` | failing health facts grouped by the dependency they share |
-| `dark` | units no check is about and no note mentions |
+| Query            | Answers                                                                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stops <unit>`   | what goes down with it, transitively, through `requires`, `binds-to`, `part-of`                                                                      |
+| `needs <unit>`   | the same walk the other way                                                                                                                          |
+| `where <thing>`  | module file and line, and what else that module declares                                                                                             |
+| `show <thing>`   | every fact about it, grouped by source                                                                                                               |
+| `diff <rev>`     | the tree as it stands against `<rev>` (`--from` picks another base): fingerprints that differ, rolled up to units that would restart, reload or stop |
+| `why-red <host>` | failing health facts grouped by the dependency they share                                                                                            |
+| `dark`           | units no check is about and no note mentions                                                                                                         |
 
 ## The map
 

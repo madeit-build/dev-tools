@@ -1,4 +1,13 @@
-import { compareFacts, factKey, hostId, unitId, type Fact, type Id, type Predicate, type Value } from "../facts";
+import {
+  compareFacts,
+  factKey,
+  hostId,
+  unitId,
+  type Fact,
+  type Id,
+  type Predicate,
+  type Value,
+} from "../facts";
 import type { Rule } from "./rule";
 
 interface RawService {
@@ -22,8 +31,24 @@ interface RawService {
 
 export interface RawSystemd {
   services: Record<string, RawService>;
-  timers: Record<string, { description: string; wantedBy: string[]; calendar: string | string[] | null; unit: string | null }>;
-  targets: Record<string, { description: string; requires: string[]; wants: string[]; after: string[] }>;
+  timers: Record<
+    string,
+    {
+      description: string;
+      wantedBy: string[];
+      calendar: string | string[] | null;
+      unit: string | null;
+    }
+  >;
+  targets: Record<
+    string,
+    {
+      description: string;
+      requires: string[];
+      wants: string[];
+      after: string[];
+    }
+  >;
   sockets: Record<string, { description: string; wantedBy: string[] }>;
   // By full unit name. A hash of the rendered unit, taken inside Nix, so the
   // hash leaves the evaluation and the unit's text does not.
@@ -58,8 +83,21 @@ const APPLY = `s: {
 // fact. systemd lets ExecStart repeat, an empty entry resets what came
 // before it, and a line may lead with the prefixes - @ + ! :.
 export function normalizeExec(exec: unknown): string | null {
-  const entries = typeof exec === "string" ? [exec] : Array.isArray(exec) ? exec.filter((entry): entry is string => typeof entry === "string") : [];
-  const programs = entries.map((entry) => entry.trim().replace(/^[-@+!:]+/, "").split(/\s+/)[0] ?? "").filter(Boolean);
+  const entries =
+    typeof exec === "string"
+      ? [exec]
+      : Array.isArray(exec)
+        ? exec.filter((entry): entry is string => typeof entry === "string")
+        : [];
+  const programs = entries
+    .map(
+      (entry) =>
+        entry
+          .trim()
+          .replace(/^[-@+!:]+/, "")
+          .split(/\s+/)[0] ?? "",
+    )
+    .filter(Boolean);
   return programs.length > 0 ? programs.join(" ; ") : null;
 }
 
@@ -111,7 +149,9 @@ function derive(host: string, raw: RawSystemd, rev: string): Fact[] {
 
   for (const [name, timer] of Object.entries(raw.timers)) {
     const id = introduce(`${name}.timer`, "timer", timer.description);
-    const calendar = Array.isArray(timer.calendar) ? timer.calendar.join(", ") : timer.calendar;
+    const calendar = Array.isArray(timer.calendar)
+      ? timer.calendar.join(", ")
+      : timer.calendar;
     if (calendar) say(id, "schedule", calendar);
     say(id, "starts", unit(timer.unit ?? `${name}.service`));
     reverse(id, "wants", timer.wantedBy);

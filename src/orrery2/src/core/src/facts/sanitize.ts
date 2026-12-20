@@ -10,16 +10,21 @@ const STORE_HASH = "[0-9a-df-np-sv-z]{32}";
 const STORE_PATH_PREFIX = new RegExp(`^/nix/store/${STORE_HASH}-[^/]+/(.*)$`);
 // The name is kept and the hash dropped: the name says what runs, the hash is
 // machine-specific churn and a local filesystem detail.
-const STORE_PATH_ANYWHERE = new RegExp(`/nix/store/${STORE_HASH}-([^/\\s]+)`, "g");
+const STORE_PATH_ANYWHERE = new RegExp(
+  `/nix/store/${STORE_HASH}-([^/\\s]+)`,
+  "g",
+);
 // Any absolute path under any user's home, on macOS or Linux.
 const HOME_PATH_ANYWHERE = /\/(?:Users|home)\/[^/\s]+(?=\/)/g;
 // A home path whose tail sits inside a repo, where a repo-relative path is
 // both possible and more useful than a tilde.
-const HOME_REPO_PATH = /^\/(?:Users|home)\/[^/]+\/(?:.*\/)?[^/]+\/((?:nix|src|docs)\/.*)$/;
+const HOME_REPO_PATH =
+  /^\/(?:Users|home)\/[^/]+\/(?:.*\/)?[^/]+\/((?:nix|src|docs)\/.*)$/;
 
 // For any free-form string that may embed paths.
 export function scrubText(text: string): string {
-  return text.replace(STORE_PATH_ANYWHERE, "<store>/$1").replace(HOME_PATH_ANYWHERE, "~");
+  return text.replace(STORE_PATH_ANYWHERE, "<store>/$1")
+             .replace(HOME_PATH_ANYWHERE, "~");
 }
 
 // For a source file: the path inside the flake or the repo.
@@ -64,12 +69,25 @@ function redactInline(text: string): string {
   return text
     .replace(AUTH_HEADER, `$1${REDACTED}`)
     .replace(URL_USERINFO, `$1${REDACTED}@`)
-    .replace(SECRET_FLAG, (whole, flag: string, gap: string) => (isSecretName(flag) ? `${flag}${gap}${REDACTED}` : whole))
-    .replace(ASSIGNMENT, (whole, name: string) => (isSecretName(name) ? `${name}=${REDACTED}` : whole));
+    .replace(SECRET_FLAG, (whole, flag: string, gap: string) =>
+      isSecretName(flag) ? `${flag}${gap}${REDACTED}` : whole,
+    )
+    .replace(ASSIGNMENT, (whole, name: string) =>
+      isSecretName(name) ? `${name}=${REDACTED}` : whole,
+    );
 }
 
+// Text from a flake ends up in a terminal and in a browser. A tab becomes a
+// space and every other control character a question mark, so a description
+// cannot move a cursor, retitle a window or forge a line of output.
+const CONTROL = /[\u0000-\u0008\u000a-\u001f\u007f-\u009f]/g;
+export const printable = (text: string): string =>
+  text.replace(/\t/g, " ").replace(CONTROL, "?");
+
 function cleanText(text: string): string {
-  return SECRET_VALUE_PATH.test(text) ? REDACTED : scrubText(redactInline(text));
+  return SECRET_VALUE_PATH.test(text)
+    ? REDACTED
+    : printable(scrubText(redactInline(text)));
 }
 
 function cleanEvidence(evidence: string): string {
@@ -82,11 +100,13 @@ function cleanEvidence(evidence: string): string {
 // path into somebody's home until this runs.
 function cleanId(id: string): string {
   const { kind, name } = parseId(id);
-  return kind === "module" ? `module:${toRepoPath(name)}` : id;
+  return printable(kind === "module" ? `module:${toRepoPath(name)}` : id);
 }
 
 function cleanSource(source: Source): Source {
-  return source.kind === "inferred" ? { ...source, evidence: cleanEvidence(source.evidence) } : source;
+  return source.kind === "inferred"
+    ? { ...source, evidence: cleanEvidence(source.evidence) }
+    : source;
 }
 
 // Everything that reaches a snapshot goes through here. Pure, so the same
@@ -94,10 +114,18 @@ function cleanSource(source: Source): Source {
 export function sanitizeFact(fact: Fact): Fact {
   // Decided by the predicate, never by what the text looks like: a
   // description that happens to read "host:x" is still a description.
-  const object = PREDICATES[fact.predicate]?.object === "id" && isId(fact.object)
-    ? cleanId(fact.object)
-    : typeof fact.object === "string" ? cleanText(fact.object) : fact.object;
-  return { ...fact, subject: cleanId(fact.subject), object, source: cleanSource(fact.source) };
+  const object =
+    PREDICATES[fact.predicate]?.object === "id" && isId(fact.object)
+      ? cleanId(fact.object)
+      : typeof fact.object === "string"
+        ? cleanText(fact.object)
+        : fact.object;
+  return {
+    ...fact,
+    subject: cleanId(fact.subject),
+    object,
+    source: cleanSource(fact.source),
+  };
 }
 
 // The flake a person pointed at, as it may be written down. It is whatever
@@ -105,9 +133,24 @@ export function sanitizeFact(fact: Fact): Fact {
 // git@ is the one userinfo that is a convention and not a credential.
 const USERINFO = /(:\/\/)(?!git@)[^\s/@]+@/g;
 const QUERY_PARAMETER = /([?&])([^=&\s]+)=([^&\s]*)/g;
+// The parameters Nix itself defines for a flake reference. Anything else is
+// somebody's own, and its value is not ours to write down.
+const SAFE_PARAMETERS = new Set([
+  "dir",
+  "ref",
+  "rev",
+  "narHash",
+  "submodules",
+  "shallow",
+  "lastModified",
+  "revCount",
+  "host",
+]);
 
 export function cleanFlakeRef(flakeRef: string): string {
-  return scrubText(flakeRef)
+  return printable(scrubText(flakeRef))
     .replace(USERINFO, `$1${REDACTED}@`)
-    .replace(QUERY_PARAMETER, (whole, lead: string, name: string) => (isSecretName(name) ? `${lead}${name}=${REDACTED}` : whole));
+    .replace(QUERY_PARAMETER, (whole, lead: string, name: string) =>
+      SAFE_PARAMETERS.has(name) ? whole : `${lead}${name}=${REDACTED}`,
+    );
 }

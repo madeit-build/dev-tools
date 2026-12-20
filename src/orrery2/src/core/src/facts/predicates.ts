@@ -51,4 +51,5 @@ export const PREDICATES = {
 
 export type Predicate = keyof typeof PREDICATES;
 
-export const isRelation = (predicate: Predicate): boolean => PREDICATES[predicate].relation;
+export const isRelation = (predicate: Predicate): boolean =>
+  PREDICATES[predicate].relation;

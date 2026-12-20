@@ -25,12 +25,14 @@ export function view(facts: Fact[]): View {
   };
   for (const fact of facts) {
     add(about, fact.subject, fact);
-    if (isRelation(fact.predicate) && isId(fact.object)) add(pointingAt, fact.object, fact);
+    if (isRelation(fact.predicate) && isId(fact.object))
+      add(pointingAt, fact.object, fact);
   }
   return { facts, about, pointingAt };
 }
 
-export const defined = (v: View, id: Id): boolean => (v.about.get(id) ?? []).some((fact) => fact.predicate === "is");
+export const defined = (v: View, id: Id): boolean =>
+  (v.about.get(id) ?? []).some((fact) => fact.predicate === "is");
 
 // A unit's name without its host, for a note a person reads.
 export const short = (id: Id): string => parseId(id).name;

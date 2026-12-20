@@ -14,7 +14,8 @@ export interface RawProvenance {
 // definitionsWithLocations, not options.<path>.files. The former says which
 // file contributed which keys; the latter says only that several files
 // touched the option, which would tie every module to every unit.
-const DEFINITIONS = "builtins.map (d: { file = d.file; names = if builtins.isAttrs d.value then builtins.attrNames d.value else []; })";
+const DEFINITIONS =
+  "builtins.map (d: { file = d.file; names = if builtins.isAttrs d.value then builtins.attrNames d.value else []; })";
 const APPLY = `o: {
   services = ${DEFINITIONS} o.services.definitionsWithLocations;
   timers = ${DEFINITIONS} o.timers.definitionsWithLocations;
@@ -23,14 +24,27 @@ const APPLY = `o: {
 function derive(host: string, raw: RawProvenance, rev: string): Fact[] {
   const facts: Fact[] = [];
   const source = { kind: "declared", rev } as const;
-  for (const [suffix, definitions] of [["service", raw.services], ["timer", raw.timers]] as const) {
+  for (const [suffix, definitions] of [
+    ["service", raw.services],
+    ["timer", raw.timers],
+  ] as const) {
     for (const definition of definitions) {
       // The file as Nix named it. The sanitizer turns it into a path inside
       // the repository before anything is written.
       const module = moduleId(definition.file);
-      facts.push({ subject: module, predicate: "is", object: "module", source });
+      facts.push({
+        subject: module,
+        predicate: "is",
+        object: "module",
+        source,
+      });
       for (const name of definition.names) {
-        facts.push({ subject: unitId(host, `${name}.${suffix}`), predicate: "declared-in", object: module, source });
+        facts.push({
+          subject: unitId(host, `${name}.${suffix}`),
+          predicate: "declared-in",
+          object: module,
+          source,
+        });
       }
     }
   }

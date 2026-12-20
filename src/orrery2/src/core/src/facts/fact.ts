@@ -31,6 +31,7 @@ export function factKey(fact: Fact): string {
 }
 
 export function compareFacts(a: Fact, b: Fact): number {
-  const left = factKey(a), right = factKey(b);
+  const left = factKey(a),
+    right = factKey(b);
   return left < right ? -1 : left > right ? 1 : 0;
 }

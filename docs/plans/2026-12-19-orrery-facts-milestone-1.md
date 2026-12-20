@@ -65,13 +65,15 @@ factKey(fact: Fact): string;                  // identity for sort and diff, ign
 **Produces:**
 
 ```ts
-type Projection = { attr: string; apply: string };   // attr is relative to the host's config root
+type Projection = { attr: string; apply: string }; // attr is relative to the host's config root
 type Rule<Raw> = {
-  name: string; platform: "nixos" | "darwin";
-  reads: Projection; root: "config" | "options";
+  name: string;
+  platform: "nixos" | "darwin";
+  reads: Projection;
+  root: "config" | "options";
   derive(host: string, raw: Raw, rev: string): Fact[];
 };
-RULES: Rule<unknown>[];                               // every registered rule
+RULES: Rule < unknown > []; // every registered rule
 ```
 
 - `units`: reads `config.systemd` once. For every service, timer, target and socket it emits `is`, `on`, `description`, and for services `exec`, `runs-as`, `lifecycle`, `restart-if-changed`, `stop-if-changed`, `reload-if-changed`, `fingerprint`. Relations `requires`, `wants`, `binds-to`, `part-of`, `after` point at `unitId(host, <name with suffix>)`, whatever its kind and whether or not it exists. `wantedBy` and `requiredBy` are emitted as the reverse relation on the other unit. A timer emits `schedule` and `starts` (its `Unit`, default the same stem with `.service`).

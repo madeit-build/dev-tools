@@ -13,9 +13,6 @@
     "test": "vitest run",
     "lint": "eslint src"
   },
-  "dependencies": {
-    "zod": "^4.4.3"
-  },
   "devDependencies": {
     "@types/node": "^20.17.0",
     "typescript": "^5.8.3",

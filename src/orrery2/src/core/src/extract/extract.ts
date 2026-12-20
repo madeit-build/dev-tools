@@ -1,5 +1,12 @@
 import { createHash } from "node:crypto";
-import { cleanFlakeRef, compareFacts, factKey, hostId, sanitizeFact, type Fact } from "../facts";
+import {
+  cleanFlakeRef,
+  compareFacts,
+  factKey,
+  hostId,
+  sanitizeFact,
+  type Fact,
+} from "../facts";
 import { RULES } from "../rules/registry";
 import { discoverHosts, type HostRef } from "./discover";
 import { flakeMetadata, nixEval, NixError, type FlakeMetadata } from "./nix";
@@ -35,49 +42,95 @@ export const SYSTEM: Deps = {
   },
 };
 
-const ROOTS = { nixos: "nixosConfigurations", darwin: "darwinConfigurations" } as const;
+const ROOTS = {
+  nixos: "nixosConfigurations",
+  darwin: "darwinConfigurations",
+} as const;
 
 function revisionOf(metadata: FlakeMetadata): { rev: string; dirty: boolean } {
   if (metadata.revision) return { rev: metadata.revision, dirty: false };
   // The tree's own hash, shortened and made filename-safe. Two different
   // uncommitted states get two snapshots; the same state gets the same one.
-  const contents = metadata.locked?.narHash ?? metadata.dirtyRevision ?? "unknown";
-  return { rev: `dirty-${createHash("sha256").update(contents).digest("hex").slice(0, 16)}`, dirty: true };
+  const contents =
+    metadata.locked?.narHash ?? metadata.dirtyRevision ?? "unknown";
+  return {
+    rev: `dirty-${createHash("sha256").update(contents).digest("hex").slice(0, 16)}`,
+    dirty: true,
+  };
 }
 
-export async function extract(flakeRef: string, deps: Deps = SYSTEM): Promise<Snapshot> {
+export async function extract(
+  flakeRef: string,
+  deps: Deps = SYSTEM,
+): Promise<Snapshot> {
   const { rev, dirty } = revisionOf(await deps.metadata(flakeRef));
   const source = { kind: "declared", rev } as const;
   const facts: Fact[] = [];
   const hosts = await deps.hosts(flakeRef);
 
-  await Promise.all(hosts.map(async (host) => {
-    const id = hostId(host.name);
-    facts.push({ subject: id, predicate: "is", object: "host", source });
-    const rules = RULES.filter((rule) => rule.platform === host.kind);
-    if (rules.length === 0) {
-      facts.push({ subject: id, predicate: "skipped", object: `no rules for ${host.kind} yet`, source });
-      return;
-    }
-    await Promise.all(rules.map(async (rule) => {
-      const attrPath = `${ROOTS[host.kind]}."${host.name}".${rule.reads.root}.${rule.reads.attr}`;
-      try {
-        const derived = rule.derive(host.name, (await deps.evaluate(flakeRef, attrPath, rule.reads.apply)) as never, rev);
-        facts.push(...derived);
-        deps.log("rule.done", { rule: rule.name, host: host.name, facts: derived.length });
-      } catch (error) {
-        // Only the kind: an evaluation error's text can quote any part of the
-        // config. The run goes on, and the gap is a fact a query can show.
-        const kind = error instanceof NixError ? error.kind : "rule-error";
-        facts.push({ subject: id, predicate: "skipped", object: `${rule.name}: ${kind}`, source });
-        deps.log("rule.failed", {
-          rule: rule.name, host: host.name, kind,
-          hint: `run: nix eval --json '<flake>#${attrPath}' --apply '<the ${rule.name} rule's projection>' to see the error`,
+  await Promise.all(
+    hosts.map(async (host) => {
+      const id = hostId(host.name);
+      facts.push({ subject: id, predicate: "is", object: "host", source });
+      const rules = RULES.filter((rule) => rule.platform === host.kind);
+      if (rules.length === 0) {
+        facts.push({
+          subject: id,
+          predicate: "skipped",
+          object: `no rules for ${host.kind} yet`,
+          source,
         });
+        return;
       }
-    }));
-  }));
+      await Promise.all(
+        rules.map(async (rule) => {
+          const attrPath = `${ROOTS[host.kind]}."${host.name}".${rule.reads.root}.${rule.reads.attr}`;
+          try {
+            const derived = rule.derive(
+              host.name,
+              (await deps.evaluate(
+                flakeRef,
+                attrPath,
+                rule.reads.apply,
+              )) as never,
+              rev,
+            );
+            facts.push(...derived);
+            deps.log("rule.done", {
+              rule: rule.name,
+              host: host.name,
+              facts: derived.length,
+            });
+          } catch (error) {
+            // Only the kind: an evaluation error's text can quote any part of the
+            // config. The run goes on, and the gap is a fact a query can show.
+            const kind = error instanceof NixError ? error.kind : "rule-error";
+            facts.push({
+              subject: id,
+              predicate: "skipped",
+              object: `${rule.name}: ${kind}`,
+              source,
+            });
+            deps.log("rule.failed", {
+              rule: rule.name,
+              host: host.name,
+              kind,
+              hint: `run: nix eval --json '<flake>#${attrPath}' --apply '<the ${rule.name} rule's projection>' to see the error`,
+            });
+          }
+        }),
+      );
+    }),
+  );
 
-  const once = new Map(facts.map(sanitizeFact).map((fact) => [factKey(fact), fact]));
-  return { rev, dirty, flake: cleanFlakeRef(flakeRef), at: deps.now().toISOString(), facts: [...once.values()].sort(compareFacts) };
+  const once = new Map(
+    facts.map(sanitizeFact).map((fact) => [factKey(fact), fact]),
+  );
+  return {
+    rev,
+    dirty,
+    flake: cleanFlakeRef(flakeRef),
+    at: deps.now().toISOString(),
+    facts: [...once.values()].sort(compareFacts),
+  };
 }
