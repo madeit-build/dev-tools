@@ -1,0 +1,6 @@
+{
+  "name": "dev-tools",
+  "description": "Made I.T. developer tools on the agent's PATH: hang, madeit-log and madeit-workspace.",
+  "author": { "name": "Made I.T." },
+  "repository": "https://github.com/madeit-build/dev-tools"
+}

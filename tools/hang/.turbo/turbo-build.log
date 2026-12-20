@@ -1,0 +1,4 @@
+
+> @made-i-t/hang-cli@0.0.1 build /home/runner/work/dev-tools/dev-tools/src/hang/src/cli
+> tsc -p tsconfig.json
+
