@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node "${0%/*}/../tools/orrery2/dist/cli/cli.js" "$@"

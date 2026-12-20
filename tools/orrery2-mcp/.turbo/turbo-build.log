@@ -1,0 +1,4 @@
+
+> @made-i-t/orrery2-mcp@0.0.1 build /home/runner/work/dev-tools/dev-tools/src/orrery2/src/mcp
+> tsc -p tsconfig.json
+
