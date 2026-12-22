@@ -10,8 +10,9 @@ statement about the fleet is a **fact with a source**. It takes the name
 `orrery` when the map is drawn from it and the first one retires.
 
 ```
-orrery2 doctor   <flake>     check the things most likely to be wrong
-orrery2 snapshot <flake>     evaluate, and keep the facts for that revision
+orrery2 flake                which flake orrery would use here, and what chose it
+orrery2 doctor   [flake]     check the things most likely to be wrong
+orrery2 snapshot [flake]     evaluate, and keep the facts for that revision
 orrery2 hosts                every host, its platform and how much it defines
 orrery2 stops <unit>         what goes down with it
 orrery2 needs <unit>         what it cannot run without
@@ -19,7 +20,11 @@ orrery2 where <thing>        the module that declares it
 orrery2 show  <thing>        every fact about it
 ```
 
-Queries take `--flake <ref>` (default `.`), `--rev <rev>`, `--fresh` to
+Every command is about one flake: the one named, then `ORRERY_FLAKE`, then the
+current directory. `orrery2 flake` says which that is, what chose it, and how
+old its newest snapshot is.
+
+Queries take `--flake <ref>`, `--rev <rev>`, `--fresh` to
 evaluate first, `--because` to print the facts an answer stands on, and
 `--json` for the same answer as data. `<flake>` is the directory that holds
 `flake.nix`, which is not always the repository root.

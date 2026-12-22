@@ -5,7 +5,8 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { run, type World } from "@made-i-t/orrery2/dist/cli/cli";
 import { describe, expect, it } from "vitest";
 import { AmbiguousRevision } from "@made-i-t/orrery2/dist/store/store";
-import { configuredFlake, createServer, readOnly } from "./server";
+import { configuredFlake } from "@made-i-t/orrery2/dist/cli/flake";
+import { createServer, readOnly } from "./server";
 
 const source = { kind: "declared", rev: "abc1234" } as const;
 const unit = (name: string) => `unit:vik/${name}.service`;
