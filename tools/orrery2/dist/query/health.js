@@ -61,7 +61,7 @@ function whyRed(v, host) {
                     ...incomplete.filter((note) => note.startsWith("incomplete: doctor: ")),
                 ]
                 : [
-                    `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>`,
+                    `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>, or --health-url <Prometheus>`,
                 ],
         };
     }

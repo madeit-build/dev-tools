@@ -3,6 +3,7 @@ export interface Choice {
     ref: string;
     by: ChosenBy;
 }
+export declare function filled(setting: string | undefined): string | null;
 export declare function configuredFlake(argument: string | undefined, env: Record<string, string | undefined>): string | null;
 export declare function chooseFlake(named: string | undefined, env: Record<string, string | undefined>): Choice;
 export declare const flakeName: (choice: Choice) => string;

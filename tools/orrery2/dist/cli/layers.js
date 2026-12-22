@@ -7,6 +7,27 @@ exports.observerLines = observerLines;
 const facts_1 = require("../facts");
 const observe_1 = require("../observe");
 const query_1 = require("../query");
+const flake_1 = require("./flake");
+const healthUrl = (reader, sources) => (0, flake_1.filled)(sources.healthUrl) ?? (0, flake_1.filled)(reader.env.ORRERY_HEALTH_URL);
+const TRY_NEXT = "Check that it is a Prometheus and this machine can reach it, or pass --health <host>=<sink file>";
+// Every host's newest run, or what to say about not having them.
+async function liveRuns(reader, address) {
+    let query;
+    try {
+        query = (0, observe_1.liveQuery)(address);
+    }
+    catch (error) {
+        return { why: `live health: ${error.message}` };
+    }
+    const said = `live health from ${query.slice(0, query.indexOf("/api/v1/query"))}`;
+    try {
+        return { said, ...(0, observe_1.readLive)(await reader.get(query)) };
+    }
+    catch (error) {
+        const why = error instanceof Error ? error.message : String(error);
+        return { why: `${said}: ${(0, facts_1.printable)(why)}. ${TRY_NEXT}` };
+    }
+}
 const notesPath = (reader, sources) => sources.notes ?? (reader.env.ORRERY_NOTES || undefined);
 exports.notesPath = notesPath;
 // Where each host's sink is: the environment, then the flags, so a flag wins.
@@ -26,22 +47,13 @@ function sinkPaths(reader, sources) {
 }
 // The files a person named, as facts. Anything unreadable is said on stderr
 // and left out; the declared answer never waits on an observer.
-async function loadLayers(reader, sources, snapshot) {
+async function loadLayers(reader, sources, snapshot, 
+// Whose live health the question is about: one host, every host, or none.
+live) {
     const declared = (0, query_1.view)(snapshot.facts);
     const facts = [];
     const layers = [];
-    for (const [host, path] of sinkPaths(reader, sources)) {
-        if (!(0, query_1.defined)(declared, (0, facts_1.hostId)(host))) {
-            reader.err(`skipped: health for ${(0, facts_1.printable)(host)}: no host by that name in this snapshot\n`);
-            continue;
-        }
-        const file = await reader.read(path);
-        if (file === null) {
-            reader.err(`skipped: health for ${host}: cannot read ${(0, facts_1.printable)(path)}\n`);
-            continue;
-        }
-        const at = file.modified.toISOString();
-        const seen = (0, observe_1.readSink)(file.text, host, at);
+    const lay = (host, at, seen) => {
         for (const problem of seen.problems)
             reader.err(`skipped: health for ${host}, ${problem}\n`);
         facts.push(...seen.facts, ...(0, observe_1.inferChecks)(declared, seen.facts, snapshot.rev));
@@ -52,6 +64,41 @@ async function loadLayers(reader, sources, snapshot) {
             complete: seen.complete,
             unread: seen.unread,
         });
+    };
+    const files = sinkPaths(reader, sources);
+    for (const [host, path] of files) {
+        if (!(0, query_1.defined)(declared, (0, facts_1.hostId)(host))) {
+            reader.err(`skipped: health for ${(0, facts_1.printable)(host)}: no host by that name in this snapshot\n`);
+            continue;
+        }
+        const file = await reader.read(path);
+        if (file === null) {
+            reader.err(`skipped: health for ${host}: cannot read ${(0, facts_1.printable)(path)}\n`);
+            continue;
+        }
+        const at = file.modified.toISOString();
+        lay(host, at, (0, observe_1.readSink)(file.text, host, at));
+    }
+    // A file somebody named is the run they asked about, so live health never
+    // stands in for one, readable or not.
+    const address = healthUrl(reader, sources);
+    const wanted = live !== "none" && !(live !== "every" && files.has(live.host));
+    if (address !== null && wanted) {
+        const answer = await liveRuns(reader, address);
+        if ("why" in answer)
+            reader.err(`skipped: ${answer.why}\n`);
+        else {
+            for (const [host, seen] of answer.runs) {
+                if (files.has(host) || !(0, query_1.defined)(declared, (0, facts_1.hostId)(host)))
+                    continue;
+                if (live === "every" || live.host === host)
+                    lay(host, seen.at, seen);
+            }
+            if (live !== "every"
+                && (0, query_1.defined)(declared, (0, facts_1.hostId)(live.host))
+                && !answer.runs.has(live.host))
+                reader.err(`skipped: live health for ${live.host}: no doctor run in the last ${observe_1.LIVE_WINDOW_WORDS}\n`);
+        }
     }
     const path = (0, exports.notesPath)(reader, sources);
     if (path !== undefined) {
@@ -75,13 +122,31 @@ function ago(at, now) {
         ? `${hours} hours ago`
         : `${Math.round(hours / 24)} days ago`;
 }
+async function liveLine(reader, address, now) {
+    const answer = await liveRuns(reader, address);
+    if ("why" in answer)
+        return `fail  ${answer.why}`;
+    const { said } = answer;
+    if (answer.runs.size === 0)
+        return `warn  ${said}: no host sent a doctor run in the last ${observe_1.LIVE_WINDOW_WORDS}. Check that net_check carries a host label there`;
+    const runs = [...answer.runs].sort(([a], [b]) => (a < b ? -1 : 1));
+    const each = runs.map(([host, seen]) => {
+        const checks = seen.facts.filter((fact) => fact.predicate === "health").length;
+        return `${(0, facts_1.printable)(host)} ${checks} ${checks === 1 ? "check" : "checks"}, seen ${ago(new Date(seen.at), now)}${seen.complete ? "" : ", in a run that did not finish"}`;
+    });
+    const whole = runs.every(([, seen]) => seen.complete && seen.unread === 0);
+    return `${whole ? "ok  " : "warn"}  ${said}: ${each.join("; ")}`;
+}
 // Whether each observer's source can be read, and how old it is. Nothing
 // configured is fine: the declared map never needs an observer.
 async function observerLines(reader, sources, now) {
     const lines = [];
     const sinks = sinkPaths(reader, sources);
-    if (sinks.size === 0)
-        lines.push("ok    health: no sink configured (--health host=file or ORRERY_HEALTH)");
+    const address = healthUrl(reader, sources);
+    if (sinks.size === 0 && address === null)
+        lines.push("ok    health: none configured (--health host=file, ORRERY_HEALTH or ORRERY_HEALTH_URL)");
+    if (address !== null)
+        lines.push(await liveLine(reader, address, now));
     for (const [host, path] of sinks) {
         const file = await reader.read(path);
         if (file === null) {

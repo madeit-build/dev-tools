@@ -1,20 +1,20 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.noFlake = exports.CHOSEN_BY = exports.flakeName = void 0;
+exports.filled = filled;
 exports.configuredFlake = configuredFlake;
 exports.chooseFlake = chooseFlake;
 exports.noSnapshot = noSnapshot;
 const node_path_1 = require("node:path");
 const facts_1 = require("../facts");
 // A setting nobody filled reaches a program as nothing, as blanks, or as the
-// placeholder itself, depending on who started it. All three are no flake.
+// placeholder itself, depending on who started it. All three are no setting.
+function filled(setting) {
+    const value = setting?.trim() ?? "";
+    return value === "" || value.startsWith("${") ? null : value;
+}
 function configuredFlake(argument, env) {
-    for (const candidate of [argument, env.ORRERY_FLAKE]) {
-        const flake = candidate?.trim() ?? "";
-        if (flake !== "" && !flake.startsWith("${"))
-            return flake;
-    }
-    return null;
+    return filled(argument) ?? filled(env.ORRERY_FLAKE);
 }
 // The setting comes before the directory, so an answer does not change with
 // where the asker happens to stand.

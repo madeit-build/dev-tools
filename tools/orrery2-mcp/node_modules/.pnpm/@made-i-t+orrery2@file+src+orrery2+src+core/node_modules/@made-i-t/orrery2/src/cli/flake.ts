@@ -8,16 +8,17 @@ export interface Choice {
 }
 
 // A setting nobody filled reaches a program as nothing, as blanks, or as the
-// placeholder itself, depending on who started it. All three are no flake.
+// placeholder itself, depending on who started it. All three are no setting.
+export function filled(setting: string | undefined): string | null {
+  const value = setting?.trim() ?? "";
+  return value === "" || value.startsWith("${") ? null : value;
+}
+
 export function configuredFlake(
   argument: string | undefined,
   env: Record<string, string | undefined>,
 ): string | null {
-  for (const candidate of [argument, env.ORRERY_FLAKE]) {
-    const flake = candidate?.trim() ?? "";
-    if (flake !== "" && !flake.startsWith("${")) return flake;
-  }
-  return null;
+  return filled(argument) ?? filled(env.ORRERY_FLAKE);
 }
 
 // The setting comes before the directory, so an answer does not change with

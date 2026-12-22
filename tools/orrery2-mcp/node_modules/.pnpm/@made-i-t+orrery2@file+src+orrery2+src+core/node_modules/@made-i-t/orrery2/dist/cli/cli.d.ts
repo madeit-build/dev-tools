@@ -13,6 +13,7 @@ export interface Args {
     against: string | undefined;
     out: string | undefined;
     health: string[];
+    healthUrl: string | undefined;
     notes: string | undefined;
     text: string;
     json: boolean;
@@ -35,9 +36,11 @@ export interface World {
         modified: Date;
     } | null>;
     append(path: string, text: string): Promise<void>;
+    get(url: string): Promise<string>;
     user(): string;
 }
 export declare function run(world: World): Promise<number>;
+export declare function connectionFault(error: unknown): string;
 export declare const SYSTEM: Omit<World, "argv">;
 export {};
 //# sourceMappingURL=cli.d.ts.map

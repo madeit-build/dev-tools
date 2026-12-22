@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.SYSTEM = void 0;
 exports.parseArgs = parseArgs;
 exports.run = run;
+exports.connectionFault = connectionFault;
 const promises_1 = require("node:fs/promises");
 const node_os_1 = require("node:os");
 const node_path_1 = require("node:path");
@@ -23,7 +24,7 @@ const USAGE = `usage: orrery2 snapshot [flake]
        orrery2 doctor [flake]
        orrery2 flake [--flake <ref>] [--json]
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
-       orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
+       orrery2 why-red|dark <host> [--health-url <Prometheus>] [--health <host>=<sink file>]... [--notes <file>]
        orrery2 note <thing> <words...> --notes <file>
        orrery2 diff <rev> [--rev <rev>] [--host <host>] [--flake <ref>]
        orrery2 hosts [--flake <ref>] [--rev <rev>]
@@ -42,7 +43,8 @@ const USAGE = `usage: orrery2 snapshot [flake]
 
   --health lays a doctor run over the snapshot (a file 'box-doctor --sink' wrote),
   and --notes a notes file. ORRERY_HEALTH (host=file,host=file) and ORRERY_NOTES
-  do the same. orrery runs nothing on a host and writes nowhere you did not name.
+  do the same. --health-url, or ORRERY_HEALTH_URL, asks a Prometheus for each
+  host's newest run instead; a file named for a host wins. orrery runs nothing on a host and writes nowhere you did not name.
 
   The flake is the one named, then ORRERY_FLAKE, then the current directory.
 
@@ -60,6 +62,7 @@ function parseArgs(argv) {
         against: undefined,
         out: undefined,
         health: [],
+        healthUrl: undefined,
         notes: undefined,
         text: "",
         json: false,
@@ -76,7 +79,7 @@ function parseArgs(argv) {
         const equals = word.indexOf("=");
         if (equals > 0) {
             const flag = word.slice(0, equals);
-            return VALUED.includes(flag.slice(2))
+            return [...VALUED, "health", "health-url"].includes(flag.slice(2))
                 ? `unknown flag ${flag}; give its value as the next word`
                 : `unknown flag ${flag}`;
         }
@@ -88,6 +91,12 @@ function parseArgs(argv) {
             if (value === undefined)
                 return `${word} needs a value`;
             args.health.push(value);
+        }
+        else if (name === "health-url") {
+            const value = argv[++at];
+            if (value === undefined)
+                return `${word} needs a value`;
+            args.healthUrl = value;
         }
         else if (VALUED.includes(name)) {
             const value = argv[++at];
@@ -319,6 +328,15 @@ async function run(world) {
 // Nobody named a flake, and there is none here to fall back to.
 const nowhere = async (world, choice) => choice.by === "directory"
     && (await world.read((0, node_path_1.resolve)(choice.ref, "flake.nix"))) === null;
+// Only a question health can answer waits on a network: what is declared is
+// answered from the snapshot alone.
+function liveFor(args) {
+    if (args.command === "why-red" || args.command === "dark")
+        return { host: args.subject.replace(/^host:/, "") };
+    return args.command === "show" || args.command === "export"
+        ? "every"
+        : "none";
+}
 async function answerFlake(world, choice, json) {
     const snapshot = await world.load(choice.ref);
     if (snapshot === null && (await nowhere(world, choice))) {
@@ -353,7 +371,7 @@ async function answer(world) {
             world.out(`${line}\n`);
         });
         // Last, because the declared map never depends on an observer.
-        const lines = await (0, layers_1.observerLines)(world, { health: [], notes: undefined }, world.now());
+        const lines = await (0, layers_1.observerLines)(world, { health: [], healthUrl: undefined, notes: undefined }, world.now());
         for (const line of lines)
             world.out(`${line}\n`);
         return lines.some((line) => line.startsWith("fail")) ? 1 : code;
@@ -466,7 +484,7 @@ async function answer(world) {
         world.out(`snapshots: ${shortRev(from)} taken ${since(from.at, world.now())} ago, ${shortRev(snapshot)} taken ${since(snapshot.at, world.now())} ago\n`);
         return 0;
     }
-    const layered = await (0, layers_1.loadLayers)(world, args, snapshot);
+    const layered = await (0, layers_1.loadLayers)(world, args, snapshot, liveFor(args));
     const facts = [...snapshot.facts, ...layered.facts];
     const footer = (host) => {
         world.out(`snapshot ${shortRev(snapshot)}${snapshot.dirty ? " of an uncommitted tree" : ""}, ${age(snapshot, world.now())}\n`);
@@ -565,6 +583,39 @@ async function answer(world) {
     footer((0, facts_1.parseId)(subject).host ?? (0, facts_1.parseId)(subject).name);
     return 0;
 }
+const GET_SECONDS = 5;
+// The code says what went wrong in a word. The message under it can be a
+// TLS library's internals.
+function connectionFault(error) {
+    if (error instanceof Error && error.name === "TimeoutError")
+        return `no answer in ${GET_SECONDS} seconds`;
+    const cause = error
+        .cause;
+    if (cause?.message === "unexpected redirect")
+        return "it redirects elsewhere, and orrery asks only the address given";
+    return cause?.code === undefined
+        ? "could not connect"
+        : `could not connect (${cause.code})`;
+}
+// One address, asked once. A redirect is refused, so what was configured is
+// the only place this ever talks to.
+async function getText(url) {
+    let response;
+    let body;
+    try {
+        response = await fetch(url, {
+            redirect: "error",
+            signal: AbortSignal.timeout(GET_SECONDS * 1000),
+        });
+        body = await response.text();
+    }
+    catch (error) {
+        throw new Error(connectionFault(error));
+    }
+    if (!response.ok)
+        throw new Error(`HTTP ${response.status}`);
+    return body;
+}
 exports.SYSTEM = {
     out: (text) => {
         process.stdout.write(text);
@@ -596,6 +647,7 @@ exports.SYSTEM = {
         }
     },
     append: (path, text) => (0, promises_1.appendFile)(path, text),
+    get: getText,
     user: () => (0, node_os_1.userInfo)().username,
 };
 if (require.main === module) {

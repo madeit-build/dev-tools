@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.NO_CHECKS = void 0;
+exports.NO_CHECKS = exports.clean = void 0;
+exports.runFacts = runFacts;
 exports.readSink = readSink;
 const facts_1 = require("../facts");
 // The sink belongs to the doctor: three tab separated fields a row, and this
@@ -8,41 +9,33 @@ const facts_1 = require("../facts");
 const COMPLETE = "__complete__\t__complete__\tok";
 const STATUSES = new Set(["ok", "warn", "fail"]);
 const clean = (text) => (0, facts_1.cleanText)(text).trim();
+exports.clean = clean;
 // A doctor run as facts. A health fact is about a check, because that is
 // what the doctor knows; which unit the check is about is another rule's
 // guess, kept apart so it can be drawn as one.
 exports.NO_CHECKS = "the run holds no checks";
-function readSink(text, host, at) {
+// A run's rows as facts, whatever carried them here.
+function runFacts(rows, complete, host, at) {
     const source = { kind: "observed", by: "doctor", at: (0, facts_1.isoTime)(at) };
     const problems = [];
     const statusOf = new Map();
-    let complete = false;
     let unread = 0;
-    // A file that passed through Windows ends its lines with a carriage return.
-    text.split(/\r?\n/).forEach((line, index) => {
-        if (line === "")
-            return;
-        if (line === COMPLETE) {
-            complete = true;
-            return;
-        }
-        const fields = line.split("\t");
-        const [section, label, status] = fields.map(clean);
-        if (fields.length !== 3 || !section || !label) {
-            problems.push(`line ${index + 1}: not three tab separated fields`);
+    for (const row of rows) {
+        const refused = "refused" in row
+            ? row.refused
+            : STATUSES.has(row.status)
+                ? null
+                : "status is not ok, warn or fail";
+        if (refused !== null || "refused" in row) {
+            problems.push(`${row.where}: ${refused}`);
             unread += 1;
-            return;
+            continue;
         }
-        if (!STATUSES.has(status)) {
-            problems.push(`line ${index + 1}: status is not ok, warn or fail`);
-            unread += 1;
-            return;
-        }
-        const check = (0, facts_1.checkId)(host, section, label);
+        const check = (0, facts_1.checkId)(host, row.section, row.label);
         if (statusOf.has(check))
-            problems.push(`line ${index + 1}: ${section}/${label} is reported twice; the later row is kept`);
-        statusOf.set(check, status);
-    });
+            problems.push(`${row.where}: ${row.section}/${row.label} is reported twice; the later row is kept`);
+        statusOf.set(check, row.status);
+    }
     const facts = [...statusOf].flatMap(([check, status]) => [
         { subject: check, predicate: "is", object: "check", source },
         { subject: check, predicate: "on", object: (0, facts_1.hostId)(host), source },
@@ -64,5 +57,20 @@ function readSink(text, host, at) {
     if (complete && unread === 0 && statusOf.size === 0)
         caveat(exports.NO_CHECKS);
     return { facts, problems, complete, unread };
+}
+function readSink(text, host, at) {
+    // A file that passed through Windows ends its lines with a carriage return.
+    const lines = text.split(/\r?\n/);
+    const rows = lines.flatMap((line, index) => {
+        if (line === "" || line === COMPLETE)
+            return [];
+        const where = `line ${index + 1}`;
+        const fields = line.split("\t");
+        const [section, label, status = ""] = fields.map(exports.clean);
+        return fields.length !== 3 || !section || !label
+            ? [{ where, refused: "not three tab separated fields" }]
+            : [{ where, section, label, status }];
+    });
+    return runFacts(rows, lines.includes(COMPLETE), host, at);
 }
 //# sourceMappingURL=doctor.js.map

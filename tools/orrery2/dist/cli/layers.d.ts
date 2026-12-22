@@ -12,6 +12,7 @@ export type Layer = {
 };
 export interface Sources {
     health: string[];
+    healthUrl: string | undefined;
     notes: string | undefined;
 }
 export interface Reader {
@@ -21,10 +22,13 @@ export interface Reader {
         text: string;
         modified: Date;
     } | null>;
+    get(url: string): Promise<string>;
 }
 export declare const notesPath: (reader: Reader, sources: Sources) => string | undefined;
 export declare function sinkPaths(reader: Reader, sources: Sources): Map<string, string>;
-export declare function loadLayers(reader: Reader, sources: Sources, snapshot: Snapshot): Promise<{
+export declare function loadLayers(reader: Reader, sources: Sources, snapshot: Snapshot, live: {
+    host: string;
+} | "every" | "none"): Promise<{
     facts: Fact[];
     layers: Layer[];
 }>;

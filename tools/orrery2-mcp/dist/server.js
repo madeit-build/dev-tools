@@ -76,7 +76,7 @@ exports.TOOLS = [
     {
         name: "why_red",
         title: "Why a host's checks are failing",
-        description: "A host's failing doctor checks, grouped under the nearest unit they all need. Needs a doctor run given to the server when it started.",
+        description: "A host's failing doctor checks, grouped under the nearest unit they all need. Needs a doctor run: a file, or the Prometheus that holds the fleet's runs, named when the server started.",
         input: host,
         argv: (input) => ["why-red", String(input.host)],
     },

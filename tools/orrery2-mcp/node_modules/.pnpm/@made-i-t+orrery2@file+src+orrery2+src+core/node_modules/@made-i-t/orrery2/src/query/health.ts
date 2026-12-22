@@ -100,7 +100,7 @@ export function whyRed(v: View, host: string): Answer<RedGroup> {
             ),
           ]
         : [
-            `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>`,
+            `no doctor run for ${host} is loaded; pass --health ${host}=<sink file>, or --health-url <Prometheus>`,
           ],
     };
   }
