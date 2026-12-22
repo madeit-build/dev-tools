@@ -15,7 +15,8 @@ export interface Memory {
 }
 
 export type Opened =
-  { did: "opened"; side: Side; block: string } | { did: "kept"; block: string };
+  | { did: "opened"; side: Side; block: string }
+  | { did: "kept"; block: string; here: boolean };
 
 export function placement(
   blocks: readonly string[],
@@ -39,12 +40,15 @@ export async function openDeploy(
 ): Promise<Opened> {
   const key = `deploy ${target}`;
   const { [key]: old, ...others } = memory.read();
+  const me = await rex.whereAmI();
   if (old !== undefined) {
     const state = await rex.state(old);
-    if (state === "running") return { did: "kept", block: old };
+    if (state === "running") {
+      const here = (await rex.blocks(me.window)).includes(old);
+      return { did: "kept", block: old, here };
+    }
     if (state === "ended") await rex.close(old);
   }
-  const me = await rex.whereAmI();
   const side = placement(
     await rex.blocks(me.window),
     me.block,

@@ -69,7 +69,7 @@ test("a pane still watching that host is left alone", async () => {
   const { rex, opened, closed } = fakeRex([ME, "block:old"], ["block:old"]);
   expect(
     await openDeploy("vik", rex, memory({ "deploy vik": "block:old" })),
-  ).toEqual({ did: "kept", block: "block:old" });
+  ).toEqual({ did: "kept", block: "block:old", here: true });
   expect([opened, closed]).toEqual([[], []]);
 });
 
@@ -102,4 +102,12 @@ test("a pane somebody closed is forgotten, and another host's pane is never touc
     "deploy box": "block:box",
     "deploy vik": "block:new",
   });
+});
+
+test("a pane that is watching in another tab is left alone, and said to be elsewhere", async () => {
+  const { rex, opened } = fakeRex([ME], ["block:far"]);
+  expect(
+    await openDeploy("vik", rex, memory({ "deploy vik": "block:far" })),
+  ).toEqual({ did: "kept", block: "block:far", here: false });
+  expect(opened).toEqual([]);
 });

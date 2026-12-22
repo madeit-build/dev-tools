@@ -7,29 +7,37 @@ export interface Finished {
   readonly stderr: string;
 }
 
+/** Never rejects: status -1 is a command that was stopped or never ran, with why in stderr. */
 export function run(
   command: string,
   args: readonly string[],
+  timeoutMs = 30_000,
 ): Promise<Finished> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     execFile(
       command,
       args,
-      { timeout: 30_000, maxBuffer: 16 * 1024 * 1024 },
+      { timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 },
       (error, stdout, stderr) => {
         if (error === null) return resolve({ status: 0, stdout, stderr });
         if (typeof error.code === "number")
           return resolve({ status: error.code, stdout, stderr });
-        reject(
-          new Error(
-            error.killed
-              ? `${command} did not answer in 30 s`
-              : `${command} could not be run: ${error.message}`,
-          ),
-        );
+        const ended = error.killed === true || error.signal != null;
+        resolve({
+          status: -1,
+          stdout,
+          stderr: ended
+            ? `${command} did not finish, stopped by ${error.signal ?? "us"}`
+            : `${command} could not be run: ${error.message}`,
+        });
       },
     );
   });
+}
+
+/** Outlives this process, which is the point. */
+export function leaveRunning(command: string, args: readonly string[]): void {
+  spawn(command, args, { detached: true, stdio: "ignore" }).unref();
 }
 
 export async function* lines(

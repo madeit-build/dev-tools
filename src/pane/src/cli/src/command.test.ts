@@ -46,3 +46,10 @@ test("anything else is the usage, with why", () => {
   ])
     expect(readCommand(args).do).toBe("usage");
 });
+
+test("a host we do not deploy is refused with the ones we do, not waited for forever", () => {
+  expect(readCommand(["deploy", "vikk"])).toEqual({
+    do: "usage",
+    why: "vikk is not a host we deploy. Those are: box, cerberus, vik",
+  });
+});

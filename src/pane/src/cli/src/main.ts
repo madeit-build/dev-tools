@@ -9,14 +9,14 @@ import { type Check, runDoctor } from "./doctor.js";
 import { type Look, followDeploys } from "./follow.js";
 import { fileMemory } from "./memory.js";
 import { openDeploy, placement } from "./open.js";
-import { lines, run } from "./processes.js";
+import { leaveRunning, lines, run } from "./processes.js";
 import { journalCommand, lookCommand, parseLook } from "./remote.js";
-import { closePane, rexCommand } from "./rex.js";
+import { closeLaterArguments, rexCommand } from "./rex.js";
 
 // Every host's deploy runs on this one, as fleet-deploy@<host>.
 const DEPLOYS_RUN_ON = "vik";
 const PATIENCE_MS = 5 * 60_000;
-const READING_PAUSE_MS = 10_000;
+const READING_PAUSE_S = 10;
 // BatchMode: a pane nobody is typing in must fail and say so, not sit at a password prompt.
 const SSH = [
   "-o",
@@ -77,7 +77,7 @@ async function open(target: string): Promise<number> {
   });
   say(
     opened.did === "kept"
-      ? `pane: the ${target} deploy pane is already open and watching`
+      ? `pane: the ${target} deploy pane is already open and watching, ${opened.here ? "in this tab" : `in another tab, labeled "deploy ${target}"`}`
       : `pane: opened the ${target} deploy pane, ${opened.side === "right" ? "to the right" : "above"}`,
   );
   return 0;
@@ -104,9 +104,10 @@ async function watch(target: string, thenClose: boolean): Promise<number> {
   if (outcome === "lost") return 1;
   const own = process.env.REX_BLOCK;
   if (thenClose && own !== undefined) {
-    say(`pane: closing in ${READING_PAUSE_MS / 1000} s`);
-    await sleep(READING_PAUSE_MS);
-    await closePane(own);
+    say(`pane: closing in ${READING_PAUSE_S} s`);
+    // Not a wait in here: while this process lives the pane counts as watching, and a deploy asked
+    // for in these seconds would be told so and then lose its pane.
+    leaveRunning("sh", closeLaterArguments(own, READING_PAUSE_S));
   }
   return 0;
 }

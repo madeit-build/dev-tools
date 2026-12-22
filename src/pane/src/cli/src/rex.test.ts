@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { paneState, watchArguments } from "./rex.js";
+import { closeLaterArguments, paneState, watchArguments } from "./rex.js";
 
 test("a wait that gave up is a running pane, one that answered is an ended pane", () => {
   expect(
@@ -66,5 +66,15 @@ test("the pane opens beside the caller's own, without the cursor, and stays when
     "deploy",
     "vik",
     "--then-close",
+  ]);
+});
+
+test("closing later is a job of its own, and the pane's id is an argument and never shell text", () => {
+  expect(closeLaterArguments("block:a", 10)).toEqual([
+    "-c",
+    'sleep "$1"; exec rex block close "$2"',
+    "close-later",
+    "10",
+    "block:a",
   ]);
 });

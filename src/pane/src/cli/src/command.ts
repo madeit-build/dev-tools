@@ -5,8 +5,9 @@ export type Command =
   | { do: "help" }
   | { do: "usage"; why: string };
 
-// This name reaches a remote shell and a unit name, so it is held to what our hosts are called.
-const HOST = /^[a-z][a-z0-9-]*$/;
+// fleet-deploy's own list. systemd would wait forever on a name that is not in it. The name also
+// reaches a remote shell, so nothing outside this list may.
+const HOSTS = ["box", "cerberus", "vik"];
 
 export const USAGE = `pane: a Rex pane that follows a long job, beside the pane you are in
 
@@ -39,10 +40,10 @@ function withHost(
   const [host, ...extra] = args;
   if (host === undefined) return { do: "usage", why: "which host?" };
   if (extra.length > 0) return { do: "usage", why: "one host at a time" };
-  if (!HOST.test(host))
+  if (!HOSTS.includes(host))
     return {
       do: "usage",
-      why: "that is not a host name: lowercase letters, digits and hyphens",
+      why: `${host} is not a host we deploy. Those are: ${HOSTS.join(", ")}`,
     };
   return build(host);
 }

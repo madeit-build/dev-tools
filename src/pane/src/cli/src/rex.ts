@@ -60,7 +60,17 @@ async function rexJson(
   return JSON.parse(stdout) as Record<string, unknown>;
 }
 
-export async function closePane(block: string): Promise<void> {
+export function closeLaterArguments(block: string, seconds: number): string[] {
+  return [
+    "-c",
+    'sleep "$1"; exec rex block close "$2"',
+    "close-later",
+    String(seconds),
+    block,
+  ];
+}
+
+async function closePane(block: string): Promise<void> {
   const { status, stderr } = await run("rex", ["block", "close", block]);
   if (status !== 0)
     throw new Error(`Rex did not close our pane: ${stderr.trim()}`);

@@ -24,6 +24,8 @@ export interface World {
 }
 
 const RETRY_MS = 3_000;
+// A connection that ends sooner than this without a line of log is a refusal, not contact.
+const HELD_MS = 5_000;
 
 export async function followDeploys(
   watched: Watched,
@@ -37,12 +39,13 @@ export async function followDeploys(
     world.now() - lastContact >= limits.patienceMs;
   const lost = (): Outcome => {
     say(
-      `pane: could not reach ${from}. That says nothing about the deploy itself. Try: pane doctor`,
+      `pane: gave up on reaching ${from}. That says nothing about the deploy itself. Try: pane doctor`,
     );
     return "lost";
   };
 
   let look = await world.look();
+  if (look === undefined) say(`pane: no answer from ${from} yet, still trying`);
   while (look === undefined) {
     if (outOfPatience()) return lost();
     await world.sleep(RETRY_MS);
@@ -76,6 +79,7 @@ export async function followDeploys(
   };
 
   for (;;) {
+    const began = world.now();
     let connected = false;
     for await (const line of world.stream(where)) {
       connected = true;
@@ -83,11 +87,12 @@ export async function followDeploys(
       dropped = false;
       const entry = parseEntry(line);
       if (entry === undefined) continue;
+      lastContact = world.now();
       where = { after: entry.cursor };
       const outcome = show(entry);
       if (outcome !== undefined) return outcome;
     }
-    if (connected) lastContact = world.now();
+    if (connected && world.now() - began >= HELD_MS) lastContact = world.now();
     if (outOfPatience()) return lost();
     if (!dropped) say(`pane: lost the connection to ${from}, trying again`);
     dropped = true;

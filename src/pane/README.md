@@ -21,8 +21,12 @@ a deploy worked is `fleet-deploy`'s to say, by its own exit status.
   running it says so and waits for the next one.
 - **How it ends.** After a deploy that worked it closes, following a short pause.
   After one that failed it stays, and shows the next try in the same place.
-- **Asking twice.** A pane that is still watching is left alone. One whose
-  watching ended is replaced.
+- **Asking twice.** A pane that is still watching is left alone, and `pane` says
+  which tab it is in. One whose watching ended is replaced, also during the
+  pause before it closes.
+- **Which hosts.** The ones `fleet-deploy` knows. Any other name is refused,
+  because systemd would accept it and wait forever. A new host is added to the
+  list in `src/cli/src/command.ts`.
 - **A dropped connection.** It carries on from the last line it showed. After
   five minutes without an answer it stops and says that it lost the host, which
   is not the same as a failed deploy.

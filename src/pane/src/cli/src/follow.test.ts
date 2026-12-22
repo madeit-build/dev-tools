@@ -49,6 +49,7 @@ async function follow(options: {
   looks: (Look | undefined)[];
   connections: Connection[];
   patienceMs?: number;
+  thenAlways?: Connection;
 }) {
   const said: string[] = [];
   const asked: Stream[] = [];
@@ -62,7 +63,7 @@ async function follow(options: {
         ),
       async *stream(where) {
         asked.push(where);
-        const next = options.connections.shift();
+        const next = options.connections.shift() ?? options.thenAlways;
         if (next === undefined || next === "drop") return;
         yield HELLO;
         if ("quietMs" in next) {
@@ -228,4 +229,25 @@ test("another run's lines are not shown inside this one", async () => {
   });
   expect(said.some((line) => line.includes("FAILED"))).toBe(false);
   expect(said).toContain("still mine");
+});
+
+test("a host that does not answer at first is said to be tried, once, so the pane is not blank", async () => {
+  const { said, outcome } = await follow({
+    looks: [undefined, undefined, running],
+    connections: [[ended("a", "done", "c1")]],
+  });
+  expect(said[0]).toBe("pane: no answer from vik yet, still trying");
+  expect(said.filter((line) => line.includes("still trying")).length).toBe(1);
+  expect(said[1]).toContain("running now");
+  expect(outcome).toBe("worked");
+});
+
+test("a host that greets and hangs up every time runs out of patience too", async () => {
+  const { outcome } = await follow({
+    looks: [idle],
+    connections: [],
+    thenAlways: [],
+    patienceMs: 10_000,
+  });
+  expect(outcome).toBe("lost");
 });
