@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { SYSTEM } from "@made-i-t/orrery2/dist/cli/cli";
-import { configuredFlake, createServer } from "./server";
+import { configuredFlake } from "@made-i-t/orrery2/dist/cli/flake";
+import { createServer } from "./server";
 
 // stdout is the protocol's wire, so every log line goes to stderr.
 const log = (event: string, fields: Record<string, unknown>): void => {

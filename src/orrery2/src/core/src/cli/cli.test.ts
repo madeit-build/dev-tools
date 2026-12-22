@@ -91,7 +91,7 @@ describe("parseArgs", () => {
     expect(parseArgs(["--because", "show", "night"])).toMatchObject({
       command: "show",
       subject: "night",
-      flake: ".",
+      flake: undefined,
       because: true,
     });
   });
