@@ -64,6 +64,17 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
 		--json number --jq '.[0].number' 2>/dev/null) || continue
 	[ -n "$merged_pr" ] || continue
 
+	# An agent is not shown the override, since it reads as an invitation.
+	# MADEIT_AGENT is a hint: it picks the words here and allows nothing.
+	if [ -n "${MADEIT_AGENT:-}" ]; then
+		if_deliberate="  If this push is deliberate, leave it to the owner. The same push from
+  their own terminal says how to go ahead."
+	else
+		if_deliberate="  To push anyway:
+
+      ALLOW_MERGED_PR_PUSH=1 git push"
+	fi
+
 	cat >&2 <<EOF
 
   Refusing to push: PR #${merged_pr} for '${branch}' is already MERGED.
@@ -77,9 +88,7 @@ while read -r _local_ref local_sha remote_ref _remote_sha; do
       git switch -c <new-branch> origin/main
       git cherry-pick <commit>...
 
-  To push anyway:
-
-      ALLOW_MERGED_PR_PUSH=1 git push
+${if_deliberate}
 
 EOF
 	exit 1

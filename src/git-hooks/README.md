@@ -74,6 +74,11 @@ ALLOW_MERGED_PR_PUSH=1 git push
 The error message names the variable, so the escape hatch is discoverable at the
 moment it is needed.
 
+An agent gets a different ending. When `MADEIT_AGENT` is set, which the
+agent-utilities plugin does, the message leaves the variable out and says to
+leave a deliberate push to the owner. Only the words change: the override works
+the same for both.
+
 ### It fails open
 
 A global hook that breaks unrelated repos gets uninstalled, so this one is built
