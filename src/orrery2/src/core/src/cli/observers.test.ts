@@ -9,12 +9,13 @@ const reader = (
 ) => ({
   env,
   err: () => {},
+  get: async () => "",
   read: async (path: string) =>
     path in files
       ? { text: files[path]!, modified: new Date("2026-12-20T01:00:00.000Z") }
       : null,
 });
-const none = { health: [], notes: undefined };
+const none = { health: [], healthUrl: undefined, notes: undefined };
 
 describe("doctor, on observers", () => {
   it("says each sink's age, whether its run finished, and what to do about one it cannot read", async () => {
@@ -37,7 +38,7 @@ describe("doctor, on observers", () => {
 
   it("says plainly when nothing is configured, which is fine", async () => {
     expect(await observerLines(reader({}, {}), none, NOW)).toEqual([
-      "ok    health: no sink configured (--health host=file or ORRERY_HEALTH)",
+      "ok    health: none configured (--health host=file, ORRERY_HEALTH or ORRERY_HEALTH_URL)",
       "ok    notes: no file configured (--notes or ORRERY_NOTES)",
     ]);
     expect(

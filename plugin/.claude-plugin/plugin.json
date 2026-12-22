@@ -8,6 +8,11 @@
       "type": "directory",
       "title": "Fleet flake",
       "description": "The checkout of the fleet's Nix flake that orrery answers about on this machine. Leave it empty on a machine that has none."
+    },
+    "orrery_health_url": {
+      "type": "string",
+      "title": "Fleet Prometheus",
+      "description": "The address of the Prometheus that holds the fleet's doctor runs, for orrery's why_red and dark. No user, password or query in it. Leave it empty to answer without live health."
     }
   }
 }
