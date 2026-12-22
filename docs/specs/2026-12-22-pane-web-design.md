@@ -252,11 +252,12 @@ Round trips to reality:
   start is not served.
 - By eye, in Rex: smoothness. No test can say that.
 
-## Questions for Matt
+## Decided
 
-1. **Logins.** This draft gives a fresh browser each time and keeps no profile.
-   Delamain and Brendan both recommend it, for the reason in Security. The price is
-   signing in to Grafana again each time, or using Ctrl+O. Agreed?
-2. **Order.** `pane ask` now comes before `pane app`. Agreed?
+By Matt, 2026-12-22:
+
+1. **Logins.** A fresh browser each time, and no kept profile, for the reason in
+   Security. The price is signing in to Grafana again each time, or using Ctrl+O.
+2. **Order.** `pane web`, then `pane ask`, then `pane app`.
 
 Reviewed by Delamain on 2026-12-22, whose findings are in the text.
