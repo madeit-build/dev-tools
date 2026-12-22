@@ -62,12 +62,12 @@ after 180 ms of quiet. A blinking caret is two frames a second and stays sharp.
 
 **Keys.** The page gets every key but these:
 
-| Key    | Does                                                        |
-| ------ | ----------------------------------------------------------- |
-| Ctrl+Q | quits                                                       |
-| Ctrl+R | reloads                                                     |
-| Ctrl+O | opens the page in the person's own browser, with `rex open` |
-| Ctrl+C | copies the page's selection                                 |
+| Key    | Does                                                                       |
+| ------ | -------------------------------------------------------------------------- |
+| Ctrl+Q | quits                                                                      |
+| Ctrl+R | reloads                                                                    |
+| Ctrl+O | opens the page in the person's own browser, with `rex open`                |
+| Ctrl+C | copies the page's selection. With nothing selected, says that Ctrl+Q quits |
 
 A link that wants a new tab opens in the same pane. Downloads are refused, and
 the status line says so. The last row shows the address and those keys.
@@ -91,7 +91,8 @@ text we print, and they go through the same filter as deploy logs.
 another script. `--terminal` runs the project in the pane itself, for a program
 that draws its own terminal screen. We ask for that and do not guess it.
 
-The server is a child of the pane and stops with it. If it stops first, or prints
+The server is a child of the pane and stops with it, along with everything it
+started: the whole process group is stopped. If it stops first, or prints
 no address in 30 seconds, the pane shows the end of its output and what to try.
 
 This runs the project's own code as the person. The path has to be inside a
@@ -105,6 +106,8 @@ which command to run.
 address, and errors from the page's console. The agent sees what the person sees,
 including what they typed or scrolled to.
 
+It refuses while a password field has the focus, and says why.
+
 It asks the running pane over a Unix socket in `~/.local/state/pane/`, mode 0600.
 The browser opens no debugging port: we drive it through a pipe.
 
@@ -116,19 +119,37 @@ answers, the command prints one line of JSON and ends, which wakes the agent.
 The page calls `pane.answer(value)`. Any JSON up to 64 KB is an answer. The first
 one counts and the pane closes.
 
-| How it ended         | Prints                              | Exit |
-| -------------------- | ----------------------------------- | ---- |
-| answered             | `{"status":"answered","value":...}` | 0    |
-| the person closed it | `{"status":"closed"}`               | 3    |
-| `--timeout` ran out  | `{"status":"timed-out"}`            | 4    |
+| How it ended         | Prints                                             | Exit |
+| -------------------- | -------------------------------------------------- | ---- |
+| answered             | `{"status":"answered","value":...,"proof":"none"}` | 0    |
+| the person closed it | `{"status":"closed"}`                              | 3    |
+| `--timeout` ran out  | `{"status":"timed-out"}`                           | 4    |
 
 There is no time limit unless one is given.
 
-**The page is sealed.** `pane` serves the folder on loopback, on a free port,
-behind a random path. A content security policy allows the folder's own files and
-nothing else, so what the page shows cannot leave the machine. Navigation away is
-refused. `pane.answer` exists in the main frame of such a page only, and never in
-`pane web` or `pane app`.
+`"proof":"none"` is there for the program that reads the line later and has not
+read this document.
+
+**The page is sealed.** `pane` reads the folder once, at the start, and serves that
+copy on loopback, on a free port, behind a random path. The server refuses a
+request whose Host header is not its own. `pane.answer` exists in the main frame
+of such a page only, and never in `pane web` or `pane app`.
+
+A content security policy alone does not seal it. Chrome 159, asked on 2026-12-22
+to reach another address of the same Mac:
+
+| Chrome has                                                                   | What got out                                       |
+| ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| nothing                                                                      | image, fetch, beacon, prefetch, navigation, WebRTC |
+| the policy, `default-src 'self'`                                             | navigation, WebRTC                                 |
+| the policy with `webrtc 'block'`                                             | navigation, WebRTC                                 |
+| the policy, and `--host-resolver-rules="MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"` | WebRTC                                             |
+| both, and `--webrtc-ip-handling-policy=disable_non_proxied_udp`              | nothing                                            |
+
+So all three are used. The older spelling, `--force-webrtc-ip-handling-policy`, is
+accepted and does nothing. WebRTC over TCP was not tried. Chrome updates itself, so
+this table is a test in the suite and not a fact we rely on, and `pane doctor` runs
+it. A `pane ask` that finds a way out does not start.
 
 ### An answer is a choice, never an approval
 
@@ -143,9 +164,9 @@ asking where they ask today: in the session, or with a Touch ID.
 Good uses: pick one of three designs, order a list, mark the lines of a diff worth
 talking about, fill in a form.
 
-An approval pane would need proof of a person that a program cannot send, such as
-a Touch ID. That is another design, next to the permission resolver in
-box.provisioning.
+**An approval page is never opened in a pane**, whatever it looks like. An approval
+needs proof of a person that a program cannot send. That belongs to the permission
+resolver in box.provisioning, which reads no pane, chat or answer.
 
 ## Security
 
@@ -157,9 +178,14 @@ box.provisioning.
 | Page in `pane ask` | the agent that wrote it | the random path                         | the same, and answer once                   |
 | `pane look`        | the same account        | the socket's file mode                  | read the page                               |
 
+- **Signing in inside a pane shares that login with every program that can reach the
+  person's Rex socket.** It can click there as the person, so a Merge button on a
+  signed-in page is an approval by click. This holds for `pane web` and `pane app`.
+  The status line says so when a page has a password field, and Ctrl+O is the way
+  to do it in the person's own browser instead.
 - **The browser has a throwaway profile**, removed when the pane closes. It never
-  sees the person's cookies, passwords or extensions. The price is that a site
-  behind a login asks for one each time.
+  sees the person's cookies, passwords or extensions, and a login made there ends
+  with the pane.
 - **Nothing listens beyond loopback.**
 - **Text from a page is data.** What `pane look` or an answer brings back from an
   outside page may hold instructions. An agent does not follow them.
@@ -172,20 +198,22 @@ While frames are drawn, one record every 10 seconds with frames a second, slowes
 frame and data sent. Never a page's text, an answer's value, or an address's query
 string, which can carry a token.
 
-`pane doctor` gains, likeliest first: this is a Rex pane, a Chrome is installed,
-Rex answers yes to pictures and to pixel mouse reports, the browser starts, and no
-profile is left behind by a pane that died.
+`pane doctor` gains, likeliest first: this is a Rex pane, Rex answers yes
+to pictures and to pixel mouse reports, a Chrome starts and draws one frame, a
+sealed page stays sealed, and no profile is left behind by a pane that died.
+Starting it matters: Chrome updates itself while our library is pinned.
 
 ## What we use and what we write
 
-- **Playwright** (`playwright-core`) starts and drives the installed Chrome. The
-  test spoke Chrome's protocol by hand, which was right for a test: it installed
-  nothing. The real one should not own that protocol. `puppeteer-core` is the
-  runner-up. `playwright-core` 1.66.1 is 13 MB unpacked with no dependencies of
-  its own, and the plugin has to carry it.
+- **Playwright** (`playwright-core`) starts the installed Chrome, owns the pipe and
+  the profile, and cleans up after a crash. Those are the parts that go wrong.
+  Version 1.66.1 is 13 MB unpacked with no dependencies of its own, and the plugin
+  has to carry it. `puppeteer-core` is the runner-up.
+- **One part we still speak ourselves:** the stream of pictures, through
+  Playwright's raw protocol session. The ADR names those calls.
 - **We write** when to draw soft or sharp, where a pane opens, and the rules for
   answers.
-- **Owed before phase 1: an ADR** on the terminal side, which is one drawing
+- **Owed before phase 1: an ADR** on that stream and on the terminal side, which is one drawing
   command and the reading of mouse reports and keys. Those are published formats,
   so the default is a library. `@opentui/core` and `terminal-kit` are the ones to
   try, against pixel mouse reports first.
@@ -197,19 +225,19 @@ TypeScript, because it owns deadlines and the rest of `pane` is.
 Each phase ships with its security and its log records.
 
 1. **`pane web` and `pane look`.**
-2. **`pane app`.**
-3. **`pane ask`.**
+2. **`pane ask`.** Smaller than `pane app`, and no outside code runs.
+3. **`pane app`.**
 4. **An experiment: vik's Rex.** The pane would outlive the laptop's sleep. Vik
    needs a browser from Nix, and pictures over that connection are untested.
 
 Round trips to reality:
 
 1. `playwright-core` drives the same Chrome at the same frame rate, and the plugin
-   can carry it.
+   can carry it, on the Node that `pane` runs on.
 2. A library reads pixel mouse reports in Rex, or the ADR says why we do.
 3. Matt uses `pane web` on a real page of ours. **Needs Matt.**
-4. `pane app` starts three of our projects as they are.
-5. Matt answers a real question through `pane ask`. **Needs Matt.**
+4. Matt answers a real question through `pane ask`. **Needs Matt.**
+5. `pane app` starts three of our projects as they are.
 6. Pictures from vik's Rex. **Needs Matt**, to look.
 
 ## Testing
@@ -219,13 +247,16 @@ Round trips to reality:
 - With the real Chrome and a pretend terminal: a click lands, typing arrives, the
   picture has the pane's size, and the profile is gone afterward, also after a
   crash.
-- `pane ask`: a page cannot fetch from outside, navigate away, answer twice, or
-  answer from a frame.
+- `pane ask`: each row of the table above, seen getting out first and then not. A
+  page cannot answer twice or answer from a frame, and a file changed after the
+  start is not served.
 - By eye, in Rex: smoothness. No test can say that.
 
 ## Questions for Matt
 
-1. **Logins.** Is a fresh browser each time fine to begin with? A kept profile
-   would let Grafana stay signed in, and an agent could then look at anything that
-   profile can open. This draft says fresh.
-2. **Which comes first after `pane web`:** `pane app`, as here, or `pane ask`?
+1. **Logins.** This draft gives a fresh browser each time and keeps no profile.
+   Delamain and Brendan both recommend it, for the reason in Security. The price is
+   signing in to Grafana again each time, or using Ctrl+O. Agreed?
+2. **Order.** `pane ask` now comes before `pane app`. Agreed?
+
+Reviewed by Delamain on 2026-12-22, whose findings are in the text.
