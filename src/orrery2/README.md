@@ -71,15 +71,17 @@ What a doctor saw and what a person wrote are facts too, laid over the
 snapshot at the moment of asking and never stored in it.
 
 ```
+orrery2 why-red vik --health-url <Prometheus>
 orrery2 why-red vik --health vik=<a file 'box-doctor --sink' wrote>
 orrery2 dark vik --health vik=<file> --notes <file>
 orrery2 note vik/caddy "what you know" --notes <file>
 orrery2 export <flake> --out <dir> --health vik=<file> --notes <file>
 ```
 
-`ORRERY_HEALTH` (`host=file,host=file`) and `ORRERY_NOTES` do the same as the
-flags. orrery runs nothing on a host: you hand it a file. It writes to the
-notes file you name and to nowhere else.
+`ORRERY_HEALTH_URL`, `ORRERY_HEALTH` (`host=file,host=file`) and
+`ORRERY_NOTES` do the same as the flags. orrery runs nothing on a host: it
+reads the runs a Prometheus already holds, or a file you hand it. It writes to
+the notes file you name and to nowhere else.
 
 - A health fact is about a **check**, since that is what the doctor knows.
   Which unit a check is about is **matched by name** and labeled as a guess
@@ -106,6 +108,31 @@ __complete__<TAB>__complete__<TAB>ok
 ```
 
 A file without that last line is read as a run that did not finish.
+
+### Live health, from a Prometheus
+
+`--health-url` asks a Prometheus for each host's newest doctor run. It looks
+for a gauge named `net_check`, one point per check, all of a run's points sent
+at one moment:
+
+- Labels `host` (as the flake names it), `section` and `name`.
+- The value is 1 for ok, 0.5 for warn and 0 for fail.
+- A run cut short adds a failing point, section `doctor`, name
+  `the health run completed`.
+
+How it behaves:
+
+- `why-red`, `dark`, `show` and `export` ask. Every other question is about
+  what is declared, and never waits on a network.
+- A file named for a host wins, even one that cannot be read: it is the run
+  you asked about.
+- A run older than 15 minutes is no run. An address that does not answer in
+  5 seconds is said on stderr with what to try, and the answer comes without
+  health, which reads as unknown and never as fine.
+- **Who may ask, and what proves it:** whoever can reach that Prometheus.
+  orrery sends no credential, and refuses an address that has one in it.
+- **What it may do:** one read-only query, to that address and no other. It
+  does not follow a redirect.
 
 ## Comparing two revisions
 
@@ -177,9 +204,10 @@ already took, and with no flake set each tool says which option to fill.
 - **Who is asking:** the person who started the process. It is stdio only,
   so there is no network listener and nobody else to authenticate.
 - **What it may do:** read the snapshots of the one flake it was started
-  with, and the doctor and notes files named in `ORRERY_HEALTH` and
-  `ORRERY_NOTES` at start. A tool cannot name another flake or file, take a
-  snapshot, or write anything. An input that starts with a dash or holds a
+  with, the doctor and notes files named in `ORRERY_HEALTH` and
+  `ORRERY_NOTES` at start, and doctor runs from the one Prometheus in
+  `ORRERY_HEALTH_URL`, the plugin's "Fleet Prometheus" option. A tool cannot
+  name another flake, file or address, take a snapshot, or write anything. An input that starts with a dash or holds a
   space is refused before the command sees it.
 - The tools are handed a world with every way to write taken out, so a
   command that tried would fail, whatever built it.

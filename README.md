@@ -28,7 +28,7 @@ The plugin also registers the MCP servers it ships, in `plugin/.mcp.json`.
 Orrery's answers about one flake, which each machine names once:
 
 ```sh
-claude plugin install dev-tools@madeit --config orrery_flake=<checkout of the fleet's flake>
+claude plugin install dev-tools@madeit --config orrery_flake=<checkout of the fleet's flake> --config orrery_health_url=<the fleet's Prometheus>
 ```
 
 or `/plugin configure dev-tools@madeit` in a session. Left empty, the server

@@ -73,6 +73,7 @@ export interface Args {
   out: string | undefined;
   // One "host=file" for each doctor sink to lay over the snapshot.
   health: string[];
+  healthUrl: string | undefined;
   notes: string | undefined;
   // What a note says.
   text: string;
@@ -86,7 +87,7 @@ const USAGE = `usage: orrery2 snapshot [flake]
        orrery2 doctor [flake]
        orrery2 flake [--flake <ref>] [--json]
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
-       orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
+       orrery2 why-red|dark <host> [--health-url <Prometheus>] [--health <host>=<sink file>]... [--notes <file>]
        orrery2 note <thing> <words...> --notes <file>
        orrery2 diff <rev> [--rev <rev>] [--host <host>] [--flake <ref>]
        orrery2 hosts [--flake <ref>] [--rev <rev>]
@@ -105,7 +106,8 @@ const USAGE = `usage: orrery2 snapshot [flake]
 
   --health lays a doctor run over the snapshot (a file 'box-doctor --sink' wrote),
   and --notes a notes file. ORRERY_HEALTH (host=file,host=file) and ORRERY_NOTES
-  do the same. orrery runs nothing on a host and writes nowhere you did not name.
+  do the same. --health-url, or ORRERY_HEALTH_URL, asks a Prometheus for each
+  host's newest run instead; a file named for a host wins. orrery runs nothing on a host and writes nowhere you did not name.
 
   The flake is the one named, then ORRERY_FLAKE, then the current directory.
 
@@ -125,6 +127,7 @@ export function parseArgs(argv: string[]): Args | string {
     against: undefined,
     out: undefined,
     health: [],
+    healthUrl: undefined,
     notes: undefined,
     text: "",
     json: false,
@@ -141,7 +144,7 @@ export function parseArgs(argv: string[]): Args | string {
     const equals = word.indexOf("=");
     if (equals > 0) {
       const flag = word.slice(0, equals);
-      return (VALUED as readonly string[]).includes(flag.slice(2))
+      return [...VALUED, "health", "health-url"].includes(flag.slice(2))
         ? `unknown flag ${flag}; give its value as the next word`
         : `unknown flag ${flag}`;
     }
@@ -152,6 +155,10 @@ export function parseArgs(argv: string[]): Args | string {
       const value = argv[++at];
       if (value === undefined) return `${word} needs a value`;
       args.health.push(value);
+    } else if (name === "health-url") {
+      const value = argv[++at];
+      if (value === undefined) return `${word} needs a value`;
+      args.healthUrl = value;
     } else if ((VALUED as readonly string[]).includes(name)) {
       const value = argv[++at];
       if (value === undefined) return `${word} needs a value`;
@@ -208,6 +215,7 @@ export interface World {
   // cannot be read.
   read(path: string): Promise<{ text: string; modified: Date } | null>;
   append(path: string, text: string): Promise<void>;
+  get(url: string): Promise<string>;
   user(): string;
 }
 
@@ -434,6 +442,16 @@ const nowhere = async (world: World, choice: Choice): Promise<boolean> =>
   choice.by === "directory"
   && (await world.read(resolvePath(choice.ref, "flake.nix"))) === null;
 
+// Only a question health can answer waits on a network: what is declared is
+// answered from the snapshot alone.
+function liveFor(args: Args): Parameters<typeof loadLayers>[3] {
+  if (args.command === "why-red" || args.command === "dark")
+    return { host: args.subject.replace(/^host:/, "") };
+  return args.command === "show" || args.command === "export"
+    ? "every"
+    : "none";
+}
+
 async function answerFlake(
   world: World,
   choice: Choice,
@@ -482,7 +500,7 @@ async function answer(world: World): Promise<number> {
     // Last, because the declared map never depends on an observer.
     const lines = await observerLines(
       world,
-      { health: [], notes: undefined },
+      { health: [], healthUrl: undefined, notes: undefined },
       world.now(),
     );
     for (const line of lines) world.out(`${line}\n`);
@@ -624,7 +642,7 @@ async function answer(world: World): Promise<number> {
     return 0;
   }
 
-  const layered = await loadLayers(world, args, snapshot);
+  const layered = await loadLayers(world, args, snapshot, liveFor(args));
   const facts = [...snapshot.facts, ...layered.facts];
   const footer = (host: string | null): void => {
     world.out(
@@ -752,6 +770,40 @@ async function answer(world: World): Promise<number> {
   return 0;
 }
 
+const GET_SECONDS = 5;
+
+// The code says what went wrong in a word. The message under it can be a
+// TLS library's internals.
+export function connectionFault(error: unknown): string {
+  if (error instanceof Error && error.name === "TimeoutError")
+    return `no answer in ${GET_SECONDS} seconds`;
+  const cause = (error as { cause?: { code?: string; message?: string } })
+    .cause;
+  if (cause?.message === "unexpected redirect")
+    return "it redirects elsewhere, and orrery asks only the address given";
+  return cause?.code === undefined
+    ? "could not connect"
+    : `could not connect (${cause.code})`;
+}
+
+// One address, asked once. A redirect is refused, so what was configured is
+// the only place this ever talks to.
+async function getText(url: string): Promise<string> {
+  let response: Response;
+  let body: string;
+  try {
+    response = await fetch(url, {
+      redirect: "error",
+      signal: AbortSignal.timeout(GET_SECONDS * 1000),
+    });
+    body = await response.text();
+  } catch (error) {
+    throw new Error(connectionFault(error));
+  }
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return body;
+}
+
 export const SYSTEM: Omit<World, "argv"> = {
   out: (text) => {
     process.stdout.write(text);
@@ -784,6 +836,7 @@ export const SYSTEM: Omit<World, "argv"> = {
     }
   },
   append: (path, text) => appendFile(path, text),
+  get: getText,
   user: () => userInfo().username,
 };
 

@@ -226,7 +226,9 @@ describe("why a host is red", () => {
     expect(whyRed(view(DECLARED), "vik")).toEqual({
       rows: [],
       because: [],
-      notes: ["no doctor run for vik is loaded; pass --health vik=<sink file>"],
+      notes: [
+        "no doctor run for vik is loaded; pass --health vik=<sink file>, or --health-url <Prometheus>",
+      ],
     });
     expect(whyRed(withSink(["web\tcaddy config\tok"]), "vik").notes).toEqual([
       "nothing is failing or warning on vik in this run",
