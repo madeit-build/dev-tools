@@ -3,11 +3,11 @@ declare const QUERIES: readonly ["stops", "needs", "where", "show"];
 type Query = (typeof QUERIES)[number];
 declare const HOST_QUERIES: readonly ["why-red", "dark"];
 type HostQuery = (typeof HOST_QUERIES)[number];
-type Command = Query | HostQuery | "snapshot" | "export" | "note" | "diff" | "hosts";
+type Command = Query | HostQuery | "snapshot" | "export" | "note" | "diff" | "hosts" | "flake";
 export interface Args {
     command: Command;
     subject: string;
-    flake: string;
+    flake: string | undefined;
     rev: string | undefined;
     host: string | undefined;
     against: string | undefined;

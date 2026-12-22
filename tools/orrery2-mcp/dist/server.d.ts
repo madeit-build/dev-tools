@@ -15,7 +15,6 @@ interface Tool {
     argv(input: Input): string[];
 }
 export declare const TOOLS: Tool[];
-export declare function configuredFlake(argument: string | undefined, env: Record<string, string | undefined>): string | null;
 export declare function readOnly(world: Omit<World, "argv">): Omit<World, "argv">;
 export declare function createServer(options: Options): McpServer;
 export {};

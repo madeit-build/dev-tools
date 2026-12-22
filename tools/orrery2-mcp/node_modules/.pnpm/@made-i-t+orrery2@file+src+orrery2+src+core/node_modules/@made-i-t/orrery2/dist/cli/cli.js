@@ -12,20 +12,23 @@ const observe_1 = require("../observe");
 const query_1 = require("../query");
 const store_1 = require("../store/store");
 const doctor_1 = require("./doctor");
+const flake_1 = require("./flake");
 const layers_1 = require("./layers");
 const pipe_1 = require("./pipe");
 const QUERIES = ["stops", "needs", "where", "show"];
 // Asked of a host, not of a unit.
 const HOST_QUERIES = ["why-red", "dark"];
-const USAGE = `usage: orrery2 snapshot <flake>
-       orrery2 export <flake> --out <directory> [--against <rev>] [--health ...] [--notes ...]
-       orrery2 doctor <flake>
+const USAGE = `usage: orrery2 snapshot [flake]
+       orrery2 export [flake] --out <directory> [--against <rev>] [--health ...] [--notes ...]
+       orrery2 doctor [flake]
+       orrery2 flake [--flake <ref>] [--json]
        orrery2 stops|needs|where|show <thing> [--flake <ref>] [--rev <rev>] [--fresh] [--because] [--json]
        orrery2 why-red|dark <host> [--health <host>=<sink file>]... [--notes <file>]
        orrery2 note <thing> <words...> --notes <file>
        orrery2 diff <rev> [--rev <rev>] [--host <host>] [--flake <ref>]
        orrery2 hosts [--flake <ref>] [--rev <rev>]
 
+  flake   which flake orrery would use here, what chose it, and its newest snapshot
   hosts   every host, what it runs, how many units it defines, and what is missing
   stops   what goes down with a unit, through requires, binds-to and part-of
   needs   what a unit goes down with: the units it requires, is bound to or is part of
@@ -41,6 +44,8 @@ const USAGE = `usage: orrery2 snapshot <flake>
   and --notes a notes file. ORRERY_HEALTH (host=file,host=file) and ORRERY_NOTES
   do the same. orrery runs nothing on a host and writes nowhere you did not name.
 
+  The flake is the one named, then ORRERY_FLAKE, then the current directory.
+
   <thing> is a unit as host/name (".service", ".agent" or ".daemon" may be left off), or a host.`;
 const VALUED = ["flake", "rev", "out", "notes", "host", "against"];
 const SWITCHES = ["json", "because", "fresh"];
@@ -49,7 +54,7 @@ function parseArgs(argv) {
     const args = {
         command: "snapshot",
         subject: "",
-        flake: ".",
+        flake: undefined,
         rev: undefined,
         host: undefined,
         against: undefined,
@@ -109,9 +114,9 @@ function parseArgs(argv) {
             return "note needs something to say";
         return { ...args, command, subject, text: extra.join(" ") };
     }
-    if (command === "hosts") {
+    if (command === "hosts" || command === "flake") {
         if (subject !== undefined)
-            return "hosts takes nothing to ask about";
+            return `${command} takes nothing to ask about`;
         return { ...args, command };
     }
     if (extra.length > 0)
@@ -311,9 +316,40 @@ async function run(world) {
         return 2;
     }
 }
+// Nobody named a flake, and there is none here to fall back to.
+const nowhere = async (world, choice) => choice.by === "directory"
+    && (await world.read((0, node_path_1.resolve)(choice.ref, "flake.nix"))) === null;
+async function answerFlake(world, choice, json) {
+    const snapshot = await world.load(choice.ref);
+    if (snapshot === null && (await nowhere(world, choice))) {
+        world.err((0, flake_1.noFlake)(choice));
+        return 1;
+    }
+    if (json) {
+        const newest = snapshot === null
+            ? null
+            : { rev: snapshot.rev, dirty: snapshot.dirty, at: snapshot.at };
+        world.out(`${JSON.stringify({ query: "flake", flake: (0, flake_1.flakeName)(choice), chosenBy: choice.by, snapshot: newest }, null, 2)}\n`);
+        return 0;
+    }
+    world.out(table([
+        ["flake", (0, flake_1.flakeName)(choice)],
+        ["chosen by", flake_1.CHOSEN_BY[choice.by]],
+        [
+            "snapshot",
+            snapshot === null
+                ? `none yet; take one with: orrery2 snapshot ${(0, facts_1.cleanFlakeRef)(choice.ref)}`
+                : `${shortRev(snapshot)}${snapshot.dirty ? " of an uncommitted tree" : ""}, ${age(snapshot, world.now())}`,
+        ],
+    ]));
+    return 0;
+}
 async function answer(world) {
     if (world.argv[0] === "doctor") {
-        const code = await (0, doctor_1.doctor)(world.argv[1] ?? ".", undefined, (line) => {
+        const choice = (0, flake_1.chooseFlake)(world.argv[1], world.env);
+        if (choice.by !== "named")
+            world.out(`ok    flake: ${(0, flake_1.flakeName)(choice)}, chosen by ${flake_1.CHOSEN_BY[choice.by]}\n`);
+        const code = await (0, doctor_1.doctor)(choice.ref, undefined, (line) => {
             world.out(`${line}\n`);
         });
         // Last, because the declared map never depends on an observer.
@@ -322,12 +358,16 @@ async function answer(world) {
             world.out(`${line}\n`);
         return lines.some((line) => line.startsWith("fail")) ? 1 : code;
     }
-    const args = parseArgs(world.argv);
-    if (typeof args === "string") {
-        world.err(args === "usage" ? `${USAGE}\n` : `${args}\n\n${USAGE}\n`);
+    const parsed = parseArgs(world.argv);
+    if (typeof parsed === "string") {
+        world.err(parsed === "usage" ? `${USAGE}\n` : `${parsed}\n\n${USAGE}\n`);
         return 2;
     }
+    const choice = (0, flake_1.chooseFlake)(parsed.flake, world.env);
+    const args = { ...parsed, flake: choice.ref };
     const flake = (0, facts_1.cleanFlakeRef)(args.flake);
+    if (args.command === "flake")
+        return answerFlake(world, choice, args.json);
     if (args.command === "snapshot") {
         const snapshot = await world.extract(args.flake);
         const path = await world.save(args.flake, snapshot);
@@ -348,9 +388,11 @@ async function answer(world) {
         await world.save(args.flake, snapshot);
     }
     if (snapshot === null) {
-        world.err(args.rev === undefined
-            ? `no snapshot for ${flake} yet. Take one with: orrery2 snapshot ${flake}\n`
-            : `no snapshot of ${flake} at ${args.rev}. Check that revision out and run: orrery2 snapshot ${flake}\n`);
+        world.err((await nowhere(world, choice))
+            ? (0, flake_1.noFlake)(choice)
+            : args.rev === undefined
+                ? (0, flake_1.noSnapshot)(choice)
+                : `no snapshot of ${flake} at ${args.rev}. Check that revision out and run: orrery2 snapshot ${flake}\n`);
         return 1;
     }
     if (args.command === "hosts") {

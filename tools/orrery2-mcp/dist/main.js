@@ -3,6 +3,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const stdio_js_1 = require("@modelcontextprotocol/sdk/server/stdio.js");
 const cli_1 = require("@made-i-t/orrery2/dist/cli/cli");
+const flake_1 = require("@made-i-t/orrery2/dist/cli/flake");
 const server_1 = require("./server");
 // stdout is the protocol's wire, so every log line goes to stderr.
 const log = (event, fields) => {
@@ -15,7 +16,7 @@ async function main() {
         process.exitCode = 2;
         return;
     }
-    const flake = (0, server_1.configuredFlake)(argument, process.env);
+    const flake = (0, flake_1.configuredFlake)(argument, process.env);
     if (flake === null) {
         log("server.started", {
             flake: false,
