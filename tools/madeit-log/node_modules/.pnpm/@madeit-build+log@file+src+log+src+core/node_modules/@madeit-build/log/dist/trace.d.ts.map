@@ -1,0 +1,1 @@
+{"version":3,"file":"trace.d.ts","sourceRoot":"","sources":["../trace.ts"],"names":[],"mappings":"AAEA,8EAA8E;AAC9E,eAAO,MAAM,eAAe,gBAAgB,CAAC;AAO7C,wBAAgB,eAAe,IAAI,MAAM,CAExC;AAED,wBAAgB,gBAAgB,CAC9B,KAAK,EAAE,MAAM,GAAG,SAAS,GACxB;IAAE,OAAO,EAAE,MAAM,CAAC;IAAC,MAAM,EAAE,MAAM,CAAA;CAAE,GAAG,IAAI,CAM5C"}
