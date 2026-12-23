@@ -82,19 +82,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
-      # The commit-msg hook's suite runs the real checker. Pinned by digest.
+      # The commit-msg hook's suite runs the real checker, from nixpkgs like
+      # the one on our machines. Cocogitto's own Linux download crashes here.
+      - uses: DeterminateSystems/nix-installer-action@e50d5f73bfe71c2dd0aa4218de8f4afa59f8f81d # v16
       - name: cog
         env:
-          VERSION: 7.0.0
-          SHA256: e03938ff2c4c86d71c00c0f3284dbbe95c5ca76fe34a51f33e945c23010d59bb
+          NIXPKGS: github:NixOS/nixpkgs/5a607ee6fd01420237a0a0158d684219b2244c5f
         run: |
           set -euo pipefail
-          tar="$RUNNER_TEMP/cog.tar.gz"
-          curl -fsSL --retry 3 -o "$tar" "https://github.com/cocogitto/cocogitto/releases/download/$VERSION/cocogitto-$VERSION-x86_64-unknown-linux-musl.tar.gz"
-          echo "$SHA256  $tar" | sha256sum --check --strict -
-          mkdir "$RUNNER_TEMP/cog"
-          tar -C "$RUNNER_TEMP/cog" -xzf "$tar"
-          dirname "$(find "$RUNNER_TEMP/cog" -name cog -type f)" >> "$GITHUB_PATH"
+          cog=$(nix build --no-link --print-out-paths "$NIXPKGS#cocogitto")
+          echo "$cog/bin" >> "$GITHUB_PATH"
       - run: bash .github/scripts/suites.sh
 
   # The Claude Code plugin, built the way a release is and then run with
