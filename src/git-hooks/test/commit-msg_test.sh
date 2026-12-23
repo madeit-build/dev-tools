@@ -18,7 +18,9 @@ trap 'rm -rf "$SCRATCH"' EXIT
 
 # Whoever runs this suite has their own git settings, and maybe an agent's marker.
 unset MADEIT_AGENT GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
-export GIT_CONFIG_GLOBAL="$SCRATCH/gitconfig" GIT_CONFIG_NOSYSTEM=1
+# The empty home is a case of its own: cog looks there for a name, and dies without one.
+mkdir "$SCRATCH/home"
+export HOME="$SCRATCH/home" XDG_CONFIG_HOME="$SCRATCH/home" GIT_CONFIG_GLOBAL="$SCRATCH/gitconfig" GIT_CONFIG_NOSYSTEM=1
 git config --global user.name Test
 git config --global user.email test@example.invalid
 git config --global init.defaultBranch main
@@ -141,6 +143,11 @@ passes "a repository with no origin" lonely "added a thing"
 
 git -C "$SCRATCH/ours" worktree add -q "$SCRATCH/tree" -b tree
 refuses "a worktree of our repository" tree "added a thing"
+
+# The rules are the same in every repository of ours, whatever it holds.
+repo odd "$OURS"
+printf '[commit_types]\nwip = { changelog_title = "WIP" }\n' >"$SCRATCH/odd/cog.toml"
+refuses "a type that only the repository's cog.toml allows" odd "wip: a change"
 
 # Unable to check is not a reason to refuse, but it is never silent.
 mkdir "$SCRATCH/bin" "$SCRATCH/broken"

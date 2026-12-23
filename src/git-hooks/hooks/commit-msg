@@ -35,7 +35,9 @@ not_checked() {
 command -v cog >/dev/null 2>&1 ||
 	not_checked "cog is not on PATH. It comes from the package cocogitto."
 
-printf '%s\n' "$message" | cog verify --ignore-fixup-commits --file - >/dev/null 2>&1
+# From / because inside a repository cog also wants a user.name and reads the
+# repository's own cog.toml, and it crashes when there is no name to find.
+printf '%s\n' "$message" | (cd / && cog verify --ignore-fixup-commits --file -) >/dev/null 2>&1
 verdict=$?
 [ "$verdict" -eq 0 ] && exit 0
 [ "$verdict" -eq 1 ] || not_checked "cog failed with status $verdict. Try: cog verify 'fix: a test'"

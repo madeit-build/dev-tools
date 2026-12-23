@@ -82,8 +82,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
-      # The commit-msg hook's suite runs the real checker, from nixpkgs like
-      # the one on our machines. Cocogitto's own Linux download crashes here.
+      # The commit-msg hook's suite runs the real checker: the same nixpkgs
+      # build our machines use.
       - uses: DeterminateSystems/nix-installer-action@e50d5f73bfe71c2dd0aa4218de8f4afa59f8f81d # v16
       - name: cog
         env:
