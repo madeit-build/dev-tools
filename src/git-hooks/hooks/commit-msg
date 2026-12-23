@@ -1,0 +1,84 @@
+#!/bin/sh
+#
+# Refuse a commit message that is not a Conventional Commit.
+#
+# This is installed for every repo under the made-it work area via
+# core.hooksPath, so it asks only the ones that are ours, and it never blocks
+# a commit because it could not check. cog (cocogitto) knows the format.
+
+message_file=$1
+
+# Read as configured, before any insteadOf rule rewrites it.
+case "$(git config --get remote.origin.url)" in
+*github.com[:/]madeit-build/*) ;;
+*) exit 0 ;;
+esac
+
+# A merge says what git or the person merging wants it to say.
+git rev-parse -q --verify MERGE_HEAD >/dev/null && exit 0
+
+# What an editor leaves behind: the diff that commit -v adds, then the comments.
+message=$(sed '/^. -* >8 -*$/,$d' "$message_file" | git stripspace --strip-comments)
+
+# Empty is how a person calls a commit off, and git says so itself.
+[ -n "$message" ] || exit 0
+
+case "$message" in
+'Revert "'* | 'Reapply "'*) exit 0 ;;
+esac
+
+not_checked() {
+	echo "This commit message was not checked for Conventional Commits: $1" >&2
+	exit 0
+}
+
+command -v cog >/dev/null 2>&1 ||
+	not_checked "cog is not on PATH. It comes from the package cocogitto."
+
+printf '%s\n' "$message" | cog verify --ignore-fixup-commits --file - >/dev/null 2>&1
+verdict=$?
+[ "$verdict" -eq 0 ] && exit 0
+[ "$verdict" -eq 1 ] || not_checked "cog failed with status $verdict. Try: cog verify 'fix: a test'"
+
+subject=$(printf '%s\n' "$message" | head -n 1)
+types="build, chore, ci, docs, feat, fix, perf, refactor, revert, style, test"
+
+# The commonest near miss, a type that is close to one of ours.
+problem="It has to look like this, with a space after the colon:"
+type=$(printf '%s\n' "$subject" | sed -n 's/^\([A-Za-z][A-Za-z]*\)\(([^()]*)\)\{0,1\}!\{0,1\}: ..*/\1/p')
+case ", $types, " in
+*", $type, "*) ;;
+*) [ -z "$type" ] || problem="\"$type\" is not one of the types. It has to look like this:" ;;
+esac
+
+# An agent is not shown how to skip this, since it reads as an invitation.
+# MADEIT_AGENT is a hint: it picks the words here and allows nothing.
+if [ -n "${MADEIT_AGENT:-}" ]; then
+	what_next="  Fix the message and commit again."
+else
+	what_next="  Your message is kept. To fix it and commit:
+
+      git commit -e -F '$message_file'
+
+  To commit it as it is:
+
+      git commit --no-verify -F '$message_file'"
+fi
+
+cat >&2 <<END
+
+  Refusing to commit: this message is not a Conventional Commit.
+
+      $subject
+
+  $problem
+
+      type(scope): what changed
+
+  The scope is optional. The types are:
+  $types
+
+${what_next}
+
+END
+exit 1
