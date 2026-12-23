@@ -1,11 +1,55 @@
 # git-hooks
 
 Git hooks that catch the mistakes agents make quietly. Plain POSIX `sh`, no
-build, no dependencies beyond [`gh`](https://cli.github.com).
+build. They lean on [`gh`](https://cli.github.com) and
+[`cog`](https://docs.cocogitto.io), and stand aside when either is missing.
 
-| Hook                                 | What it does                                         |
-| ------------------------------------ | ---------------------------------------------------- |
-| [`hooks/pre-push`](./hooks/pre-push) | Refuses to push a branch whose PR is already merged. |
+| Hook                                     | What it does                                         |
+| ---------------------------------------- | ---------------------------------------------------- |
+| [`hooks/commit-msg`](./hooks/commit-msg) | Refuses a message that is not a Conventional Commit. |
+| [`hooks/pre-push`](./hooks/pre-push)     | Refuses to push a branch whose PR is already merged. |
+
+[Enabling them](#enabling-it) is one git setting for both.
+
+## commit-msg: Conventional Commits
+
+Our history reads as `type(scope): what changed`. The hook keeps it that way:
+
+```
+  Refusing to commit: this message is not a Conventional Commit.
+
+      added forge audit identity
+
+  It has to look like this, with a space after the colon:
+
+      type(scope): what changed
+  ...
+```
+
+[`cog`](https://docs.cocogitto.io) decides what counts, so the format is not
+ours to maintain. It is the package `cocogitto` in nixpkgs and in Homebrew.
+
+It lives in `commit-msg` and not in `pre-commit`, because git has no message
+yet when `pre-commit` runs.
+
+- **Where it applies.** Only in repositories whose `origin` is
+  `github.com/madeit-build`. Somebody else's repository, or one with no remote,
+  hears nothing.
+- **What it leaves alone.** Merges, `fixup!`, `squash!` and `amend!` commits, and
+  the message `git revert` writes.
+- **When it cannot check.** Without `cog`, or when `cog` itself breaks, the
+  commit goes through with one line saying it was not checked.
+- **Skipping it.** `git commit --no-verify`. An agent, meaning `MADEIT_AGENT` is
+  set, is told to fix the message and is not shown this. Only the words change.
+
+It cannot see a commit that GitHub writes. A squash merge takes its message from
+the pull request, which is why the `pr-title` workflow checks titles.
+
+The tests are real commits checked by the real `cog`, so running them needs it:
+
+```bash
+bash src/git-hooks/test/commit-msg_test.sh
+```
 
 ## pre-push: merged-PR guard
 

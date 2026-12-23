@@ -82,6 +82,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
+      # The commit-msg hook's suite runs the real checker: the same nixpkgs
+      # build our machines use.
+      - uses: DeterminateSystems/nix-installer-action@e50d5f73bfe71c2dd0aa4218de8f4afa59f8f81d # v16
+      - name: cog
+        env:
+          NIXPKGS: github:NixOS/nixpkgs/5a607ee6fd01420237a0a0158d684219b2244c5f
+        run: |
+          set -euo pipefail
+          cog=$(nix build --no-link --print-out-paths "$NIXPKGS#cocogitto")
+          echo "$cog/bin" >> "$GITHUB_PATH"
       - run: bash .github/scripts/suites.sh
 
   # The Claude Code plugin, built the way a release is and then run with
