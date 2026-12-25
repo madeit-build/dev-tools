@@ -31,8 +31,12 @@ or `npm install @madeit-build/log`.
 import { getLogger, stdoutSink } from "@madeit-build/log";
 
 const logger = getLogger({
-  service: "hookd", version: "abc1234", environment: "local",
-  repo: "agent-utilities", component: "daemon", sinks: [stdoutSink()],
+  service: "hookd",
+  version: "abc1234",
+  environment: "local",
+  repo: "agent-utilities",
+  component: "daemon",
+  sinks: [stdoutSink()],
 });
 
 logger.info("route", "dispatch routed", { "madeit.tool": "Bash" });
@@ -50,40 +54,40 @@ suites validate that.
 
 **Resource attributes** (constant for the process)
 
-| Field | Example | Required |
-|---|---|---|
-| `service.name` | `hookd` | yes |
-| `service.version` | short git SHA | yes |
-| `deployment.environment` | `local`, `box`, `vik` | yes |
-| `madeit.repo` | `agent-utilities` | yes |
-| `madeit.component` | `cues`, `daemon`, `board` | yes |
+| Field                    | Example                   | Required |
+| ------------------------ | ------------------------- | -------- |
+| `service.name`           | `hookd`                   | yes      |
+| `service.version`        | short git SHA             | yes      |
+| `deployment.environment` | `local`, `box`, `vik`     | yes      |
+| `madeit.repo`            | `agent-utilities`         | yes      |
+| `madeit.component`       | `cues`, `daemon`, `board` | yes      |
 
 **Record fields**
 
-| Field | Notes | Required |
-|---|---|---|
-| `Timestamp` | RFC 3339, UTC, millisecond precision | yes |
-| `SeverityNumber` | OTel 1-24 | yes |
-| `SeverityText` | `DEBUG`, `INFO`, `WARN`, `ERROR` | yes |
-| `Body` | one line, human-readable, no interpolated data | yes |
-| `TraceId` | 32 hex, from the active context | when in a trace |
-| `SpanId` | 16 hex | when in a trace |
-| `madeit.event` | stable slug, e.g. `route`, `cue.declined` | yes |
+| Field            | Notes                                          | Required        |
+| ---------------- | ---------------------------------------------- | --------------- |
+| `Timestamp`      | RFC 3339, UTC, millisecond precision           | yes             |
+| `SeverityNumber` | OTel 1-24                                      | yes             |
+| `SeverityText`   | `DEBUG`, `INFO`, `WARN`, `ERROR`               | yes             |
+| `Body`           | one line, human-readable, no interpolated data | yes             |
+| `TraceId`        | 32 hex, from the active context                | when in a trace |
+| `SpanId`         | 16 hex                                         | when in a trace |
+| `madeit.event`   | stable slug, e.g. `route`, `cue.declined`      | yes             |
 
 **Events** (phase 1)
 
-| Event | Attributes | Answers |
-|---|---|---|
-| `route` | `madeit.hook_event`, `madeit.tool`, `madeit.answered`, `madeit.duration_ms` | what was dispatched |
-| `cue.evaluated` | `madeit.rule`, `madeit.fired`, `madeit.score` | what a cue decided |
-| `cue.declined` | `madeit.rule`, `madeit.reason` | why a cue wrote no row at all |
-| `cue.throttled` | `madeit.rule`, `madeit.bar`, `madeit.score` | why a cue that fired stayed quiet |
-| `cue.spoke` | `madeit.rule`, `madeit.audience` | what reached a human or the agent |
-| `daemon.lifecycle` | `madeit.phase`, `madeit.pid`, `madeit.socket` | spawn, listening, the exits |
-| `crash` | `madeit.error`, `madeit.stack_digest` | an uncaught error, as a queryable record |
-| `sink.disabled` | `madeit.error` | a sink threw and was taken out of rotation |
-| `log.meta` | `madeit.error` or `madeit.cli_error` | logging itself failed (`madeit.error`, as reported by logtape or the wrapper), or the `madeit-log` CLI reported a misuse or a sink failure of its own (`madeit.cli_error`); a query needs both |
-| `log.unserializable` | `madeit.original_event`, `madeit.error` | a record JSON could not carry, standing in for the original |
+| Event                | Attributes                                                                  | Answers                                                                                                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `route`              | `madeit.hook_event`, `madeit.tool`, `madeit.answered`, `madeit.duration_ms` | what was dispatched                                                                                                                                                                            |
+| `cue.evaluated`      | `madeit.rule`, `madeit.fired`, `madeit.score`                               | what a cue decided                                                                                                                                                                             |
+| `cue.declined`       | `madeit.rule`, `madeit.reason`                                              | why a cue wrote no row at all                                                                                                                                                                  |
+| `cue.throttled`      | `madeit.rule`, `madeit.bar`, `madeit.score`                                 | why a cue that fired stayed quiet                                                                                                                                                              |
+| `cue.spoke`          | `madeit.rule`, `madeit.audience`                                            | what reached a human or the agent                                                                                                                                                              |
+| `daemon.lifecycle`   | `madeit.phase`, `madeit.pid`, `madeit.socket`                               | spawn, listening, the exits                                                                                                                                                                    |
+| `crash`              | `madeit.error`, `madeit.stack_digest`                                       | an uncaught error, as a queryable record                                                                                                                                                       |
+| `sink.disabled`      | `madeit.error`                                                              | a sink threw and was taken out of rotation                                                                                                                                                     |
+| `log.meta`           | `madeit.error` or `madeit.cli_error`                                        | logging itself failed (`madeit.error`, as reported by logtape or the wrapper), or the `madeit-log` CLI reported a misuse or a sink failure of its own (`madeit.cli_error`); a query needs both |
+| `log.unserializable` | `madeit.original_event`, `madeit.error`                                     | a record JSON could not carry, standing in for the original                                                                                                                                    |
 
 `event` must match `^[a-z][a-z0-9.-]*$` and `body` must be non-empty. The
 logger never throws on caller input: a bad slug is coerced to `invalid` and
@@ -279,11 +283,11 @@ the Node or Bun runtime itself failing to start.
 The two modes exist because their costs differ by three orders of magnitude.
 Measured on martinez against the real core (hyperfine):
 
-| | cost |
-|---|---|
-| bare `bun` start | 5.5 ms |
-| one process per record | 14.1 ms per record (11.6 ms bundled) |
-| one process reading a stream, to stdout | about 14 ms to start, then about 3 µs per line (10,000 lines in 45 ms) |
+|                                                   | cost                                                                                     |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| bare `bun` start                                  | 5.5 ms                                                                                   |
+| one process per record                            | 14.1 ms per record (11.6 ms bundled)                                                     |
+| one process reading a stream, to stdout           | about 14 ms to start, then about 3 µs per line (10,000 lines in 45 ms)                   |
 | one process reading a stream, with a `file:` sink | about 20 µs per line, since each record is a synchronous append (426,000 lines in 8.4 s) |
 
 The per-event form suits lifecycle events, not per-line output. For a
@@ -298,13 +302,6 @@ Redaction is key-based and never inspects values, so it cannot catch a
 credential that shows up inside a line of output. **Never pipe a command
 whose output can carry credentials.** `pipe` does not run the text scrub
 (see "Scrubbing text"); a TypeScript caller can scrub a line before logging it.
-
-## Python
-
-`src/log/python/madeit_log` is the mirror: `get_logger`, `file_sink`, and
-`TRACEPARENT_ENV`, with the same record shape, redaction, and sink failure
-policy, and `test_madeit_log.py` validates against the same schema. Run its
-tests from `src/log/python` with `uv run python -m unittest test_madeit_log -v`.
 
 ## Trace context
 
