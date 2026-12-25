@@ -299,13 +299,6 @@ credential that shows up inside a line of output. **Never pipe a command
 whose output can carry credentials.** `pipe` does not run the text scrub
 (see "Scrubbing text"); a TypeScript caller can scrub a line before logging it.
 
-## Python
-
-`src/log/python/madeit_log` is the mirror: `get_logger`, `file_sink`, and
-`TRACEPARENT_ENV`, with the same record shape, redaction, and sink failure
-policy, and `test_madeit_log.py` validates against the same schema. Run its
-tests from `src/log/python` with `uv run python -m unittest test_madeit_log -v`.
-
 ## Trace context
 
 `withTrace(traceparent)` returns a logger whose records all carry the given

@@ -8,7 +8,7 @@ interface RedactionCase {
   readonly expect: "drop" | "keep" | "truncate";
 }
 
-// Shared with the Python suite, so the two redactors agree by test rather than by reading.
+// Kept beside the schema, so a redactor in another language can be held to the same cases.
 const cases: RedactionCase[] = JSON.parse(
   fs.readFileSync(new URL("../../schema/redaction-cases.json", import.meta.url), "utf8"),
 );
@@ -74,7 +74,7 @@ describe("redact", () => {
     }
   });
 
-  it("agrees with the Python suite on every shared case", () => {
+  it("agrees with every shared case", () => {
     expect(cases.length).toBeGreaterThan(0);
     for (const { key, value, expect: expected } of cases) {
       const out = redact({ [key]: value });
